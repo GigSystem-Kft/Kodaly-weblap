@@ -17,7 +17,8 @@ export const TonalExamplesVisual:React.FC<{mode:Mode}>=({mode})=>{
  const notes=DATA[mode];
  const item=notes[Math.min(selected,notes.length-1)];
  const originalFifths=KEY_SIGNATURES[item.name]??0;
- const sounding=notesForScore(item.notes,transpose,originalFifths).notes;
+ const writtenNotes=item.name==='C-szűkített hármashangzat'?['C4','Eb4','Gb4']:item.notes;
+ const sounding=notesForScore(writtenNotes,transpose,originalFifths).notes;
  const stop=()=>{if(ticker.current!==null){clearInterval(ticker.current);ticker.current=null;}
    stopEarTrainingInterval();setActive(-1);setPlaying(false);};
  useEffect(()=>()=>{if(ticker.current!==null)clearInterval(ticker.current);stopEarTrainingInterval();},[]);
@@ -55,7 +56,8 @@ export const TonalExamplesVisual:React.FC<{mode:Mode}>=({mode})=>{
       {m==='egyutt'?'Együtt szóló akkord':'Hangok egymás után'}
     </label>)}
    </div>}
-   <UnifiedScore notes={item.notes} title={item.name} originalFifths={originalFifths}
+   <UnifiedScore notes={writtenNotes} title={item.name} originalFifths={originalFifths}
+     scaleMode={mode==='minor'?'minor':'major'}
      shift={transpose} onShiftChange={next=>{stop();setTranspose(next);}} activeIndex={active}
      asChord={mode==='triads'} className="mb-4" />
    <div className="flex flex-wrap gap-2 mb-4" aria-label="Magyar ABC-s hangnevek">
