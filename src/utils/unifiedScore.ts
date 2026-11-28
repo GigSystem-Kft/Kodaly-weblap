@@ -66,9 +66,21 @@ export function transposedKeyFifths(originalFifths:number,shift:number,enharmoni
 export function spellPitch(midi:number,preferred:ScoreAccidental='auto',fifths=0):ScorePitch {
  if(!Number.isInteger(midi)||midi<0||midi>127) throw new Error('Érvénytelen MIDI hang.');
  const pc=mod(midi,12);
- const [step,alter]=(preferred==='flat'||(preferred==='auto'&&fifths<0)?
+ const order=fifths>=0?['F','C','G','D','A','E','B']:['B','E','A','D','G','C','F'];
+ const keyAccidental=new Map<string,number>(
+   order.slice(0,Math.abs(fifths)).map(step=>[step,Math.sign(fifths)])
+ );
+ // Diatonic notes must use their key-signature spelling. Example: C# major
+ // needs E# and B#, not F and C naturals; Gb major needs Cb, not H.
+ const keyTone=STEPS.map((step,index)=>({
+   step,alter:keyAccidental.get(step)??0,
+   natural:NATURALS[index]
+ })).find(item=>mod(item.natural+item.alter,12)===pc);
+ const fallback=(preferred==='flat'||(preferred==='auto'&&fifths<0)?
    FLAT_STEPS:SHARP_STEPS)[pc];
- const octave=Math.floor(midi/12)-1;
+ const [step,alter]=keyTone?[keyTone.step,keyTone.alter]:fallback;
+ const basePc=NATURALS[STEPS.indexOf(step as typeof STEPS[number])]+alter;
+ const octave=(midi-basePc)/12-1;
  const [audioStep,audioAlter]=SHARP_STEPS[pc];
  const stepHU=step==='B'?'H':step;
  const name=alter===-1?FLAT_NAMES[step]:alter===1?stepHU+'isz':stepHU;
