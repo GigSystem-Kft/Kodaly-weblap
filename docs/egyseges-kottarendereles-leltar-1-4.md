@@ -35,3 +35,20 @@ Az új eszköz a magyar H és B megkülönböztetésével, előjegyzéssel, pót
 
 ## Kiadási szabály
 Amíg az automata és manuális kottaszakmai ellenőrzés nincs lezárva, a változás fejlesztési PR marad. A működő PWA 1.3, a tanulói eredmények, a profilok és az adminszövegek nem módosulnak.
+## 2026-11-28: eredeti MuseScore ritmusérték-minták
+
+A szerző öt külön MusicXML 4.0 állományt adott át (MuseScore Studio 4.7.7). A teljes, érintetlen XML tartalom a `public/musicxml/ritmus/` mappában, feldolgozási metaadatok a `src/data/rhythmMusicXmlSources.ts` fájlban találhatók.
+
+| Forrás | G′ hangok darabszáma | 4/4 összérték | Kötőgerendázás (az eredeti XML szerint) |
+| --- | ---: | --- | --- |
+| `egesz.musicxml` | 1 egész | 4 negyed | nincs |
+| `fel.musicxml` | 2 fél | 4 negyed | nincs |
+| `negyed.musicxml` | 4 negyed | 4 negyed | nincs |
+| `nyolcad.musicxml` | 8 nyolcad | 4 negyed | 1–4, 5–6; utolsó két hang külön |
+| `tizenhatod.musicxml` | 16 tizenhatod | 4 negyed | 1–4, 5–8, 9–12, 13–14; utolsó két hang külön |
+
+**Fontos eredeti grafikai szándék:** az öt MusicXML-fájl minden vonalrendszeri vonala `line-detail print-object="no"` jelölésű. A további megjelenítőnek ezt a **vonal nélküli ritmuspélda**-formátumot támogatnia kell. A ritmusképleteket nem szabad önkényesen újracsoportosítani (pl. a nyolcadot 4+4-be, a tizenhatodot 4+4+4+4-be), mert a szerző más kötőgerendázást adott meg.
+
+Automatikus forrásintegritási teszt: `scripts/test-rhythm-musicxml-sources.ts`; ellenőrzi a darabszámot, összértéket, G4 hangot, 4/4 ütemet, öt elrejtett vonalat és a pontos beam csoportokat.
+
+**Állapot:** a forrásokat GitHubon rögzítettük és védjük a véletlen átírástól. A meglévő `NotationTable` ritmusképei még nem lettek lecserélve; erre csak a MusicXML-t értő, profi SVG-kottagrafikai megjelenítővel végzett szakmai vizuális összevetés után kerüljön sor. A szünetértékek külön MusicXML-anyagát még nem kaptuk meg.
