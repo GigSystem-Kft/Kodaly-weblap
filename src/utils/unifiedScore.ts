@@ -78,7 +78,7 @@ export function spellPitch(midi:number,preferred:ScoreAccidental='auto',fifths=0
 export function transposePitch(token:string,shift=0,enharmonic:ScoreAccidental='auto',fifths=0):ScorePitch {
  const midi=parseSourcePitch(token)+shift;
  const result=spellPitch(midi,enharmonic,fifths);
- if(shift===0 && !(preferred==='auto'&&fifths<0)) {
+ if(shift===0 && !(enharmonic==='auto'&&fifths<0)) {
    // Preserve the original pedagogical notation and its enharmonic spelling
    // unless explicitly overridden. In particular A# = Hungarian B.
    const original=/^([A-H])([#♯b♭]?)([0-8])$/.exec(token);
