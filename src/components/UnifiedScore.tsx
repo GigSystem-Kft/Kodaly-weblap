@@ -11,6 +11,7 @@ export interface UnifiedScoreProps {
   meter?: string;
   originalFifths?: number;
   showControls?: boolean;
+  asChord?: boolean;
   shift?: number;
   onShiftChange?: (semitones:number)=>void;
   className?: string;
@@ -31,7 +32,7 @@ function save(name:string,data:string,type:string):void {
 }
 export const UnifiedScore:React.FC<UnifiedScoreProps>=({
  notes,title,labels,activeIndex=-1,meter='4/4',originalFifths=0,
- showControls=true,shift,onShiftChange,className=''
+ showControls=true,asChord=false,shift,onShiftChange,className=''
 })=>{
  const id=useId(),svgRef=useRef<SVGSVGElement|null>(null);
  const [ownShift,setOwnShift]=useState(0);
@@ -47,17 +48,19 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
    [notes,amount,originalFifths,enharmonic]);
  const {fifths}=result,pitches=result.notes;
  const start=102+Math.abs(fifths)*16,gap=54;
- const width=Math.max(440,start+gap*pitches.length+28);
+ const width=Math.max(440,start+gap*(asChord?1:pitches.length)+28);
  const ys=pitches.map(scoreStaffY);
  const offset=Math.max(0,20-Math.min(19,...ys));
  const maxY=Math.max(115,...ys),height=Math.max(184,maxY+offset+55),caption=maxY+offset+27;
  const meterParts=/^(\d+)\/(\d+)$/.exec(meter);
  const beats=meterParts?Number(meterParts[1])*4/Number(meterParts[2]):4;
+ const chordYs=pitches.map(scoreStaffY);
+ const chordBottom=Math.max(115,...chordYs),chordTop=Math.min(19,...chordYs);
  let accumulated=0;
  const bars:number[]=[];
  pitches.forEach((p,index)=>{
    accumulated+=SCORE_BEATS[p.value];
-   if(accumulated>=beats-.001 && index<pitches.length-1){
+   if(!asChord && accumulated>=beats-.001 && index<pitches.length-1){
      bars.push(start+(index+.62)*gap);
      accumulated=0;
    }
@@ -73,7 +76,7 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
    save(filename+'_'+amount+'.svg',new XMLSerializer().serializeToString(node),'image/svg+xml;charset=utf-8');
  };
  const saveXml=()=>save(filename+'_'+amount+'.musicxml',
-   scoreMusicXml(notes,amount,originalFifths,enharmonic,meter,title),
+   scoreMusicXml(notes,amount,originalFifths,enharmonic,meter,title,asChord),
    'application/vnd.recordare.musicxml+xml');
  return <div className={'rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 '+className}
    aria-label={'Transzponálható kottapélda: '+title}>
@@ -130,7 +133,7 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
        {bars.map((x,i)=><line key={'bar'+i} x1={x} y1={35+offset}
          x2={x} y2={99+offset} stroke="#334155" strokeWidth="1.4"/>)}
        {pitches.map((p,index)=>{
-         const x=start+index*gap,y=scoreStaffY(p)+offset,on=index===activeIndex;
+         const x=start+(asChord?0:index*gap),y=scoreStaffY(p)+offset,on=index===activeIndex;
          const ink=on?'#b45309':'#1e293b';
          const hollow=p.value==='whole'||p.value==='half';
          const stemUp=y>=67+offset,stemX=stemUp?x+8:x-8,endY=y+(stemUp?-34:34);
@@ -148,8 +151,8 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
            <ellipse cx={x} cy={y} rx={p.value==='whole'?10:8} ry="5.6"
              transform={'rotate(-18 '+x+' '+y+')'}
              fill={hollow?'#fff':ink} stroke={ink} strokeWidth={hollow?'2.2':'1'}/>
-           {p.value!=='whole'&&<>
-             <line x1={stemX} y1={y} x2={stemX} y2={endY}
+           {p.value!=='whole'&&(!asChord||index===0)&&<>
+             <line x1={stemX} y1={asChord?chordBottom+offset:y} x2={stemX} y2={asChord?chordTop+offset-34:endY}
                stroke={ink} strokeWidth="1.9"/>
              {Array.from({length:flagCount},(_,n)=>{
                const sy=endY+(stemUp?n*12:-n*12);
@@ -162,10 +165,10 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
            </>}
            {on&&<circle cx={x} cy={y} r={14} fill="none"
              stroke="#f59e0b" strokeWidth="2.3"/>}
-           <text x={x} y={caption} textAnchor="middle" fontSize="12"
+           {(!asChord||index===0)&&<text x={x} y={caption} textAnchor="middle" fontSize="12"
              fontWeight={on?'700':'400'} fill={on?'#92400e':'#334155'}>
-             {noteLabel}
-           </text>
+             {asChord?pitches.map(q=>q.label).join('–'):noteLabel}
+           </text>}
          </g>;
        })}
      </svg>
