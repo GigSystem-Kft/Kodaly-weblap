@@ -138,6 +138,44 @@ export function scoreAccidental(pitch:ScorePitch,fifths:number):'♯'|'♭'|'♮
  if(pitch.alter===implied)return '';
  return pitch.alter===1?'♯':pitch.alter===-1?'♭':'♮';
 }
+/**
+ * Accidentals persist within the same measure, for the same written
+ * staff-position (letter + octave), and reset at each barline.
+ * This avoids showing a natural F as F# after a previous F-sharp.
+ */
+export function scoreAccidentals(
+ notes: readonly (ScorePitch & {value:ScoreValue})[],
+ fifths:number, meter='4/4',asChord=false
+):('♯'|'♭'|'♮'|'')[] {
+ const match=/^([1-9])\/(2|4|8|16)$/.exec(meter);
+ if(!match)throw new Error('Nem támogatott ütemmutató: '+meter);
+ const measureBeats=Number(match[1])*4/Number(match[2]);
+ const remembered=new Map<string,number>();
+ const sharpOrder=['F','C','G','D','A','E','B'];
+ const flatOrder=['B','E','A','D','G','C','F'];
+ const implied=(step:string)=>fifths>0&&sharpOrder.slice(0,fifths).includes(step)?1:
+   fifths<0&&flatOrder.slice(0,-fifths).includes(step)?-1:0;
+ let beats=0;
+ return notes.map(note=>{
+   const noteBeats=SCORE_BEATS[note.value];
+   if(!asChord&&beats>0&&beats+noteBeats>measureBeats+1e-8){
+     remembered.clear();
+     beats=0;
+   }
+   const key=note.step+':'+note.octave;
+   const previous=remembered.get(key)??implied(note.step);
+   const sign=note.alter===previous?'':note.alter===1?'♯':note.alter===-1?'♭':'♮';
+   remembered.set(key,note.alter);
+   if(!asChord){
+     beats+=noteBeats;
+     if(beats>=measureBeats-1e-8){
+       beats=0;
+       remembered.clear();
+     }
+   }
+   return sign;
+ });
+}
 function xmlEsc(s:string):string {
  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
   .replace(/"/g,'&quot;').replace(/'/g,'&apos;');
