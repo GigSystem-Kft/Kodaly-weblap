@@ -12,6 +12,7 @@ export interface UnifiedScoreProps {
   originalFifths?: number;
   showControls?: boolean;
   asChord?: boolean;
+  scaleMode?: 'major'|'minor';
   shift?: number;
   onShiftChange?: (semitones:number)=>void;
   className?: string;
@@ -32,7 +33,7 @@ function save(name:string,data:string,type:string):void {
 }
 export const UnifiedScore:React.FC<UnifiedScoreProps>=({
  notes,title,labels,activeIndex=-1,meter='4/4',originalFifths=0,
- showControls=true,asChord=false,shift,onShiftChange,className=''
+ showControls=true,asChord=false,scaleMode='major',shift,onShiftChange,className=''
 })=>{
  const id=useId(),svgRef=useRef<SVGSVGElement|null>(null);
  const [ownShift,setOwnShift]=useState(0);
@@ -76,7 +77,7 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
    save(filename+'_'+amount+'.svg',new XMLSerializer().serializeToString(node),'image/svg+xml;charset=utf-8');
  };
  const saveXml=()=>save(filename+'_'+amount+'.musicxml',
-   scoreMusicXml(notes,amount,originalFifths,enharmonic,meter,title,asChord),
+   scoreMusicXml(notes,amount,originalFifths,enharmonic,meter,title,asChord,scaleMode),
    'application/vnd.recordare.musicxml+xml');
  return <div className={'rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 '+className}
    aria-label={'Transzponálható kottapélda: '+title}>
