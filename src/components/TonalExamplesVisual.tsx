@@ -57,7 +57,7 @@ export const TonalExamplesVisual:React.FC<{mode:Mode}>=({mode})=>{
     </label>)}
    </div>}
    <UnifiedScore notes={writtenNotes} title={item.name} originalFifths={originalFifths}
-     scaleMode={mode==='minor'?'minor':'major'}
+     scaleMode={mode==='minor'||item.name==='c-moll hármashangzat'?'minor':'major'}
      shift={transpose} onShiftChange={next=>{stop();setTranspose(next);}} activeIndex={active}
      asChord={mode==='triads'} className="mb-4" />
    <div className="flex flex-wrap gap-2 mb-4" aria-label="Magyar ABC-s hangnevek">
