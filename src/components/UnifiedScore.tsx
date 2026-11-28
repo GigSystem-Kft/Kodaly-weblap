@@ -1,5 +1,5 @@
 import React, { useId, useMemo, useRef, useState } from 'react';
-import { notesForScore, scoreAccidental, scoreMusicXml, scoreStaffY, SCORE_BEATS,
+import { notesForScore, scoreAccidentals, scoreMusicXml, scoreStaffY, SCORE_BEATS,
   type ScoreAccidental, type ScoreEvent } from '../utils/unifiedScore';
 
 /** Shared SVG staff for semantic pitches, independent of fixed MuseScore coordinates. */
@@ -18,7 +18,7 @@ export interface UnifiedScoreProps {
   className?: string;
 }
 const css='rounded-lg border border-slate-300 bg-white px-2 py-1 text-slate-800 text-xs sm:text-sm';
-const sharpYs=[27,43,19,35,51,67,43],flatYs=[51,35,59,43,67,51,75];
+const sharpYs=[35,59,27,51,75,43,67],flatYs=[67,43,75,51,83,59,91];
 const ledger=(y:number):number[]=>{
  const result:number[]=[];
  if(y>=115)for(let k=115;k<=y+.1;k+=16)result.push(k);
@@ -48,6 +48,7 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
  const result=useMemo(()=>notesForScore(notes,amount,originalFifths,enharmonic),
    [notes,amount,originalFifths,enharmonic]);
  const {fifths}=result,pitches=result.notes;
+ const signs=scoreAccidentals(pitches,fifths,meter,asChord);
  const start=102+Math.abs(fifths)*16,gap=54;
  const width=Math.max(440,start+gap*(asChord?1:pitches.length)+28);
  const ys=pitches.map(scoreStaffY);
@@ -143,7 +144,7 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
          const ink=on?'#b45309':'#1e293b';
          const hollow=p.value==='whole'||p.value==='half';
          const stemUp=y>=67+offset,stemX=stemUp?x+8:x-8,endY=y+(stemUp?-34:34);
-         const accidental=scoreAccidental(p,fifths);
+         const accidental=signs[index];
          const flagCount=p.value==='sixteenth'?2:p.value==='eighth'||p.value==='tripletEighth'?1:0;
          const noteLabel=labels?.[index]??p.lyric??p.label;
          return <g key={'note'+index}>
