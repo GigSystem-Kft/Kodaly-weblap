@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { UnifiedScore } from '../src/components/UnifiedScore';
 import {
-  parseSourcePitch,notesForScore,scoreStaffY,scoreAccidental,scoreMusicXml,
+  parseSourcePitch,notesForScore,scoreStaffY,scoreAccidental,scoreAccidentals,scoreMusicXml,
   transposedKeyFifths,transposePitch
 } from '../src/utils/unifiedScore';
 
@@ -49,6 +49,18 @@ test('Enharmonic spelling follows the transposed key signature',()=>{
   const flat=notesForScore(['C4','D4','E4','F4','G4','A4','H4'],-6,0,'flat');
   assert.equal(flat.fifths,6*-1);
   assert.ok(flat.notes.every(p=>Number.isInteger(p.octave)));
+});
+
+test('Measure-scoped accidentals show sharps, naturals, and bar reset correctly',()=>{
+  const example=notesForScore([
+    {pitch:'F#4',value:'quarter'},{pitch:'F#4',value:'quarter'},
+    {pitch:'F4',value:'quarter'},{pitch:'F4',value:'quarter'},
+    {pitch:'F#4',value:'quarter'},{pitch:'F4',value:'quarter'}
+  ]);
+  assert.deepEqual(scoreAccidentals(example.notes,0,'4/4'),
+    ['♯','','♮','','♯','♮']);
+  const inG=notesForScore(['F#4','F4','F#4'],0,1);
+  assert.deepEqual(scoreAccidentals(inG.notes,1,'4/4'),['','♮','♯']);
 });
 
 test('MusicXML preserves key signatures, staff, chords, dotted notes and triplets',()=>{
