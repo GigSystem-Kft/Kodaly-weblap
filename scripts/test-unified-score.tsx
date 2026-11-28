@@ -38,6 +38,19 @@ test('Key signature transposes by pitch class with both sharp and flat spellings
   assert.equal(scoreAccidental(natural.notes[0],1),'♮');
 });
 
+test('Enharmonic spelling follows the transposed key signature',()=>{
+  const sharp=notesForScore(['C4','D4','E4','F4','G4','A4','H4'],1,0,'sharp');
+  assert.equal(sharp.fifths,7);
+  assert.deepEqual(sharp.notes.map(n=>n.label),[
+    'Cisz′','Disz′','Eisz′','Fisz′','Gisz′','Aisz′','Hisz′'
+  ]);
+  assert.equal(sharp.notes[2].step,'E');
+  assert.equal(sharp.notes[6].octave,4);
+  const flat=notesForScore(['C4','D4','E4','F4','G4','A4','H4'],-6,0,'flat');
+  assert.equal(flat.fifths,6*-1);
+  assert.ok(flat.notes.every(p=>Number.isInteger(p.octave)));
+});
+
 test('MusicXML preserves key signatures, staff, chords, dotted notes and triplets',()=>{
   const xml=scoreMusicXml(['C4','E4','G4'],0,0,'auto','4/4','C-dúr');
   assert.match(xml,/<fifths>0<\/fifths>/);
