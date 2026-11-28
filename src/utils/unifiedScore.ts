@@ -78,7 +78,7 @@ export function spellPitch(midi:number,preferred:ScoreAccidental='auto',fifths=0
 export function transposePitch(token:string,shift=0,enharmonic:ScoreAccidental='auto',fifths=0):ScorePitch {
  const midi=parseSourcePitch(token)+shift;
  const result=spellPitch(midi,enharmonic,fifths);
- if(shift===0) {
+ if(shift===0 && !(preferred==='auto'&&fifths<0)) {
    // Preserve the original pedagogical notation and its enharmonic spelling
    // unless explicitly overridden. In particular A# = Hungarian B.
    const original=/^([A-H])([#♯b♭]?)([0-8])$/.exec(token);
@@ -132,7 +132,7 @@ function xmlEsc(s:string):string {
 }
 export function scoreMusicXml(
  notes:readonly (string|ScoreEvent)[],
- shift=0,originalFifths=0,enharmonic:ScoreAccidental='auto',meter='4/4',title='Zeneelméleti Műhely – kottapélda'
+ shift=0,originalFifths=0,enharmonic:ScoreAccidental='auto',meter='4/4',title='Zeneelméleti Műhely – kottapélda',asChord=false
 ):string {
  const result=notesForScore(notes,shift,originalFifths,enharmonic);
  const split=/^([2-9])\/(2|4|8|16)$/.exec(meter);
@@ -152,15 +152,15 @@ export function scoreMusicXml(
      measure+='</measure>';xmlParts.push(measure);
      bar++;accumulated=0;measure=open();
    }
-   measure+='<note><pitch><step>'+pitch.step+'</step>'+
+   measure+='<note>'+(asChord && result.notes.indexOf(pitch)>0?'<chord/>':'')+'<pitch><step>'+pitch.step+'</step>'+
      (pitch.alter?'<alter>'+pitch.alter+'</alter>':'')+
      '<octave>'+pitch.octave+'</octave></pitch>'+
      '<duration>'+Math.round(beats*16)+'</duration>'+
      '<type>'+pitch.value+'</type>'+
      (pitch.lyric?'<lyric><text>'+xmlEsc(pitch.lyric)+'</text></lyric>':'')+
      '</note>';
-   accumulated+=beats;
-   if(accumulated>=barBeats-1e-8){
+   if(!asChord) accumulated+=beats;
+   if(!asChord && accumulated>=barBeats-1e-8){
      measure+='</measure>';xmlParts.push(measure);
      bar++;accumulated=0;measure=open();
    }
