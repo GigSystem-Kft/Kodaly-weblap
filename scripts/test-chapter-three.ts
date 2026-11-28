@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { MUSIC_CHAPTERS } from '../src/data/musicData';
 import { TREBLE_STAFF_LINES,FIRST_LEDGER_LINE_Y,trebleStaffY,DIATONIC_STAFF_ORDER,hasLowerLedgerLine } from '../src/utils/trebleStaff';
 import { INTERVAL_EXAMPLES } from '../src/components/IntervalExamplesVisual';
+import {scoreStaffY} from '../src/utils/unifiedScore';
 import { noteFrequencyHz } from '../src/utils/audio';
 import { ADDITIONAL_QUESTIONS } from '../src/data/extendedMusicData';
 
@@ -17,8 +18,9 @@ test('treble staff puts C prime on first ledger line, and E prime on bottom staf
 });
 test('the original pitch diagram uses the shared, corrected staff position',()=>{
  const component=readFileSync('src/components/InteractiveMusicVisual.tsx','utf8');
- assert.match(component,/trebleStaffY\(/);
- assert.match(component,/FIRST_LEDGER_LINE_Y/);
+ assert.match(component,/UnifiedScore/);
+ assert.match(component,/transposePitch/);
+ assert.equal(scoreStaffY({step:'C',octave:4}),FIRST_LEDGER_LINE_Y);
  assert.ok(!component.includes('const y=107-step*8'));
 });
 test('chapter three contains only merged 3.1 and 3.2, no pentatonic or hexachord selector',()=>{
