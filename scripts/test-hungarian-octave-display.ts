@@ -43,9 +43,10 @@ test('all core learner-facing components use the shared display formatting',()=>
   const cards=read('src/components/FlashcardsView.tsx');
   assert.match(cards,/formatHungarianPitchText\(currentCard\.definition\)/);
   const pitch=read('src/components/PitchNamesView.tsx');
-  assert.match(pitch,/hungarianOctaveName\(row\.note\)/);
+  assert.match(pitch,/notesForScore\(/);
+ assert.match(pitch,/sounding\[rows\.indexOf\(row\)\]\.label/);
   const lesson=read('src/components/ChapterDetailView.tsx');
   assert.match(lesson,/formatHungarianPitchText\(paragraph\)/);
   const keyboard=read('src/components/InteractiveMusicVisual.tsx');
-  assert.match(keyboard,/hungarianOctaveName\(note\)/);
+  assert.match(keyboard,/transposePitch\(note,transpose\)\.label/);
 });
