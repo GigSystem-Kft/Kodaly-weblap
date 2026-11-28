@@ -78,7 +78,8 @@ export function spellPitch(midi:number,preferred:ScoreAccidental='auto',fifths=0
  })).find(item=>mod(item.natural+item.alter,12)===pc);
  const fallback=(preferred==='flat'||(preferred==='auto'&&fifths<0)?
    FLAT_STEPS:SHARP_STEPS)[pc];
- const [step,alter]=keyTone?[keyTone.step,keyTone.alter]:fallback;
+ const [step,alter]:[ScorePitch['step'],ScorePitch['alter']]=keyTone?
+   [keyTone.step,keyTone.alter as ScorePitch['alter']]:fallback;
  const basePc=NATURALS[STEPS.indexOf(step as typeof STEPS[number])]+alter;
  const octave=(midi-basePc)/12-1;
  const [audioStep,audioAlter]=SHARP_STEPS[pc];
