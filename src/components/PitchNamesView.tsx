@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { hungarianOctaveName } from '../utils/noteNotation';
 import { ArrowRight, BookOpen, Layers, Music2, Volume2 } from 'lucide-react';
 import { playMelody, playNote } from '../utils/audio';
 import { ImageLightbox } from './ImageLightbox';
+import { UnifiedScore } from './UnifiedScore';
+import { notesForScore } from '../utils/unifiedScore';
 
 import abcImage from '../assets/images/elmelet_abc.png';
 import scaleImage from '../assets/images/elmelet_hangsor.png';
@@ -44,13 +45,15 @@ export const PitchNamesView: React.FC<PitchNamesViewProps> = ({
 }) => {
   const isSolfege = topic === 'solfege';
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const [transpose,setTranspose]=useState(0);
   const activity = isSolfege
     ? { quiz: 'solfege', category: 'Szolmizáció' }
     : { quiz: 'abc-hangok', category: 'ABC-s hangok' };
   const rows: { name: string; detail: string; degree: string; note: string; role?: string }[] = isSolfege
     ? SOLFEGE_NOTES.map(({ name, symbol, degree, note, role }) => ({ name, detail: symbol, degree, note, role }))
     : ABC_NOTES.map(({ name, solfege, degree, note }) => ({ name, detail: solfege, degree, note }));
-  const playScale = () => playMelody(rows.map(({ note }) => ({ note, duration: 380 })));
+  const sounding=notesForScore(rows.map(r=>r.note),transpose).notes;
+  const playScale = () => playMelody(sounding.map(p=>({note:p.audio,duration:380})));
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -116,6 +119,10 @@ export const PitchNamesView: React.FC<PitchNamesViewProps> = ({
         </figure>
       </div>
 
+      <UnifiedScore notes={rows.map(r=>r.note)}
+        labels={isSolfege?rows.map(r=>r.name):undefined}
+        title={isSolfege?'Szolmizációs hangok':'Magyar ABC-s hangok'}
+        shift={transpose} onShiftChange={setTranspose} className="mb-8" />
       <section className="bg-slate-900/90 border border-slate-800 rounded-3xl overflow-hidden shadow-xl mb-8">
         <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
@@ -152,12 +159,12 @@ export const PitchNamesView: React.FC<PitchNamesViewProps> = ({
                   <td className="p-4 sm:px-6 text-slate-300">{row.degree}</td>
                   <td className="p-4 sm:px-6">
                     <button
-                      onClick={() => playNote(row.note, 500)}
-                      aria-label={`${hungarianOctaveName(row.note)} hang lejátszása`}
+                      onClick={() => playNote(sounding[rows.indexOf(row)].audio, 500)}
+                      aria-label={`${sounding[rows.indexOf(row)].label} hang lejátszása`}
                       className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-indigo-300 hover:bg-indigo-600 hover:text-white"
                     >
                       <Volume2 className="w-4 h-4" />
-                      {hungarianOctaveName(row.note)}
+                      {sounding[rows.indexOf(row)].label}
                     </button>
                     {row.role && <p className="text-xs text-slate-400 mt-1">{row.role}</p>}
                   </td>
