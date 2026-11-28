@@ -7,7 +7,7 @@
  * Audio receives normalized sharp pitches while MusicXML retains enharmonics.
  */
 export type ScoreAccidental = 'auto' | 'sharp' | 'flat';
-export type ScoreValue = 'whole' | 'half' | 'quarter' | 'eighth' | 'sixteenth';
+export type ScoreValue = 'whole' | 'half' | 'quarter' | 'dottedQuarter' | 'eighth' | 'tripletEighth' | 'sixteenth';
 export type ScoreEvent = { pitch:string; value?:ScoreValue; lyric?:string };
 export type ScorePitch = {
   source:string;
@@ -42,7 +42,7 @@ const OCTAVES:Record<number,string>={
  0:',,,',1:',,',2:',',3:'',4:'′',5:'″',6:'‴',7:'⁗',8:'⁗′'
 };
 export const SCORE_BEATS:Record<ScoreValue,number>={
- whole:4,half:2,quarter:1,eighth:.5,sixteenth:.25
+ whole:4,half:2,quarter:1,dottedQuarter:1.5,eighth:.5,tripletEighth:1/3,sixteenth:.25
 };
 export function parseSourcePitch(token:string):number {
  const match=/^([A-H])([#♯b♭]?)([0-8])$/.exec(token);
@@ -135,18 +135,18 @@ export function scoreMusicXml(
  shift=0,originalFifths=0,enharmonic:ScoreAccidental='auto',meter='4/4',title='Zeneelméleti Műhely – kottapélda',asChord=false
 ):string {
  const result=notesForScore(notes,shift,originalFifths,enharmonic);
- const split=/^([2-9])\/(2|4|8|16)$/.exec(meter);
+ const split=/^([1-9])\/(2|4|8|16)$/.exec(meter);
  if(!split)throw new Error('Nem támogatott ütemmutató: '+meter);
  const numerator=Number(split[1]),denominator=Number(split[2]);
  const barBeats=numerator*4/denominator;
  const xmlParts:string[]=[];
  let bar=1,accumulated=0;
  const open=()=>'<measure number="'+bar+'">'+(bar===1?
-   '<attributes><divisions>16</divisions><key><fifths>'+result.fifths+'</fifths><mode>major</mode></key>'+
+   '<attributes><divisions>48</divisions><key><fifths>'+result.fifths+'</fifths><mode>major</mode></key>'+
    '<time><beats>'+numerator+'</beats><beat-type>'+denominator+'</beat-type></time>'+
    '<clef><sign>G</sign><line>2</line></clef></attributes>':'');
  let measure=open();
- for(const pitch of result.notes){
+ for(const [index,pitch] of result.notes.entries()){
    const beats=SCORE_BEATS[pitch.value];
    if(accumulated>0 && accumulated+beats>barBeats+1e-8){
      measure+='</measure>';xmlParts.push(measure);
@@ -155,8 +155,11 @@ export function scoreMusicXml(
    measure+='<note>'+(asChord && result.notes.indexOf(pitch)>0?'<chord/>':'')+'<pitch><step>'+pitch.step+'</step>'+
      (pitch.alter?'<alter>'+pitch.alter+'</alter>':'')+
      '<octave>'+pitch.octave+'</octave></pitch>'+
-     '<duration>'+Math.round(beats*16)+'</duration>'+
-     '<type>'+pitch.value+'</type>'+
+     '<duration>'+Math.round(beats*48)+'</duration>'+
+     '<type>'+(pitch.value==='dottedQuarter'?'quarter':pitch.value==='tripletEighth'?'eighth':pitch.value)+'</type>'+
+     (pitch.value==='dottedQuarter'?'<dot/>':'')+
+     (pitch.value==='tripletEighth'?'<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes><normal-type>eighth</normal-type></time-modification>':'')+
+     (pitch.value==='tripletEighth'?'<notations><tuplet number="1" type="'+(index%3===0?'start':index%3===2?'stop':'continue')+'"/></notations>':'')+
      (pitch.lyric?'<lyric><text>'+xmlEsc(pitch.lyric)+'</text></lyric>':'')+
      '</note>';
    if(!asChord) accumulated+=beats;
