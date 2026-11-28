@@ -132,13 +132,18 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
        </g>}
        {bars.map((x,i)=><line key={'bar'+i} x1={x} y1={35+offset}
          x2={x} y2={99+offset} stroke="#334155" strokeWidth="1.4"/>)}
+       {pitches.some(p=>p.value==='tripletEighth')&&<g stroke="#475569" fill="none">
+         <path d={'M'+start+' 31 V25 H'+(start+gap*(pitches.length-1))+' V31'} />
+         <text x={start+gap*(pitches.length-1)/2} y="22" textAnchor="middle"
+           stroke="none" fill="#334155" fontSize="16" fontWeight="bold">3</text>
+       </g>}
        {pitches.map((p,index)=>{
          const x=start+(asChord?0:index*gap),y=scoreStaffY(p)+offset,on=index===activeIndex;
          const ink=on?'#b45309':'#1e293b';
          const hollow=p.value==='whole'||p.value==='half';
          const stemUp=y>=67+offset,stemX=stemUp?x+8:x-8,endY=y+(stemUp?-34:34);
          const accidental=scoreAccidental(p,fifths);
-         const flagCount=p.value==='sixteenth'?2:p.value==='eighth'?1:0;
+         const flagCount=p.value==='sixteenth'?2:p.value==='eighth'||p.value==='tripletEighth'?1:0;
          const noteLabel=labels?.[index]??p.lyric??p.label;
          return <g key={'note'+index}>
            {staff&&ledger(scoreStaffY(p)).map((yy,j)=>
@@ -151,6 +156,7 @@ export const UnifiedScore:React.FC<UnifiedScoreProps>=({
            <ellipse cx={x} cy={y} rx={p.value==='whole'?10:8} ry="5.6"
              transform={'rotate(-18 '+x+' '+y+')'}
              fill={hollow?'#fff':ink} stroke={ink} strokeWidth={hollow?'2.2':'1'}/>
+           {p.value==='dottedQuarter'&&<circle cx={x+16} cy={y-3} r="2.5" fill={ink}/>}
            {p.value!=='whole'&&(!asChord||index===0)&&<>
              <line x1={stemX} y1={asChord?chordBottom+offset:y} x2={stemX} y2={asChord?chordTop+offset-34:endY}
                stroke={ink} strokeWidth="1.9"/>
