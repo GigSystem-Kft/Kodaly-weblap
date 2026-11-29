@@ -159,6 +159,7 @@ const shell=[
   '/notation/ritmus/szinkopa.svg','/notation/ritmus/eles.svg',
   '/notation/ritmus/nyujtott.svg','/notation/ritmus/triola.svg',
   '/notation/hangok-kulcsok/kulcsok.svg','/notation/hangok-kulcsok/vonalkoz.svg',
+  '/notation/szolm_hangsor.xml',
   ...new Set(viteAssets)
 ];
 for(const item of shell.filter(x=>x!=='/')) {

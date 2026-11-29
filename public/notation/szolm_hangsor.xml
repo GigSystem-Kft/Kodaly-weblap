@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <work><work-title>Szolmizációs hangsor</work-title></work>
+  <identification><creator type="composer">Zeneelméleti Műhely – a feltöltött MuseScore MusicXML tananyagrészlete</creator></identification>
+  <part-list><score-part id="P1"><part-name>Fuvola</part-name><part-abbreviation>Fl.</part-abbreviation><score-instrument id="I1"><instrument-name>Fuvola</instrument-name></score-instrument></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><key><fifths>0</fifths><mode>none</mode></key><clef><sign>G</sign><line>2</line></clef></attributes>
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>dó</text></lyric></note>
+    <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>ré</text></lyric></note>
+    <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>mi</text></lyric></note>
+    <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>fá</text></lyric></note>
+    <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>szó</text></lyric></note>
+    <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>lá</text></lyric></note>
+    <note><pitch><step>B</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>down</stem><lyric number="1"><syllabic>single</syllabic><text>ti</text></lyric></note>
+    <note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type><stem>down</stem><lyric number="1"><syllabic>single</syllabic><text>dó</text></lyric></note>
+    <barline location="right"><bar-style>light-heavy</bar-style></barline>
+  </measure></part>
+</score-partwise>
