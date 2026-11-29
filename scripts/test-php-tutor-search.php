@@ -54,6 +54,47 @@ $bookSearch=[
 ensureTutorSearch(count(rankLessons('mondj valamit az abszolút hangnevekről',$bookSearch))===1 &&
     str_contains(rankLessons('mondj valamit az abszolút hangnevekről',$bookSearch)[0]['label'],'11. PDF-oldal'),
     'find exact original textbook page for inflected Hungarian prompt');
+// A/B: source audit must describe the LIVE PHP index, not only the build inventory.
+// Private teacher uploads must never impersonate a built-in textbook.
+$sourceCoverage=tutorTextbookCoverage([
+ ['source'=>'nat2020-enekzene-1.txt','label'=>'1. oldal','text'=>'Címoldal'],
+ ['source'=>'nat2020-enekzene-4.txt','label'=>'1. oldal','text'=>"\n"],
+ ['source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
+  'label'=>'11. PDF-oldal / 2. rész','text'=>'Zenei ábécé'],
+ ['source'=>'nat2020-enekzene-1.txt','sourceId'=>'private-spoof',
+  'label'=>'2. oldal','text'=>'Illetéktelen indexmásolat']
+]);
+ensureTutorSearch($sourceCoverage['expectedPages']===496,'all six books have expected page counts');
+ensureTutorSearch($sourceCoverage['readablePages']===2,'only genuinely readable built-in source pages count');
+ensureTutorSearch($sourceCoverage['books'][0]['indexedPages']===1 &&
+    in_array(2,$sourceCoverage['books'][0]['missingPages'],true),
+    'private upload cannot inflate public textbook page counts');
+ensureTutorSearch($sourceCoverage['books'][3]['emptyTextPages']===[1],
+    'empty printed page does not masquerade as readable OCR');
+ensureTutorSearch($sourceCoverage['books'][4]['installed']===false,
+    'missing grade 5 server-side knowledge index is visible');
+ensureTutorSearch($sourceCoverage['books'][5]['installed']===true,
+    'separate grade 6 source index is recognized');
+$ocrPage="ZENEI ÁBÉCÉ\nA hangokat relatív szol-\n  mizációval és abszolút hangnevekkel azonosítjuk.\n".
+    "&    œ  œ  ˙  œ   œ   œ  Œ\n".
+    "A G-kulcs mutatja a g' & œ hang helyét.\n";
+$readable=tutorTextbookReadableText($ocrPage);
+ensureTutorSearch(str_contains($readable,'szolmizációval') &&
+    !str_contains($readable,'szol-') && !str_contains($readable,'œ') &&
+    str_contains($readable,"A G-kulcs mutatja"),
+    'OCR cleanup joins wrapped words, hides stave glyphs and retains factual prose');
+ensureTutorSearch(tutorTextbookReadableText('szolmizáció (dó–ré–mi)')==='szolmizáció (dó–ré–mi)',
+    'OCR cleanup does not erase ordinary musical terminology');
+$ocrFixture=[['source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
+   'label'=>'11. PDF-oldal','text'=>$ocrPage]];
+$ocrHits=rankLessons('abszolút hangnevek',$ocrFixture);
+ensureTutorSearch(count($ocrHits)===1,'cleaned grade 6 prose can be searched without deleting raw source');
+$ocrAnswer=lessonReply($ocrHits,'abszolút hangnevek',true);
+ensureTutorSearch(str_contains($ocrAnswer,'abszolút hangnevekkel') &&
+    !str_contains($ocrAnswer,'œ') &&
+    str_contains($ocrAnswer,'11. PDF-oldal'),
+    'readable answer retains original page citation without OCR note glyphs');
+
 // Regression: PHP casts numeric-string associative keys to int.
 // Numeric years and catalogue numbers must never trigger TypeError in tutorTermMatch().
 ensureTutorSearch(searchTerms('2026-os zenetörténet') === ['2026','zenetortenet'],
