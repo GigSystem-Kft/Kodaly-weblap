@@ -1,7 +1,8 @@
 import { apiFetch } from '../api';
 import React,{useEffect,useState} from 'react';
 type Item={source:string;chunks:number;characters:number;kind:string};
-type LiveCoverage={generatedIndexPresent:boolean;licensedBookIndexPresent:boolean;chapters:Record<string,number>;mediaMetadataChunks:number;verifiedGlossaryChunks:number};
+type TextbookCoverage={expectedPages:number;readablePages:number;books:{grade:number;expectedPages:number;indexedPages:number;readablePages:number;chunks:number;missingPages:number[];emptyTextPages:number[];installed:boolean}[]};
+type LiveCoverage={generatedIndexPresent:boolean;licensedBookIndexPresent:boolean;chapters:Record<string,number>;mediaMetadataChunks:number;verifiedGlossaryChunks:number;textbooks?:TextbookCoverage};
 type LiveStatus={mode:string;knowledge:{indexedChunks:number;indexedSources:number;lessonChunks:number;coverage:LiveCoverage}};
 type Report={indexChunks:number;indexedCharacters:number;sources:Item[];omitted:{file:string;reason:string}[];missing:string[];limitations:string[]};
 export const KnowledgeCoveragePanel:React.FC=()=>{
@@ -31,6 +32,18 @@ export const KnowledgeCoveragePanel:React.FC=()=>{
      <p>{live.knowledge.indexedChunks} részlet · {live.knowledge.indexedSources} forrás · működési mód: {live.mode}</p>
      <p>Fejezetenkénti találatok: {Object.entries(live.knowledge.coverage.chapters).map(([chapter,count])=>`${chapter}: ${count}`).join(' · ')}</p>
      <p>{live.knowledge.coverage.generatedIndexPresent?'Generált PHP-index elérhető':'Generált PHP-index hiányzik'} · {live.knowledge.coverage.licensedBookIndexPresent?'Külön pedagógiai index elérhető':'Külön pedagógiai index nem érhető el'}</p>
+     {live.knowledge.coverage.textbooks && <div className="space-y-1">
+       <p className="font-semibold">Élő tankönyv-keresési lefedettség: {live.knowledge.coverage.textbooks.readablePages}/{live.knowledge.coverage.textbooks.expectedPages} szöveges oldal</p>
+       <div className="space-y-1">
+         {live.knowledge.coverage.textbooks.books.map(book=><p key={book.grade} className={book.installed?'text-slate-200':'text-amber-300'}>
+           <strong>{book.grade}. osztály:</strong> {book.readablePages}/{book.expectedPages} kereshető oldal ({book.chunks} részlet)
+           {!book.installed?' – AI-index hiányzik':''}
+           {book.missingPages.length>0?' · hiányzó oldalak: '+book.missingPages.join(', '):''}
+           {book.emptyTextPages.length>0?' · üres szövegű: '+book.emptyTextPages.join(', '):''}
+         </p>)}
+       </div>
+       <p className="text-slate-400">Ez az éles PHP keresőben talált forrásoldalakat méri, nem az OCR szakmai pontosságát és nem a külső generatív AI jogosultságát.</p>
+     </div>}
     </div>}
    {liveError&&<p role="alert" className="text-amber-300">{liveError} Az alábbi buildleltár ettől független.</p>}
    {report&&<>
