@@ -70,3 +70,32 @@ A vektorgrafikák a `NotationTable`, `NoteGallery` és az `src/data/lessonIllust
 Az új 11 forrásállomány SHA-256 integritását, a módosított nyolcad/tizenhatod ritmusszótagokat és kötőgerendacsoportokat, a rejtett szünetet és a felhasználási pontokat a `scripts/test-approved-rhythm-svgs.ts` automatikus teszt ellenőrzi.
 
 Az itt felhasznált SVG-k **kész, szerző által exportált vektorképek**, nem futásidőben újraszedett MusicXML-kották. A dinamikus, hangnemváltásos MusicXML-renderelés továbbra is az 1.4-es fejlesztés külön feladata. A beépítés még csak PR-változás, az éles CloudPanel/PWA-nak nincs új verziója.
+
+## 2026-11-29 – szövegközi elrendezés, 1.1 és 1.2 átszervezése
+
+Az alfejezetek felhasználói kérése szerinti új címei:
+- **1.1 Ritmus, ritmusértékek, szünetek** – a szünetek magyarázata átkerült ide az 1.2-ből.
+- **1.2 Ritmusképletek** – az 1.2-ből eltávolítottuk a szünetek magyarázatát.
+
+Az összes forrásként már ellenőrzött SVG nem a tananyag végén szereplő `Szemléltető kottaképek` blokkban, hanem **a lecke megfelelő magyarázó mondata után** jelenik meg. Az új képek az eredeti MuseScore SVG-k:
+
+| Alfejezet | Kapcsolódó magyarázat | Beágyazott kép |
+| --- | --- | --- |
+| 1.1 | Egész érték, tá-á-á-á | `/notation/ritmus/egesz.svg` |
+| 1.1 | Fél érték, tá-á | `/notation/ritmus/fel.svg` |
+| 1.1 | Negyed érték, tá | `/notation/ritmus/negyed.svg` |
+| 1.1 | Nyolcad érték, ti-ti | `/notation/ritmus/nyolcad.svg` |
+| 1.1 | Tizenhatod érték, ri-ri | `/notation/ritmus/tizenhatod.svg` |
+| 1.1 | Szünetértékek | `/notation/ritmus/szunetek.svg` |
+| 1.2 | Szinkópa | `/notation/ritmus/szinkopa.svg` |
+| 1.2 | Éles ritmus | `/notation/ritmus/eles.svg` |
+| 1.2 | Nyújtott ritmus | `/notation/ritmus/nyujtott.svg` |
+| 1.2 | Triola | `/notation/ritmus/triola.svg` |
+
+Az 1.2 új, eredeti MusicXML-forrásai: `public/musicxml/ritmus/{szinkopa,eles,nyujtott,triola}.musicxml`. A valós időértékek 2/4-es szinkópa = nyolcad, negyed, nyolcad; 2/4-es éles = nyolcad + pontozott negyed; 2/4-es nyújtott = pontozott negyed + nyolcad; 1/4-es triola = három, egyenlő triolás nyolcad.
+
+`src/data/inlineRhythmScores.ts` térképe a szövegindexhez köti a megfelelő vektorképet. `ChapterDetailView` a szöveggel együtt rendereli, külön nagyítható és hozzáférhető SVG-képként. Az alfejezeteknek nincs többé külön, ismétlődő lapvégi illusztrációs szakasza. A többi lecke képei nem változtak.
+
+A PWA az összes tíz szövegközi SVG-t előre gyorsítótárazza, a tartalmi változásukat verzióváltásként kezeli. Ellenőrzés: `scripts/test-inline-rhythm-scores.ts` és a Chromium smoke teszt 1.1/1.2 ágai.
+
+**Kiadási állapot:** az átrendezés még csak a #9 fejlesztési PR része, nem az éles CloudPanel/PWA állapota.
