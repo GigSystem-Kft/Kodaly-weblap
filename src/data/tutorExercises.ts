@@ -69,8 +69,8 @@ export function recommendTutorExercises(question:string,answer:string):TutorExer
   else if(/\b(?:ritmusertek|hangert|negyedhang|nyolcadhang|tizenhatod)\w*/.test(q))add('note-values');
   if(/(?:\b[234]\s*\/\s*4\b|\b6\s*\/\s*8\b|\butemmutato\w*|\butemfajta\w*)/.test(q))add('meters');
   if(/\b(?:modositojel|modosito jel|feloldojel|kromatikus)\w*/.test(q))add('accidentals');
-  if(/\b(?:tiszta kvint|szukitett kvint)\b/.test(q))add('perfect-fifth');
-  else if(/\b(?:tritonusz|bovitett kvart|szukitett kvint)\w*/.test(q))add('tritone-interval');
+  if(/\b(?:szukitett kvint|tritonusz|bovitett kvart)\w*/.test(q))add('tritone-interval');
+  else if(/\btiszta kvint\b/.test(q))add('perfect-fifth');
   else if(/\btiszta kvart\b/.test(q))add('perfect-fourth');
   else if(/\b(?:hangkoz|szekund|terc|kvart|kvint|szext|szeptim|oktav)\w*/.test(q))add('intervals');
   // Triton (3 pitches) is not tritónusz (6 semitones).
