@@ -76,6 +76,7 @@ try {
     });
     if (!initialCache.includes('/index.html') ||
         !initialCache.includes('/manifest.webmanifest') ||
+        !initialCache.includes('/vendor/opensheetmusicdisplay.min.js') ||
         !initialCache.some(url=>url.startsWith('/assets/') && url.endsWith('.js')) ||
         initialCache.some(url=>url.startsWith('/api/')))
       throw new Error('PWA shell cache incomplete or contains a private API route');
@@ -161,6 +162,21 @@ try {
   // survives a full reload. The separate signed-in server check remains open.
   for (let index = 1; index < 5; index++) {
     await page.locator('[role="button"][tabindex="0"]').nth(index).click();
+    if(index===3) {
+      // The collection score MUST be engraved by OSMD from MusicXML, not the
+      // previous hard-coded five lines and notehead ellipses.
+      const engraved=page.locator('.musicxml-engraved-score');
+      await engraved.locator('.vf-stavenote').first().waitFor({timeout:20000});
+      if(await engraved.locator('.vf-stavenote').count()!==4)
+        throw new Error('Biton MusicXML did not engrave all four noteheads');
+      await page.getByRole('button',{name:'Pentaton – öt hang'}).click();
+      await page.waitForFunction(()=>document.querySelectorAll('.musicxml-engraved-score .vf-stavenote').length===9,
+        null,{timeout:20000});
+      const note=engraved.locator('.vf-stavenote').first();
+      await note.click();
+      await page.getByText('Most szól: C′').waitFor();
+      console.log('Guest: genuine OSMD MusicXML notation renders biton and pentaton, interactive noteheads work');
+    }
     if(index===1) {
       for(const name of ['kulcsok','vonalkoz']) {
         const imgs=page.locator('img[src="/notation/hangok-kulcsok/'+name+'.svg"]');
