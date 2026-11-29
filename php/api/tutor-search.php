@@ -118,16 +118,19 @@ function tutorTextbookReadableText(string $raw): string {
     // A word broken by the printed end of a line is NOT a word break:
     // e.g. szol-\nmizációs, hang-\nmagasság.
     $raw=preg_replace('/(\p{L}{2,})-\h*\R\h*(\p{Ll}{2,})/u','$1$2',$raw) ?? $raw;
+    // Dot-leaders in the grade-6 contents page are damaged into thousands
+    // of replacement glyphs. Preserve the source while removing the glyph RUN.
+    $raw=preg_replace('/\x{FFFD}{2,}/u',' ',$raw) ?? $raw;
     $lines=preg_split('/\R/u',$raw) ?: [$raw];
     $clean=[];
     foreach ($lines as $line) {
-        $glyphCount=preg_match_all('/[œŒ˙™𝄞𝄢]/u',$line);
+        $glyphCount=preg_match_all('/[œŒ˙™𝄞𝄢]|\p{Co}/u',$line);
         $wordCount=preg_match_all('/\p{L}{3,}/u',$line);
         // Long staff/glyph runs are not prose explanations.
         if ($glyphCount!==false && $glyphCount>=2 &&
             ($wordCount===false || $wordCount<7)) continue;
         // A stray OCR music glyph within a normal sentence is not a word.
-        $line=preg_replace('/[&œŒ˙™𝄞𝄢]/u',' ',$line) ?? $line;
+        $line=preg_replace('/[&œŒ˙™𝄞𝄢]|\p{Co}/u',' ',$line) ?? $line;
         $line=preg_replace('/[ \t]+/u',' ',trim($line)) ?? trim($line);
         if ($line!=='') $clean[]=$line;
     }
