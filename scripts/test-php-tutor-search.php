@@ -279,6 +279,28 @@ ensureTutorSearch(substr_count($duplicateAnswer,'Forrás:')===2 &&
     str_contains($duplicateAnswer,'Második tankönyv'),
     'D: near-identical source fragments are not repeated; complementary explanation retained');
 
+// D+ live regression: a low-relevance second quote must NOT be added just
+// to reach an arbitrary two-source quota.
+$secondaryIrrelevance=lessonReply([
+ ['source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
+  'label'=>'11. PDF-oldal',
+  'text'=>'A Magyarországon használatos jelölés szerint a zenei hangokat relatív szolmizációval és abszolút hangnevekkel azonosítjuk.'],
+ ['source'=>'Bartáné Góhér Edit – egyetemi jegyzet',
+  'label'=>'41. oldal',
+  'text'=>'Előtte azonban sokat kell énekelgetni a hangsorokat szolmizálva és abszolút hangnévvel.']
+],'Mondj valamit az abszolút hangnevekről!',false);
+ensureTutorSearch(str_contains($secondaryIrrelevance,'11. PDF-oldal') &&
+    !str_contains($secondaryIrrelevance,'41. oldal'),
+    'Incidental chanting instruction cannot be added as a second explanation');
+$syncopaDefinition=lessonReply([
+ ['source'=>'Zeneelméleti Műhely – Szókártyák','label'=>'Ritmus / Szinkópa',
+  'text'=>'Szinkópa – Ritmusképlet [TI-TÁ-TI], amely két nyolcad értékből s középen negyed értékből áll.'],
+ ['source'=>'Zeneelméleti Műhely – Szókártyák','label'=>'Kreatív zenei nevelés / Labdajáték szinkópára',
+  'text'=>'Labdajáték szinkópára – A labdát csak a szinkópás ritmusképletnél adhatjuk tovább.']
+],'Mi a szinkópa?',false);
+ensureTutorSearch(str_contains($syncopaDefinition,'Ritmus / Szinkópa') &&
+    !str_contains($syncopaDefinition,'Labdajáték'),
+    'A creative game card must not masquerade as theoretical explanation');
 // D refinement: the indexed lesson uses "törzshangnevei", a noun phrase
 // related to the user's "abszolút hangnevekről" question.
 ensureTutorSearch(in_array('hangnev',searchTerms('Az abszolút hangok magyar törzshangnevei'),true),
