@@ -13,8 +13,8 @@ test('all main menu tabs resolve to an actual page or guarded admin view',()=>{
     assert.ok(app.includes("activeTab === '"+id+"'"),'Missing route: '+id);
   }
 });
-test('all four textbook page readers plus rhythm research reader are addressable',()=>{
-  assert.equal(TEXTBOOKS.length,5);
+test('all six textbook page readers plus rhythm research reader are addressable',()=>{
+  assert.equal(TEXTBOOKS.length,7);
   for(const book of TEXTBOOKS){
     const tab='textbook-'+book.id;
     assert.ok(nav.includes('textbook-${t.id}'),'Missing textbook menu linking');
