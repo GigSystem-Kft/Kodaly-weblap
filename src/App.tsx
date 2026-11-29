@@ -16,6 +16,7 @@ import { EarTrainingView } from './components/EarTrainingView';
 import { ProgressDashboard } from './components/ProgressDashboard';
 import { AccountPanel, type AccountUser } from './components/AccountPanel';
 import { ChatAssistant } from './components/ChatAssistant';
+import { TUTOR_EXERCISES, type TutorExercise } from './data/tutorExercises';
 import { NoteGallery } from './components/NoteGallery';
 import { NotationTable } from './components/NotationTable';
 import { TextbookView } from './components/TextbookView';
@@ -29,6 +30,8 @@ import { loadPendingProgress, recoverPendingProgress, savePendingProgress, clear
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('chapters');
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
+  const [tutorExerciseTarget, setTutorExerciseTarget] = useState<(TutorExercise & {navigationKey:number})|null>(null);
+  const tutorNavigationKey = useRef(0);
   const [quizChapterId, setQuizChapterId] = useState<string>();
   const [flashcardCategory, setFlashcardCategory] = useState<string>();
   const [matchingCategory, setMatchingCategory] = useState<string>();
@@ -276,7 +279,20 @@ export default function App() {
     });
   };
 
+  const openTutorExercise = (exerciseId:string) => {
+    // Whitelist IDs; never navigate to arbitrary server- or model-provided routes.
+    const exercise=TUTOR_EXERCISES.find(item=>item.id===exerciseId);
+    if(!exercise)return;
+    const chapter=MUSIC_CHAPTERS.find(item=>item.id===exercise.chapterId);
+    if(!chapter?.subchapters.some(item=>item.id===exercise.subchapterId))return;
+    setTutorExerciseTarget({...exercise,navigationKey:++tutorNavigationKey.current});
+    setSelectedChapter(chapter);
+    setActiveTab('chapterDetail');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+
   const handleSelectChapter = (chapter: Chapter) => {
+    setTutorExerciseTarget(null);
     setSelectedChapter(chapter);
     setActiveTab('chapterDetail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -378,6 +394,11 @@ export default function App() {
         {activeTab === 'chapterDetail' && selectedChapter && (
           <ChapterDetailView
             chapter={selectedChapter}
+            initialSubchapterId={tutorExerciseTarget?.subchapterId}
+            initialExampleId={tutorExerciseTarget?.exampleId}
+            initialIntervalSemitones={tutorExerciseTarget?.intervalSemitones}
+            initialTonalExampleName={tutorExerciseTarget?.tonalExampleName}
+            navigationKey={tutorExerciseTarget?.navigationKey}
             onBack={() => {
               setActiveTab('chapters');
               setSelectedChapter(null);
@@ -455,7 +476,7 @@ export default function App() {
         )}
       </main>
 
-      <ChatAssistant />
+      <ChatAssistant onOpenExercise={openTutorExercise} />
 
       <footer className="px-6 md:px-12 py-6 flex flex-col sm:flex-row justify-between items-center text-[0.65rem] font-mono-jetbrains text-[#1c1c1c]/75 border-t border-[#1c1c1c]/15 bg-[#fdfcf8]">
         <span>COPYRIGHT © 2026. ALL RIGHTS RESERVED.</span>
