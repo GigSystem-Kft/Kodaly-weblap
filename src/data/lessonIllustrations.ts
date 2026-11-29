@@ -1,11 +1,11 @@
 // A korábban a 02. Hangértékek galériában szereplő ábrák tananyaghoz rendelve.
 // A képek forrása változatlan, ugyanazokat használja a galéria és a leckék.
-import egesz from '../assets/images/ritmus_egesz.png';
-import fel from '../assets/images/ritmus_fel.png';
-import negyed from '../assets/images/ritmus_negyed.png';
-import nyolcad from '../assets/images/ritmus_nyolcad.png';
-import tizenhatod from '../assets/images/ritmus_tizenhatod.png';
-import szunetek from '../assets/images/ritmus_szunetek.png';
+const egesz = '/notation/ritmus/egesz.svg';
+const fel = '/notation/ritmus/fel.svg';
+const negyed = '/notation/ritmus/negyed.svg';
+const nyolcad = '/notation/ritmus/nyolcad.svg';
+const tizenhatod = '/notation/ritmus/tizenhatod.svg';
+const szunetek = '/notation/ritmus/szunetek.svg';
 import abc from '../assets/images/elmelet_abc.png';
 import kulcsok from '../assets/images/elmelet_kulcsok.png';
 import jelek from '../assets/images/elmelet_jelek.png';
