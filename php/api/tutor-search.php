@@ -365,7 +365,21 @@ function lessonReply(array $hits, string $question, bool $short=false): string {
     usort($candidates,static fn($a,$b)=>($b['score']<=>$a['score']) ?:
         ($a['hitIndex']<=>$b['hitIndex']));
     $selected=[];$seenPages=[];$seenFacts=[];
+    // A definition question must not turn a card with a game instruction
+    // into the apparent source of a second theoretical explanation.
+    $definitionQuestion=preg_match(
+        '/(?:^|\s)(?:mi\s+(?:a|az)\s|mit\s+jelent|miben\s+különbözik|mi\s+a\s+különbség)/iu',
+        $question
+    )===1;
     foreach ($candidates as $candidate) {
+        $isActivity=$definitionQuestion && preg_match(
+            '/labdajáték|kreatív zenei nevelés|játék\s+szinkópára|ritmusjáték/iu',
+            $candidate['source'].' '.$candidate['label']
+        )===1;
+        if ($isActivity) continue;
+        // A secondary quotation must explain the concept almost as
+        // directly as the primary one, not merely repeat a query word.
+        if ($selected && $candidate['score'] < max(20, $selected[0]['score']*0.75)) continue;
         $pageKey=$candidate['source']."\0".preg_replace(
             '/\s*\/\s*\d+\.\s*r[eé]szlet$/u','',$candidate['label']);
         $factTerms=searchTerms($candidate['sentence']);
