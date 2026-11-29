@@ -77,7 +77,7 @@ test('chat proposal opens exact in-app lesson, never arbitrary generated paths',
  const chapter=readFileSync('src/components/ChapterDetailView.tsx','utf8');
  const collection=readFileSync('src/components/CollectionLessonVisual.tsx','utf8');
  assert.match(app,/TUTOR_EXERCISES\.find/);
- assert.match(app,/chapter\.subchapters\.some/);
+ assert.match(app,/chapter\?\.subchapters\.some/);
  assert.match(app,/onOpenExercise=\{openTutorExercise\}/);
  assert.match(app,/initialSubchapterId=\{tutorExerciseTarget\?\.subchapterId\}/);
  assert.match(chapter,/initialExampleId=\{initialExampleId\}/);
