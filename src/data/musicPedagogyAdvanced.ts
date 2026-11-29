@@ -93,7 +93,7 @@ export const ADVANCED_PEDAGOGY_UNITS:AdvancedPedagogyUnit[]=[
  ],classroom:{group:'2–4. osztály',duration:'7 perc',objective:'Kényelmes, erőltetésmentes közös éneklés előkészítése.',
  steps:[
   {phase:'1. Testtartás',action:'Könnyed nyújtózkodás, vállak elengedése, kényelmes ülés vagy állás.',evidence:'Nincs feltartott váll, kapkodó légzés.'},
-  {phase:'2. Légzés és szöveg',action:'Rövid mondóka természetes beszédhangon, egyenletes levegőbeosztással.',evidence:'A szöveg vége nem válik nyomottá.'},
+  {phase:'2. Légzés és szöveg',action:'Rövid mondóka természetes beszédhangon, egyenletes levegőbeosztással.',evidence:'A szöveg utolsó szótagja is tisztán, erőltetés nélkül szólal meg.'},
   {phase:'3. Hanglejtés',action:'Finom, kis hangterjedelmű „kérdés–felelet” hangutánzás kényelmes fekvésben.',evidence:'Az éneklés közepes hangerőn, erőlködés nélkül történik.'},
   {phase:'4. Dalba átvitel',action:'Ismert dal egyetlen frázisa, tudatos kezdőhanggal és leintéssel.',evidence:'Kifejező, nem kiabáló közös hangzás.'}
  ],differentiation:['A gyermek saját kényelmes fekvésében vagy rövidebb motívummal énekelhet.','Énekhanggal nehezen csatlakozóknál közös humbolás vagy beszéddallam után következhet az éneklés.'],assessment:['Kényelmes hangadás, megfelelő hangerő és fráziszárás.','Tartós rekedtségnél a gyermek hangját nem terheljük tovább.']},
@@ -103,8 +103,8 @@ export const ADVANCED_PEDAGOGY_UNITS:AdvancedPedagogyUnit[]=[
   'Az értékelési nyelv a javítható tevékenységet nevezze meg, ne a gyermek személyét minősítse. A „második belépésed egyre pontosabb” megfigyelés tanulási irányt ad; a „nincs hallásod” kifejezés nem fogadható el pedagógiai visszajelzésként. Az alternatív feladatok ugyanazt a zenei célt különböző módon tehetik elérhetővé.'
  ],classroom:{group:'3. osztály',duration:'6 perc',objective:'Rövid formatív értékelés és személyes következő lépés kijelölése.',
  steps:[
-  {phase:'1. Közös kritérium',action:'A feladat elején megállapodnak: együtt indulunk, tartjuk a mérőt, helyesen zárunk.',evidence:'A gyermek tudja, mit figyeljen.'},
-  {phase:'2. Produkció',action:'Párok vagy kis csoportok rövid motívumot énekelnek vagy tapsolnak.',evidence:'Kisebb a nyilvános szereplés terhe.'},
+  {phase:'1. Közös kritérium',action:'A feladat elején megállapodnak: együtt indulunk, tartjuk a mérőt, helyesen zárunk.',evidence:'A gyermek vissza tudja mondani az előadás három megbeszélt szempontját.'},
+  {phase:'2. Produkció',action:'Párok vagy kis csoportok rövid motívumot énekelnek vagy tapsolnak.',evidence:'A kisebb csoporthelyzetben több gyermek vállalja a zenei megszólalást.'},
   {phase:'3. Visszajelzés',action:'Egy konkrét siker és egy konkrét fejlesztendő elem kerül megnevezésre.',evidence:'A visszajelzés zenei tevékenységhez kötött.'},
   {phase:'4. Újrapróbálás',action:'Rövid javító ismétlés történik a kiválasztott szempont alapján.',evidence:'Azonnal látható, hogy segített-e a visszajelzés.'}
  ],differentiation:['A bizonytalan énekes tapsolással vagy társával együtt is bizonyíthat ritmusismeretet.','A biztos tanuló saját fejlődési célt fogalmaz meg a következő hétre.'],assessment:['Kritériumalapú és személyes fejlődést támogató visszajelzés.','Külön kezelt készségterületek és újrapróbálási lehetőség.']},
@@ -126,7 +126,7 @@ export const ADVANCED_PEDAGOGY_UNITS:AdvancedPedagogyUnit[]=[
  ],classroom:{group:'2–3. osztály',duration:'12 perc',objective:'A szinkópás ritmusképlet felismerése és tudatosítása.',
  steps:[
   {phase:'1. Hangzó motívum',action:'Ismert dalból kiemelt ti–tá–ti jellegű motívumot énekelnek és tapsolnak.',evidence:'A jelenség ismert hangzó zenei környezetben áll.'},
-  {phase:'2. Összehasonlítás',action:'A gyermekek két változatot hallanak: az eredeti és egy egyenletesen tagolt képletet.',evidence:'Hallásból felismerik az eltérést.'},
+  {phase:'2. Összehasonlítás',action:'A gyermekek két változatot hallanak: az eredeti és egy egyenletesen tagolt képletet.',evidence:'A két ritmusképlet eltérését hallásból, jelrendszer nélkül azonosítják.'},
   {phase:'3. Jelölés',action:'A tanító a ritmusnevek és az egyszerű kottajelek segítségével rendezi a mintát.',evidence:'A hangzó és a lejegyzett képlet megfeleltethető.'},
   {phase:'4. Új helyzet',action:'Más ismert dal rövid részletében keresik ugyanazt a jelenséget.',evidence:'A tanult fogalom nem kötődik egyetlen dalhoz.'}
  ],differentiation:['Először ritmusnévvel, később hangjegyekkel történjen a felismerés.','Haladók önálló kéttaktusos szinkópás feleletet rögtönözhetnek.'],assessment:['A fogalom felismerése új zenei helyzetben.','Jelölés és hangzás megfelelősége.']},
@@ -139,7 +139,7 @@ export const ADVANCED_PEDAGOGY_UNITS:AdvancedPedagogyUnit[]=[
   {phase:'1. Mérő',action:'Az osztály négy negyednyi lüktetést tart mozdulattal, majd csendben is követi.',evidence:'A belső mérő a szünetben sem bomlik fel.'},
   {phase:'2. Ritmussejtek',action:'Három előzetesen ismert képletet felidéznek ritmusnévvel és tapssal.',evidence:'Minden képlet önmagában felismerhető.'},
   {phase:'3. Ritmuskígyó',action:'A rövid képleteket egymás után, megállás nélkül kapcsolják össze.',evidence:'A közös tempó a képlethatárokon sem változik.'},
-  {phase:'4. Önellenőrzés',action:'Egy csoport ritmizál, a másik mérőt jelez; aztán szerepet cserélnek.',evidence:'A két zenei réteg elkülönül.'}
+  {phase:'4. Önellenőrzés',action:'Egy csoport ritmizál, a másik mérőt jelez; aztán szerepet cserélnek.',evidence:'A mérő és a ritmus külön szerepként is folyamatosan megmarad.'}
  ],differentiation:['Kezdők két ritmussejtet olvasnak; haladók szünetet és szinkópát tartalmazó harmadikat.','Mozgásában akadályozott tanuló hangtalan kézjellel tarthatja a mérőt.'],assessment:['Folyamatos tempó és pontos szünetkezelés.','Hiba után újra megtalálható a közös lüktetés.']},
  researchConnection:'A ritmikai készségfejlesztés módszertana és a ritmuskígyó forrásbeli példája: 79–84. oldal, valamint a hozzá kapcsolódó könyvbeli szemléltető lapok.'},
  {unitId:'dallamfej',interpretation:[
@@ -158,7 +158,7 @@ export const ADVANCED_PEDAGOGY_UNITS:AdvancedPedagogyUnit[]=[
   'A ritmusolvasás és a dallamolvasás nem azonos készség, ezért az első olvasási feladatokban célszerű csak kevés új elemet egyszerre bevezetni. A könyv részletesen foglalkozik a ritmusírás fokozataival; a példák alkalmazásakor a tanító figyeljen arra is, hogy a helyes ütembeosztás nem csupán vonalak közé rajzolást jelent.'
  ],classroom:{group:'2–3. osztály',duration:'10 perc',objective:'Ismert ritmus hallásból történő jelölése, majd visszaolvasása.',
  steps:[
-  {phase:'1. Ének és taps',action:'A csoport egy ismert gyermekdal kéttaktusos motívumát énekli és ritmizálja.',evidence:'Az eredeti hangzó minta biztos.'},
+  {phase:'1. Ének és taps',action:'A csoport egy ismert gyermekdal kéttaktusos motívumát énekli és ritmizálja.',evidence:'A tanulók a közös éneklés és taps segítségével a zenei mintát biztosan ismerik.'},
   {phase:'2. Ritmusnév',action:'A motívumot beszélt ritmusnevekkel jelenítik meg.',evidence:'A különböző hangértékek azonosíthatók.'},
   {phase:'3. Lejegyzés',action:'A gyermekek ritmuspálcikákkal vagy hagyományos jelekkel írják le a motívumot.',evidence:'Helyes sorrend, időtartam és ütembeosztás jelenik meg.'},
   {phase:'4. Ellenőrzés',action:'Egy másik csoport a leírt ritmust látásból visszaolvassa.',evidence:'A kotta és a hangzás egyezése közösen ellenőrizhető.'}
@@ -181,7 +181,7 @@ export const ADVANCED_PEDAGOGY_UNITS:AdvancedPedagogyUnit[]=[
  ],classroom:{group:'4. osztály',duration:'9 perc',objective:'Hangszerhangszín és formai visszatérés azonosítása rövid műrészletben.',
  steps:[
   {phase:'1. Első meghallgatás',action:'Egy 60–90 másodperces, pedagógiailag kiválasztott részlet hangzik el megszakítás nélkül.',evidence:'A gyermekek összefüggő hangzó élményt kapnak.'},
-  {phase:'2. Egy kérdés',action:'A tanító egyetlen konkrét hallási feladatot ad: mikor tér vissza a kezdőtéma?',evidence:'A feladat hallásból elvégezhető.'},
+  {phase:'2. Egy kérdés',action:'A tanító egyetlen konkrét hallási feladatot ad: mikor tér vissza a kezdőtéma?',evidence:'A tanulók a választ kizárólag a hallott zenei részletből azonosíthatják.'},
   {phase:'3. Újrahallgatás',action:'A tanulók diszkrét kézjellel jelzik a felismert visszatérést.',evidence:'Több tanuló ugyanott azonosítja a zenei eseményt.'},
   {phase:'4. Megfogalmazás',action:'Két hangzásbeli bizonyítékot gyűjtenek a felismeréshez.',evidence:'A válasz nem puszta benyomás, hanem hallható jelenségre hivatkozik.'}
  ],differentiation:['Kezdők két alternatívából választhatnak, szükség esetén rövidebb részletet hallanak.','Haladók a visszatérés előtti kontrasztot is jellemezhetik.'],assessment:['A tanuló konkrét hallható jelenséghez kapcsolja válaszát.','A második hallgatás új megfigyelést eredményez.']},
