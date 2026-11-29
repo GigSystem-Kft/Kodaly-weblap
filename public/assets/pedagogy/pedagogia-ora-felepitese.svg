@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="320" viewBox="0 0 1040 320" role="img" aria-labelledby="title desc">
+<title id="title">Tervezhető ének-zene órafázisok</title>
+<desc id="desc">Egy lehetséges, rugalmas tanítási út – saját óratervezési segédábra</desc>
+<rect width="1040" height="320" rx="22" fill="#f8fafc"/>
+<text x="36" y="52" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="29" fill="#1e293b">Tervezhető ének-zene órafázisok</text>
+<text x="36" y="80" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#475569">Egy lehetséges, rugalmas tanítási út – saját óratervezési segédábra</text>
+<rect x="34" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
+<circle cx="61" cy="147" r="13" fill="#4338ca"/><text x="61" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">1</text>
+<text x="50" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">Ráhangolás</text>
+<text x="50" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">énekes köszönés, hangindítás</text>
+<path d="M 272 194 h 12" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><path d="M 281 189 l 6 5 -6 5" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/>
+<rect x="288" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
+<circle cx="315" cy="147" r="13" fill="#4338ca"/><text x="315" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">2</text>
+<text x="304" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">Élmény és aktiválás</text>
+<text x="304" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">ismert dal, mozgás, hallgatás</text>
+<path d="M 526 194 h 12" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><path d="M 535 189 l 6 5 -6 5" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/>
+<rect x="542" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
+<circle cx="569" cy="147" r="13" fill="#4338ca"/><text x="569" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">3</text>
+<text x="558" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">Tudatosítás</text>
+<text x="558" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">egyetlen jól kijelölt zenei cél</text>
+<path d="M 780 194 h 12" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><path d="M 789 189 l 6 5 -6 5" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/>
+<rect x="796" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
+<circle cx="823" cy="147" r="13" fill="#4338ca"/><text x="823" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">4</text>
+<text x="812" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">Visszacsatolás</text>
+<text x="812" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">alkalmazás, megfigyelés, értékelés</text>
+
+</svg>
