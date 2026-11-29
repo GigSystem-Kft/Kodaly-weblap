@@ -151,7 +151,15 @@ for(const asset of viteAssets) {
 const shell=[
   '/','/index.html','/offline.html','/manifest.webmanifest',
   '/icons/pwa-icon.svg','/icons/pwa-192.png','/icons/pwa-512.png',
-  '/icons/apple-touch-icon.png',...new Set(viteAssets)
+  '/icons/apple-touch-icon.png',
+  // Six author-approved rhythm engravings are part of the introductory lessons
+  // and must remain visible after this PWA is installed and goes offline.
+  '/notation/ritmus/egesz.svg','/notation/ritmus/fel.svg',
+  '/notation/ritmus/negyed.svg','/notation/ritmus/nyolcad.svg',
+  '/notation/ritmus/tizenhatod.svg','/notation/ritmus/szunetek.svg',
+  '/notation/ritmus/szinkopa.svg','/notation/ritmus/eles.svg',
+  '/notation/ritmus/nyujtott.svg','/notation/ritmus/triola.svg',
+  ...new Set(viteAssets)
 ];
 for(const item of shell.filter(x=>x!=='/')) {
   if(!fs.existsSync(path.join(root,item.slice(1))))
@@ -160,6 +168,10 @@ for(const item of shell.filter(x=>x!=='/')) {
 const hash=crypto.createHash('sha256');
 hash.update(html);
 for(const item of viteAssets) hash.update(fs.readFileSync(path.join(root,item.slice(1))));
+// Score artworks are precached: update the worker's version even if only
+// their SVG data changes and the bundled application code remains identical.
+for(const item of shell.filter(p=>p.startsWith('/notation/ritmus/')))
+  hash.update(fs.readFileSync(path.join(root,item.slice(1))));
 const version=hash.digest('hex').slice(0,16);
 const template=fs.readFileSync('scripts/pwa-sw.template.js','utf8');
 if(!template.includes('__PWA_CACHE_VERSION__') || !template.includes('__PWA_SHELL_JSON__')) {

@@ -3,6 +3,7 @@ import { formatHungarianPitchText } from '../utils/noteNotation';
 import { SiteText } from '../siteContent';
 import { Chapter } from '../types';
 import { LESSON_ILLUSTRATIONS } from '../data/lessonIllustrations';
+import { INLINE_RHYTHM_SCORES } from '../data/inlineRhythmScores';
 import { getFoundationsSubchapterGuide } from '../data/musicFoundationsSubchapters';
 import { ImageLightbox } from './ImageLightbox';
 import { InteractiveMusicVisual } from './InteractiveMusicVisual';
@@ -144,12 +145,30 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
 
             {/* Content paragraphs / bullets */}
             <div className="space-y-4 mb-8">
-              {currentSub.content.map((paragraph, i) => (
-                <div key={i} className="flex items-start space-x-3 text-slate-700 leading-relaxed">
-                  <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2.5 shrink-0" />
-                  <p><SiteText id={'sub.' + currentSub.id + '.paragraph.' + i} fallback={formatHungarianPitchText(paragraph)} /></p>
-                </div>
-              ))}
+              {currentSub.content.map((paragraph, i) => {
+                const score = INLINE_RHYTHM_SCORES[currentSub.id]?.[i];
+                return <React.Fragment key={i}>
+                  <div className="flex items-start space-x-3 text-slate-700 leading-relaxed">
+                    <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2.5 shrink-0" />
+                    <p><SiteText id={'sub.' + currentSub.id + '.paragraph.' + i} fallback={formatHungarianPitchText(paragraph)} /></p>
+                  </div>
+                  {score && (
+                    <figure className="ml-4 sm:ml-5 rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm"
+                      aria-label={score.title}>
+                      <button type="button" className="block w-full p-3 sm:p-4 cursor-zoom-in focus-visible:outline focus-visible:outline-4 focus-visible:outline-indigo-500"
+                        onClick={() => setZoom({src:score.image,alt:score.title})}
+                        aria-label={score.title + ' kottakép nagyítása'}>
+                        <img src={score.image} alt={score.title + ' – ' + score.description}
+                          loading="lazy" decoding="async" className="block w-full h-auto max-h-64 object-contain" />
+                      </button>
+                      <figcaption className="px-4 pb-3 text-sm text-slate-700">
+                        <strong className="text-slate-900">{score.title}</strong>
+                        <span className="block text-xs text-slate-600 mt-1">{score.description}</span>
+                      </figcaption>
+                    </figure>
+                  )}
+                </React.Fragment>;
+              })}
             </div>
 
             {guide && <section className="pt-6 mb-8 border-t border-slate-200" aria-label="Egységes tanulási felépítés">

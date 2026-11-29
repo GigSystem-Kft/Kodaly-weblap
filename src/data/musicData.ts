@@ -17,8 +17,8 @@ export const MUSIC_CHAPTERS: Chapter[] = [
     subchapters: [
       {
         id: 'ritmus-alapok',
-        title: '1.1 A ritmus és ritmusértékek',
-        summary: 'A ritmus a zenében a hangok sorának időbeli rendje, egymáshoz való időértékviszonya.',
+        title: '1.1 Ritmus, ritmusértékek, szünetek',
+        summary: 'A ritmus, a hangértékek időviszonyai és a zenei csendet jelölő szünetértékek.',
         content: [
           'A ritmus jelen van életünk minden pillanatában, testünk működésében és a bennünket körülvevő világban.',
           'Kodály Zoltán: „A zene elemei külön-külön is értékes nevelő eszközök. A ritmus figyelmet, koncentrációt, határozottságot, beidegző képességet fejleszt.”',
@@ -27,7 +27,8 @@ export const MUSIC_CHAPTERS: Chapter[] = [
           'Fél érték – gyakorló neve: tá - á',
           'Negyed érték – gyakorló neve: tá',
           'Nyolcad érték – gyakorló neve: (párban) ti - ti',
-          'Tizenhatod érték – gyakorló neve: (párban) ri - ri (vagy ti-ri)'
+          'Tizenhatod érték – gyakorló neve: (párban) ri - ri (vagy ti-ri)',
+          'Szünetjelek: egész szünet (4 negyed), fél szünet (2 negyed), negyed szünet (1 negyed), nyolcad szünet (fél negyed) és tizenhatod szünet (a negyed negyedrésze). A szünet is beleszámít az ütem időértékébe.'
         ],
         examples: [
           {
@@ -45,14 +46,13 @@ export const MUSIC_CHAPTERS: Chapter[] = [
       },
       {
         id: 'ritmuskepsz',
-        title: '1.2 Ritmusképletek és szünetek',
-        summary: 'Összetettebb ritmusminták: szinkópa, éles ritmus, nyújtott ritmus, triola és a szünetjelek.',
+        title: '1.2 Ritmusképletek',
+        summary: 'Összetettebb ritmusképletek: szinkópa, éles ritmus, nyújtott ritmus és triola.',
         content: [
           'Szinkópa [TI-TÁ-TI]: Két nyolcad értékből, s középen negyed értékből áll. Négy nyolcadból jön létre.',
           'Éles ritmus [TI-TÁM / TI-TÁI]: Nyolcad + pontozott negyed.',
           'Nyújtott ritmus [TÁM-TI / TÁI-TI]: Pontozott negyed + nyolcad.',
-          'Triola: Ha egy negyed érték megszólalásának ideje alatt egyenletesen oszlik el három kisebb érték.',
-          'Szünetjelek: Egész szünet (-), fél szünet ([SZÜ-NET]), negyed szünet ([SZÜN]), nyolcad szünet ([SZÜ]).'
+          'Triola: Ha egy negyed érték megszólalásának ideje alatt egyenletesen oszlik el három kisebb érték.'
         ],
         examples: [
           {

@@ -1,4 +1,5 @@
 import { LESSON_ILLUSTRATIONS } from './lessonIllustrations';
+import { INLINE_RHYTHM_SCORES } from './inlineRhythmScores';
 
 export interface TutorVisual {
   id: string;
@@ -14,6 +15,13 @@ const fromLesson = (id: string, lessonId: string, imageIndex = 0): TutorVisual =
     id, title: item.title, description: item.description, image: item.image,
     source: 'Zeneelméleti Műhely – tananyag'
   };
+};
+
+const fromInline = (id:string,lessonId:string,paragraphIndex:number):TutorVisual=>{
+  const item=INLINE_RHYTHM_SCORES[lessonId]?.[paragraphIndex];
+  if(!item)throw new Error('Missing inline rhythm score: '+lessonId+'/'+paragraphIndex);
+  return {id,title:item.title,description:item.description,image:item.image,
+    source:'Zeneelméleti Műhely – saját MuseScore kottapélda'};
 };
 
 /** Whitelisted existing course illustrations; server returns IDs, never arbitrary image URLs. */
@@ -33,8 +41,8 @@ export const TUTOR_VISUALS: Record<string, TutorVisual> = {
   elojegyzes: fromLesson('elojegyzes', 'modositok', 1),
   modositok: fromLesson('modositok', 'modositok', 0),
   kulcsok: fromLesson('kulcsok', 'abszolutm-hangok', 1),
-  ritmus: fromLesson('ritmus', 'ritmuskepsz', 0),
-  szunetek: fromLesson('szunetek', 'ritmuskepsz', 1),
+  ritmus: fromInline('ritmus', 'ritmuskepsz', 0),
+  szunetek: fromInline('szunetek', 'ritmus-alapok', 8),
   utemmutato: fromLesson('utemmutato', 'tempo-utem', 0),
   hangsor: fromLesson('hangsor', 'dúr-es-modalis', 0),
   durok: fromLesson('durok', 'dúr-es-modalis', 1)

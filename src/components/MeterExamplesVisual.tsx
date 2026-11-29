@@ -1,6 +1,7 @@
 import React, {useEffect,useRef,useState} from 'react';
 import { playMeterExample,stopRhythmPlayback } from '../utils/audio';
 import { METER_OPTIONS,meterPattern,type MeterId } from '../utils/meterPatterns';
+import { UnifiedScore } from './UnifiedScore';
 
 const descriptions:Record<MeterId,string>={
  '2/4':'Egy hangsúlyos és egy hangsúlytalan negyed ütemenként – gyakori magyar gyermekdalokban.',
@@ -57,6 +58,8 @@ export const MeterExamplesVisual:React.FC=()=>{
     <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-violet-300"/>Mellékhangsúly</span>
     <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded bg-slate-200"/>Súlytalan</span>
   </div>
+  <UnifiedScore notes={selectedPattern.pulses.map(p=>({pitch:'C4',value:selected==='6/8'?'eighth' as const:'quarter' as const}))}
+    meter={selected} title={'Ütemmutató – '+selected} activeIndex={current} showControls={false} className="mb-4" />
   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
    {[0,1].map(bar=><div key={bar} className="rounded-xl border border-slate-200 p-3">
     <p className="text-xs font-bold text-slate-600 mb-2">{bar+1}. ütem</p>

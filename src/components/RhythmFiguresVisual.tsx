@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { playRhythmFigure, stopRhythmPlayback } from '../utils/audio';
 import { RHYTHM_FIGURES, rhythmFigurePattern, type RhythmFigureId } from '../utils/rhythmFigures';
+import { UnifiedScore } from './UnifiedScore';
+import { type ScoreValue } from '../utils/unifiedScore';
 
 /** Az 1.2 Ritmusképletek és szünetek alfejezet saját hangzó szemléltetője. */
 export const RhythmFiguresVisual: React.FC=()=>{
@@ -17,6 +19,7 @@ export const RhythmFiguresVisual: React.FC=()=>{
   };
   useEffect(()=>()=>{stopRhythmPlayback();if(timer.current!==null)clearInterval(timer.current);},[]);
   const pattern=rhythmFigurePattern(figureId,60);
+  const scoreNotes=pattern.events.map(event=>({pitch:'C4',lyric:event.label,value:(event.durationBeats===1.5?'dottedQuarter':event.durationBeats===0.5?'eighth':event.durationBeats===1/3?'tripletEighth':'quarter') as ScoreValue}));
   const choose=(id:RhythmFigureId)=>{stop();setFigureId(id);};
   const start=()=>{
     stop();
@@ -60,6 +63,10 @@ export const RhythmFiguresVisual: React.FC=()=>{
         <span>{note.label}</span><span className="text-[10px] mt-1">{Math.round(note.durationBeats*100)/100} ♩</span>
       </div>)}
     </div>
+    <UnifiedScore notes={scoreNotes} title={pattern.figure.title}
+      meter={figureId==='triola'?'1/4':'2/4'}
+      labels={pattern.events.map(event=>event.label)}
+      activeIndex={activeEvent} showControls={false} className="mb-4" />
     <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
       <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
         <input type="checkbox" checked={metronome} onChange={event=>{stop();setMetronome(event.target.checked);}}

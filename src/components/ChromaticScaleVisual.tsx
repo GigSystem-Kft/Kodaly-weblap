@@ -1,10 +1,15 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {CHROMATIC_STEPS,chromaticTimeline} from '../data/chromaticNotes';
 import {playChromaticSequence,stopEarTrainingInterval} from '../utils/audio';
+import { UnifiedScore } from './UnifiedScore';
+import { notesForScore } from '../utils/unifiedScore';
 
 /** 2.2 Módosító jelek: hallható kromatikus hangsor és magyar enharmonikus hangnevek. */
 export const ChromaticScaleVisual:React.FC=()=>{
  const [active,setActive]=useState(-1);
+ const [transpose,setTranspose]=useState(0);
+ const originalNotes=CHROMATIC_STEPS.map(step=>step.note);
+ const sounding=notesForScore(originalNotes,transpose).notes;
  const [playing,setPlaying]=useState(false);
  const timer=useRef<ReturnType<typeof setInterval>|null>(null);
  const startTime=useRef(0);
@@ -19,7 +24,7 @@ export const ChromaticScaleVisual:React.FC=()=>{
    stop();
    try{
      const isSingle=index!==undefined;
-     const notes=isSingle?[CHROMATIC_STEPS[index].note]:CHROMATIC_STEPS.map(step=>step.note);
+     const notes=isSingle?[sounding[index].audio]:sounding.map(p=>p.audio);
      const audio=playChromaticSequence(notes,60);
      const timeline=chromaticTimeline(60);
      startTime.current=performance.now();
@@ -42,6 +47,9 @@ export const ChromaticScaleVisual:React.FC=()=>{
      <button type="button" onClick={()=>start()} className="rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-semibold text-sm px-5 py-3 focus-visible:outline focus-visible:outline-4 focus-visible:outline-indigo-300">{playing?'Hangsor újraindítása':'Teljes kromatikus hangsor lejátszása'}</button>
      {playing&&<button type="button" onClick={stop} className="rounded-lg border border-slate-400 text-slate-800 text-sm px-5 py-3 font-semibold">Leállítás</button>}
    </div>
+   <UnifiedScore notes={originalNotes} title="Kromatikus hangsor C–C″"
+      activeIndex={active} shift={transpose}
+      onShiftChange={next=>{stop();setTranspose(next);}} className="mb-4" />
    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 mb-4" role="group" aria-label="Kromatikus hanggombok">
      {CHROMATIC_STEPS.map((step,index)=><button type="button" key={step.id}
        aria-label={step.label.replace(' / ',' vagy ')+' külön meghallgatása'}
@@ -52,7 +60,7 @@ export const ChromaticScaleVisual:React.FC=()=>{
      </button>)}
    </div>
    <p role="status" className="text-sm font-semibold text-indigo-800 mb-3">
-     {active>=0?`Most szól: ${CHROMATIC_STEPS[active].label}`:'Válaszd a teljes hangsor lejátszását, vagy kattints egy hangnévre!'}
+     {active>=0?'Most szól: '+sounding[active].label:'Válaszd a teljes hangsor lejátszását, vagy kattints egy hangnévre!'}
    </p>
    <p className="text-xs text-slate-600">A „Cisz / Desz” típusú kettős feliratok <strong>enharmonikus</strong> hangnevek: azonos temperált hangmagasság, eltérő lejegyzés. A magyar hangneveknél <strong>H</strong> a természetes hetedik fok, <strong>B</strong> a leszállított H hang. Ez a C′–C″ sor összesen 13 megszólaló hangból és 12 félhanglépésből áll.</p>
  </section>;

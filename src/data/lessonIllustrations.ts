@@ -1,11 +1,6 @@
 // A korábban a 02. Hangértékek galériában szereplő ábrák tananyaghoz rendelve.
 // A képek forrása változatlan, ugyanazokat használja a galéria és a leckék.
-import egesz from '../assets/images/ritmus_egesz.png';
-import fel from '../assets/images/ritmus_fel.png';
-import negyed from '../assets/images/ritmus_negyed.png';
-import nyolcad from '../assets/images/ritmus_nyolcad.png';
-import tizenhatod from '../assets/images/ritmus_tizenhatod.png';
-import szunetek from '../assets/images/ritmus_szunetek.png';
+const nyolcad = '/notation/ritmus/nyolcad.svg';
 import abc from '../assets/images/elmelet_abc.png';
 import kulcsok from '../assets/images/elmelet_kulcsok.png';
 import jelek from '../assets/images/elmelet_jelek.png';
@@ -26,17 +21,8 @@ const illustration = (title: string, description: string, image: string): Lesson
   ({title, description, image});
 
 export const LESSON_ILLUSTRATIONS: Record<string, LessonIllustration[]> = {
-  'ritmus-alapok': [
-    illustration('Egész hangérték', 'Négy negyednyi időérték.', egesz),
-    illustration('Fél hangérték', 'Két negyednyi időérték.', fel),
-    illustration('Negyed hangérték', 'Egy negyednyi időérték.', negyed),
-    illustration('Nyolcad hangérték', 'Két nyolcad ér egy negyedet.', nyolcad),
-    illustration('Tizenhatod hangérték', 'Négy tizenhatod ér egy negyedet.', tizenhatod)
-  ],
-  'ritmuskepsz': [
-    illustration('Ritmusképletek', 'Éles ritmus, nyújtott ritmus, szinkópa és triola.', ritmusok),
-    illustration('Szünetjelek', 'A zenei csend értékei és kottajelei.', szunetek)
-  ],
+  // Az 1.1–1.2 kottái a szövegben, az INLINE_RHYTHM_SCORES térkép szerint szerepelnek.
+  // Nincs külön, ismétlődő szemléltető képsor a lecke végén.
   'tempo-utem': [
     illustration('Ütemmutatók I.', 'Egyszerű ütemfajták és hangértékek.', utemmutatok),
     illustration('Ütemmutatók II.', 'Összetett ütemek, 6/8-os csoportosítás és hangsúlyrend.', utemmutatok2)

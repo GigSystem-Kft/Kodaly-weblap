@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { ImageLightbox } from './ImageLightbox';
 import { Image as ImageIcon, Sparkles, Music } from 'lucide-react';
 
-import egeszImg from '../assets/images/ritmus_egesz.png';
-import felImg from '../assets/images/ritmus_fel.png';
-import negyedImg from '../assets/images/ritmus_negyed.png';
-import nyolcadImg from '../assets/images/ritmus_nyolcad.png';
-import tizenhatodImg from '../assets/images/ritmus_tizenhatod.png';
-import szunetekImg from '../assets/images/ritmus_szunetek.png';
+const egeszImg = '/notation/ritmus/egesz.svg';
+const felImg = '/notation/ritmus/fel.svg';
+const negyedImg = '/notation/ritmus/negyed.svg';
+const nyolcadImg = '/notation/ritmus/nyolcad.svg';
+const tizenhatodImg = '/notation/ritmus/tizenhatod.svg';
+const szunetekImg = '/notation/ritmus/szunetek.svg';
 
 import elm_abc from '../assets/images/elmelet_abc.png';
 import elm_kulcsok from '../assets/images/elmelet_kulcsok.png';
@@ -32,12 +32,12 @@ const THEORY = [
 ];
 
 const NOTE_IMAGES = [
-  { title: 'Egész Érték (Semi-breve)', desc: '4 ütemnyi időtartam, üres ovális fej vonalrendszeren.', src: egeszImg },
-  { title: 'Fél Érték (Minim)', desc: '2 ütemnyi időtartam, üres fej és szár.', src: felImg },
-  { title: 'Negyed Érték (Crotchet)', desc: '1 ütemnyi időtartam (lüktetés alapértéke), kitöltött fej és szár.', src: negyedImg },
-  { title: 'Nyolcad Érték (Quaver)', desc: 'Fél ütemnyi időtartam, gerendával összekötött párban (ti-ti).', src: nyolcadImg },
-  { title: 'Tizenhatod Érték (Semiquaver)', desc: 'Dupla gerendás gyorsabb ritmusérték (ri-ri).', src: tizenhatodImg },
-  { title: 'Zenei Szünetjelek (Rests)', desc: 'Egész szünet, fél szünet, negyed szünet és nyolcad szünet.', src: szunetekImg },
+  { title: 'Egész Érték (Semi-breve)', desc: '4 negyednyi időtartam; szár nélküli, üres ovális hangfej.', src: egeszImg },
+  { title: 'Fél Érték (Minim)', desc: '2 negyednyi időtartam, üres hangfej és szár.', src: felImg },
+  { title: 'Negyed Érték (Crotchet)', desc: '1 negyednyi időtartam (az alaplüktetés gyakori értéke), kitöltött fej és szár.', src: negyedImg },
+  { title: 'Nyolcad Érték (Quaver)', desc: 'Fél negyednyi időtartam; a példában TI szótagokkal és eredeti kötőgerendázással.', src: nyolcadImg },
+  { title: 'Tizenhatod Érték (Semiquaver)', desc: 'Negyed negyednyi időtartam; dupla gerendák és RI szótagok.', src: tizenhatodImg },
+  { title: 'Zenei Szünetjelek (Rests)', desc: 'Egész, fél, negyed, nyolcad és tizenhatod szünetek.', src: szunetekImg },
 ];
 
 export const NoteGallery: React.FC = () => {

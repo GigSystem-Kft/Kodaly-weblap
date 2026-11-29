@@ -5,6 +5,7 @@ import {MUSIC_CHAPTERS} from '../src/data/musicData';
 import {ADDITIONAL_LESSONS} from '../src/data/extendedMusicData';
 import {COLLECTION_EXAMPLES,collectionPitchCount} from '../src/data/collectionLessonExamples';
 import {FIRST_LEDGER_LINE_Y,trebleStaffY} from '../src/utils/trebleStaff';
+import {scoreStaffY} from '../src/utils/unifiedScore';
 
 const expectNames={
  'ton-hangkeszlet':[['biton',2],['triton',3],['tetraton',4],['pentaton',5]],
@@ -43,8 +44,8 @@ test('chapter 4 retains three distinct lesson sections, each with its own visual
 });
 test('note positions are shared with corrected treble staff for all examples',()=>{
  const visual=readFileSync('src/components/CollectionLessonVisual.tsx','utf8');
- assert.match(visual,/trebleStaffY\(note\)/);
- assert.match(visual,/FIRST_LEDGER_LINE_Y/);
+ assert.match(visual,/UnifiedScore/);
+ assert.equal(scoreStaffY({step:'C',octave:4}),FIRST_LEDGER_LINE_Y);
  assert.equal(trebleStaffY('C4'),FIRST_LEDGER_LINE_Y);
  assert.equal(trebleStaffY('E4'),99);
  assert.equal(trebleStaffY('A4'),75);

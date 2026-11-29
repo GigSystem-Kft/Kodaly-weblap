@@ -7,6 +7,14 @@ const browser = await chromium.launch({headless:true});
 const root='http://127.0.0.1:4173/';
 const context=await browser.newContext({viewport:{width:1280,height:900}});
 const page=await context.newPage();
+page.on('pageerror', error => console.error('Browser runtime error:', error.stack || error.message));
+page.on('console', message => {
+  if(message.type()==='error') console.error('Browser console error:', message.text());
+});
+page.on('response', response => {
+  if(response.status()>=400 && new URL(response.url()).origin===new URL(root).origin)
+    console.error('Browser HTTP error:', response.status(), response.url());
+});
 const failures=[];
 async function checkAccessibility(page, label) {
   const results = await new AxeBuilder({ page })
@@ -106,9 +114,25 @@ try {
   if (await page.getByRole('button',{name:'Válasz elrejtése'}).count()!==1)
     throw new Error('Self-check answer did not open');
   await page.getByRole('button',{name:/1\.2 /}).first().click();
+  // MusicXML-backed SVG examples belong immediately after their explanation,
+  // not in a duplicate bottom-of-page illustration gallery.
+  await page.getByRole('heading',{name:'1.2 Ritmusképletek',exact:true}).waitFor();
+  for(const name of ['szinkopa','eles','nyujtott','triola']) {
+    if(await page.locator('img[src="/notation/ritmus/'+name+'.svg"]').count()!==1)
+      throw new Error('Inline 1.2 SVG missing or duplicated: '+name);
+  }
+  if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
+    throw new Error('Old 1.2 bottom illustrative gallery was not removed');
   if (await page.getByRole('button',{name:'Válasz elrejtése'}).count()!==0)
     throw new Error('Self-check answer leaked to another subchapter');
   await page.getByRole('button',{name:/1\.1 /}).first().click();
+  await page.getByRole('heading',{name:'1.1 Ritmus, ritmusértékek, szünetek',exact:true}).waitFor();
+  for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek']) {
+    if(await page.locator('img[src="/notation/ritmus/'+name+'.svg"]').count()!==1)
+      throw new Error('Inline 1.1 SVG missing or duplicated: '+name);
+  }
+  if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
+    throw new Error('Old 1.1 bottom illustrative gallery was not removed');
   await checkAccessibility(page, 'alapfejezet');
   await page.getByRole('button',{name:'Alfejezet tanulmányozva'}).click();
   await page.getByText('Tanulmányozottnak jelölve').waitFor();

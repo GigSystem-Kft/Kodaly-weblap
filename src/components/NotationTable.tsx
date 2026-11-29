@@ -3,12 +3,12 @@ import { ImageLightbox } from './ImageLightbox';
 import { Table, Music, Eye, Clock, Volume2 } from 'lucide-react';
 import { playNote } from '../utils/audio';
 
-import egeszImg from '../assets/images/ritmus_egesz.png';
-import felImg from '../assets/images/ritmus_fel.png';
-import negyedImg from '../assets/images/ritmus_negyed.png';
-import nyolcadImg from '../assets/images/ritmus_nyolcad.png';
-import tizenhatodImg from '../assets/images/ritmus_tizenhatod.png';
-import szunetekImg from '../assets/images/ritmus_szunetek.png';
+const egeszImg = '/notation/ritmus/egesz.svg';
+const felImg = '/notation/ritmus/fel.svg';
+const negyedImg = '/notation/ritmus/negyed.svg';
+const nyolcadImg = '/notation/ritmus/nyolcad.svg';
+const tizenhatodImg = '/notation/ritmus/tizenhatod.svg';
+const szunetekImg = '/notation/ritmus/szunetek.svg';
 
 const NOTATION_DATA = [
   {
@@ -16,7 +16,7 @@ const NOTATION_DATA = [
     english: 'Semi-breve / Whole note',
     beats: '4 egység (4 negyed)',
     practiceName: 'tá - á - á - á',
-    rest: 'Egész szünet (4 ütem)',
+    rest: 'Egész szünet (4 negyed)',
     image: egeszImg,
     soundNote: 'C4'
   },
@@ -25,7 +25,7 @@ const NOTATION_DATA = [
     english: 'Minim / Half note',
     beats: '2 egység (2 negyed)',
     practiceName: 'tá - á',
-    rest: 'Fél szünet (2 ütem)',
+    rest: 'Fél szünet (2 negyed)',
     image: felImg,
     soundNote: 'E4'
   },
@@ -104,7 +104,7 @@ export const NotationTable: React.FC = () => {
               {NOTATION_DATA.map((row, idx) => (
                 <tr key={idx} className="hover:bg-slate-800/40 transition-colors">
                   <td className="p-4 sm:p-6">
-                    <div className="w-40 h-20 rounded-xl overflow-hidden bg-slate-950 border border-slate-700">
+                    <div className="w-48 h-20 rounded-xl overflow-hidden bg-slate-950 border border-slate-700">
                       <img src={row.image} alt={row.name} onClick={() => setZoom({ src: row.image, alt: row.name })} className="w-full h-full object-contain bg-white cursor-zoom-in" />
                     </div>
                   </td>
