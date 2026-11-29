@@ -33,9 +33,5 @@ export const INLINE_LESSON_SCORES:Record<string,Record<number,InlineLessonScore>
   'abszolutm-hangok':{
     0:clef('vonalkoz','Vonalak és vonalközök','A hangjegyek elhelyezkedése a vonalrendszerben.'),
     1:clef('kulcsok','Zenei kulcsok','G-, C- és F-kulcs kottaképei.')
-  },
-  'kottaolvasas':{
-    0:clef('vonalkoz','Vonalak és vonalközök','A vonalak és vonalközök hangjai G-kulcsban.'),
-    2:clef('kulcsok','Zenei kulcsok','G-, C- és F-kulcs összehasonlítása.')
   }
 };
