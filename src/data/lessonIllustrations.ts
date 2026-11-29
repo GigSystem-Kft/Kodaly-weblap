@@ -26,17 +26,8 @@ const illustration = (title: string, description: string, image: string): Lesson
   ({title, description, image});
 
 export const LESSON_ILLUSTRATIONS: Record<string, LessonIllustration[]> = {
-  'ritmus-alapok': [
-    illustration('Egész hangérték', 'Négy negyednyi időérték.', egesz),
-    illustration('Fél hangérték', 'Két negyednyi időérték.', fel),
-    illustration('Negyed hangérték', 'Egy negyednyi időérték.', negyed),
-    illustration('Nyolcad hangérték', 'Két nyolcad ér egy negyedet.', nyolcad),
-    illustration('Tizenhatod hangérték', 'Négy tizenhatod ér egy negyedet.', tizenhatod)
-  ],
-  'ritmuskepsz': [
-    illustration('Ritmusképletek', 'Éles ritmus, nyújtott ritmus, szinkópa és triola.', ritmusok),
-    illustration('Szünetjelek', 'A zenei csend értékei és kottajelei.', szunetek)
-  ],
+  // Az 1.1–1.2 kottái a szövegben, az INLINE_RHYTHM_SCORES térkép szerint szerepelnek.
+  // Nincs külön, ismétlődő szemléltető képsor a lecke végén.
   'tempo-utem': [
     illustration('Ütemmutatók I.', 'Egyszerű ütemfajták és hangértékek.', utemmutatok),
     illustration('Ütemmutatók II.', 'Összetett ütemek, 6/8-os csoportosítás és hangsúlyrend.', utemmutatok2)
