@@ -62,9 +62,14 @@ test('MusicXML is included in PWA offline cache; no export/printing UI was added
 });
 
 
-test('treble clef and key signature glyphs use balanced sheet music proportions',()=>{
+test('MusicXML score uses MuseScore engraving outlines and pitch-aligned accidentals',()=>{
  const ui=readFileSync('src/components/SolfegeScaleVisual.tsx','utf8');
- assert.match(ui, /<text x="30" y="142" fontSize="62"/);
- assert.match(ui, /x=\{88\+i\*14\} y=\{y\+8\}[^\n]*fontSize="42"/);
- assert.match(ui, /const x=205\+i\*68,y=pitchY/);
+ assert.match(ui,/MUSESCORE_TREBLE_CLEF_PATH/);
+ assert.match(ui,/MUSESCORE_FLAT_PATH/);
+ assert.match(ui,/TREBLE_FLAT_ANCHORS=\[106,88,112,94,118,100,124\]/);
+ assert.match(ui,/TREBLE_SHARP_ANCHORS=\[82,100,76,94,112,88,106\]/);
+ assert.match(ui,/translate\(30 118\) scale\(0\.116\)/);
+ assert.match(ui,/scale\(0\.145\)/);
+ assert.doesNotMatch(ui,/fontSize="(?:62|83)"/);
+ assert.match(ui,/const x=205\+i\*68,y=pitchY/);
 });
