@@ -106,9 +106,23 @@ try {
   if (await page.getByRole('button',{name:'Válasz elrejtése'}).count()!==1)
     throw new Error('Self-check answer did not open');
   await page.getByRole('button',{name:/1\.2 /}).first().click();
+  await page.getByRole('heading',{name:'1.2 Ritmusképletek',exact:true}).waitFor();
+  for(const name of ['szinkopa','eles','nyujtott','triola']) {
+    if(await page.locator('img[src="/notation/ritmus/'+name+'.svg"]').count()!==1)
+      throw new Error('1.2 missing/duplicate inline score: '+name);
+  }
+  if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
+    throw new Error('1.2 still has bottom illustration gallery');
   if (await page.getByRole('button',{name:'Válasz elrejtése'}).count()!==0)
     throw new Error('Self-check answer leaked to another subchapter');
   await page.getByRole('button',{name:/1\.1 /}).first().click();
+  await page.getByRole('heading',{name:'1.1 Ritmus, ritmusértékek, szünetek',exact:true}).waitFor();
+  for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek']) {
+    if(await page.locator('img[src="/notation/ritmus/'+name+'.svg"]').count()!==1)
+      throw new Error('1.1 missing/duplicate inline score: '+name);
+  }
+  if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
+    throw new Error('1.1 still has bottom illustration gallery');
   await checkAccessibility(page, 'alapfejezet');
   await page.getByRole('button',{name:'Alfejezet tanulmányozva'}).click();
   await page.getByText('Tanulmányozottnak jelölve').waitFor();
@@ -147,6 +161,22 @@ try {
   // survives a full reload. The separate signed-in server check remains open.
   for (let index = 1; index < 5; index++) {
     await page.locator('[role="button"][tabindex="0"]').nth(index).click();
+    if(index===1) {
+      for(const name of ['kulcsok','vonalkoz']) {
+        const imgs=page.locator('img[src="/notation/hangok-kulcsok/'+name+'.svg"]');
+        if(await imgs.count()!==1)
+          throw new Error('2.1 inline score missing: '+name);
+      }
+      if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
+        throw new Error('2.1 has a duplicate bottom gallery');
+      await page.getByRole('button',{name:/2\.3 Kottaolvasás/}).click();
+      for(const name of ['kulcsok','vonalkoz']) {
+        if(await page.locator('img[src="/notation/hangok-kulcsok/'+name+'.svg"]').count()!==1)
+          throw new Error('2.3 inline score missing: '+name);
+      }
+      if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
+        throw new Error('2.3 has a duplicate bottom gallery');
+    }
     await page.getByRole('button',{name:'Fejezet Teljesítése'}).click();
     await page.getByRole('button',{name:'Vissza a fejezetekhez'}).click();
     await page.getByText('TELJESÍTVE: '+(index+5)+'/9 TANANYAGEGYSÉG').waitFor();
