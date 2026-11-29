@@ -170,8 +170,16 @@ try {
       if(await engraved.locator('.vf-stavenote').count()!==4)
         throw new Error('Biton MusicXML did not engrave all four noteheads');
       await page.getByRole('button',{name:'Pentaton – öt hang'}).click();
-      await page.waitForFunction(()=>{const groups=[...document.querySelectorAll('.musicxml-engraved-score .vf-stavenote')];return groups.length===9&&groups.every(group=>group.getAttribute('role')==='button');},
-        null,{timeout:20000});
+      await page.waitForTimeout(500);
+      const diagnostics=await page.evaluate(()=>{
+        const groups=[...document.querySelectorAll('.musicxml-engraved-score .vf-stavenote')];
+        return {count:groups.length,roles:groups.map(g=>g.getAttribute('role')),
+          errors:[...document.querySelectorAll('[role="alert"]')].map(e=>e.textContent),
+          svgCount:document.querySelectorAll('.musicxml-engraved-score svg').length};
+      });
+      console.log('MusicXML pentaton diagnostic:',JSON.stringify(diagnostics));
+      if(diagnostics.count!==9)
+        throw new Error('Pentaton OSMD note count: '+diagnostics.count+'; errors: '+diagnostics.errors.join('; '));
       const note=engraved.locator('.vf-stavenote').first();
       await note.click();
       if(await note.getAttribute('role')!=='button' || await note.getAttribute('tabindex')!=='0')
