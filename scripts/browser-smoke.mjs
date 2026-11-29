@@ -149,6 +149,29 @@ try {
     const title = modules[i];
     await page.getByRole('button',{name:new RegExp(title)}).click();
     await page.getByRole('heading',{name:title,exact:true}).waitFor();
+    if(title==='Zenetörténet'){
+      await page.getByRole('button',{name:/Ókor és az európai zene kezdetei/}).click();
+      await page.getByRole('heading',{name:'Zenetörténeti elemzés és hangzó műhely'}).waitFor();
+      await page.getByRole('heading',{name:'Két összehasonlítható hangzó példa'}).waitFor();
+      const modelA=page.getByRole('button',{name:'A – Egyetlen énekszerű dallamvonal lejátszása'});
+      await modelA.click();
+      const modelStop=page.getByRole('button',{name:'A – Egyetlen énekszerű dallamvonal leállítása'});
+      await modelStop.waitFor({timeout:5000});
+      if(await modelStop.getAttribute('aria-pressed')!=='true')
+        throw new Error('Zenetörténet: WebAudio player has no accessible active state');
+      await modelStop.click();
+      await page.getByRole('button',{name:'B – Ugyanez a dallam külön kísérő réteggel lejátszása'}).click();
+      await page.getByRole('button',{name:'B – Ugyanez a dallam külön kísérő réteggel leállítása'}).click();
+      await page.getByRole('heading',{name:'Kipróbálható tanítási forgatókönyv'}).waitFor();
+      await page.getByText('Valódi zenetörténeti művek – külső hallgatási források').waitFor();
+      await page.getByRole('button',{name:/Középkor/}).click();
+      await page.getByRole('button',{name:'B – Egyszerű, párhuzamos kétszólamú modell lejátszása'}).waitFor();
+      await page.getByRole('button',{name:/Középkor/}).click();
+      await page.getByPlaceholder('Például: Bach, motetta, romantika…').fill('osztinátó');
+      await page.getByRole('button',{name:/20. század és napjaink/}).waitFor();
+      await page.getByPlaceholder('Például: Bach, motetta, romantika…').fill('');
+      console.log('History: 7 detailed eras, original A/B WebAudio, source recordings and extended search OK');
+    }
     if(title==='Ének-zene tantárgy-pedagógia'){
       await page.getByRole('heading',{name:'Módszertani magyarázat és alkalmazás'}).first().waitFor();
       await page.getByRole('heading',{name:'Kipróbálható mikrotanítási forgatókönyv'}).first().waitFor();
