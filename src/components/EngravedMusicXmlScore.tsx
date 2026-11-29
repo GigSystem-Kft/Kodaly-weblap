@@ -70,7 +70,7 @@ export const EngravedMusicXmlScore:React.FC<{
     const Engine=await loadMusicXmlEngraver();
     if(!alive)return;
     const osmd=new Engine(host,{
-     backend:'svg',autoResize:true,drawTitle:false,drawComposer:false,
+     backend:'svg',autoResize:false,drawTitle:false,drawComposer:false,
      drawPartNames:false,drawPartAbbreviations:false,drawMeasureNumbers:false,
      renderSingleHorizontalStaffline:true,
      pageFormat:'Endless'
