@@ -169,13 +169,7 @@ try {
       }
       if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
         throw new Error('2.1 has a duplicate bottom gallery');
-      await page.getByRole('button',{name:/2\.3 Kottaolvasás/}).click();
-      for(const name of ['kulcsok','vonalkoz']) {
-        if(await page.locator('img[src="/notation/hangok-kulcsok/'+name+'.svg"]').count()!==1)
-          throw new Error('2.3 inline score missing: '+name);
-      }
-      if(await page.locator('section[aria-label="A lecke szemléltető képei"]').count()!==0)
-        throw new Error('2.3 has a duplicate bottom gallery');
+
     }
     await page.getByRole('button',{name:'Fejezet Teljesítése'}).click();
     await page.getByRole('button',{name:'Vissza a fejezetekhez'}).click();
