@@ -17,6 +17,40 @@ ensure(musicBriefRequested($short), 'tömör válasz kérése');
 ensure(musicKnownAnswer('Mi a tiszta kvint?') !== null, 'hangköz');
 ensure(musicKnownAnswer('Mi az előjegyzés?') !== null, 'előjegyzés');
 
+// Real student acceptance: answers must teach the concept rather than
+// listing a marginally relevant book or creative-education game snippet.
+foreach ([
+  'Mondj valamit az abszolút hangnevekről!' => ['C, D, E, F, G, A, H','oktáv','2.1'],
+  'Mi a szinkópa?' => ['hangsúly','nyolcad–negyed–nyolcad','1.2'],
+  'Mi a különbség a G-kulcs és az F-kulcs között?' => ['második vonal','negyedik vonalon','2.1'],
+] as $question=>$required) {
+    $reply=musicKnownAnswer($question);
+    ensure(is_string($reply) && $reply!=='','Exact learner question must receive a sourced answer: '.$question);
+    foreach ($required as $term)
+        ensure(str_contains($reply,$term),'Missing teaching fact "'.$term.'" in '.$question);
+    ensure(str_contains($reply,'_Forrás: Zeneelméleti Műhely – Tananyag'),
+        'Reviewed answer must cite first-party lesson, not unreviewed sources: '.$question);
+    ensure(!str_contains($reply,'Labdajáték') && !str_contains($reply,'Előtte azonban'),
+        'No irrelevant activity/lecture quote in reviewed answer: '.$question);
+}
+foreach ([
+  'Miben különbözik az F-kulcs a G-kulcstól?',
+  'Mi a különbség a basszuskulcs és a violinkulcs között?',
+  'Mi a különbség a hegedűkulcs és az F-kulcs között?',
+] as $question) {
+    $reply=musicKnownAnswer($question);
+    ensure(is_string($reply) && str_contains($reply,'G′') &&
+      str_contains($reply,'kis f') && str_contains($reply,'C′'),
+      'Clef comparisons work regardless of alias or order: '.$question);
+}
+ensure(str_contains((string)musicKnownAnswer('Röviden: mi a szinkópa?'),'ti–tá–ti'),
+    'Short answer retains the correct syncopation rhythm');
+ensure(musicKnownAnswer('Milyen labdajátékot játsszunk szinkópára?')===null,
+    'Do not replace an activity request with a definition');
+ensure(musicKnownAnswer('Mi az az F-kulcs?')!==null &&
+       musicKnownAnswer('Mi az a G-kulcs?')!==null,
+    'Single clef questions also receive correct verified information');
+
 // A specific G-major question must never be consumed by the generic
 // "előjegyzés" definition. Keep the unqualified glossary query intact.
 foreach ([
