@@ -151,7 +151,15 @@ for(const asset of viteAssets) {
 const shell=[
   '/','/index.html','/offline.html','/manifest.webmanifest',
   '/icons/pwa-icon.svg','/icons/pwa-192.png','/icons/pwa-512.png',
-  '/icons/apple-touch-icon.png',...new Set(viteAssets)
+  '/icons/apple-touch-icon.png',
+  // Author-approved educational sheet-music SVGs, including offline use.
+  '/notation/ritmus/egesz.svg','/notation/ritmus/fel.svg',
+  '/notation/ritmus/negyed.svg','/notation/ritmus/nyolcad.svg',
+  '/notation/ritmus/tizenhatod.svg','/notation/ritmus/szunetek.svg',
+  '/notation/ritmus/szinkopa.svg','/notation/ritmus/eles.svg',
+  '/notation/ritmus/nyujtott.svg','/notation/ritmus/triola.svg',
+  '/notation/hangok-kulcsok/kulcsok.svg','/notation/hangok-kulcsok/vonalkoz.svg',
+  ...new Set(viteAssets)
 ];
 for(const item of shell.filter(x=>x!=='/')) {
   if(!fs.existsSync(path.join(root,item.slice(1))))
@@ -160,6 +168,8 @@ for(const item of shell.filter(x=>x!=='/')) {
 const hash=crypto.createHash('sha256');
 hash.update(html);
 for(const item of viteAssets) hash.update(fs.readFileSync(path.join(root,item.slice(1))));
+for(const item of shell.filter(p=>p.startsWith('/notation/')))
+  hash.update(fs.readFileSync(path.join(root,item.slice(1))));
 const version=hash.digest('hex').slice(0,16);
 const template=fs.readFileSync('scripts/pwa-sw.template.js','utf8');
 if(!template.includes('__PWA_CACHE_VERSION__') || !template.includes('__PWA_SHELL_JSON__')) {
