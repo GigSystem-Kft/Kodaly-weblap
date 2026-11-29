@@ -61,7 +61,10 @@ test('all collection notation is truly engraved from MusicXML, not re-drawn as g
  const renderer=readFileSync('src/components/EngravedMusicXmlScore.tsx','utf8');
  assert.ok(component.includes('<EngravedMusicXmlScore xml={musicXml}'));
  assert.ok(!component.includes('<svg'));
- assert.match(renderer,/opensheetmusicdisplay@1\.9\.4/);
+ assert.match(renderer,/\/vendor\/opensheetmusicdisplay\.min\.js/);
+ const build=readFileSync('package.json','utf8');
+ assert.ok(build.includes('scripts/vendor-osmd.mjs'));
+ assert.ok(readFileSync('scripts/build-pwa.mjs','utf8').includes("'/vendor/opensheetmusicdisplay.min.js'"));
  assert.match(renderer,/await osmd\.load\(xml\)/);
  assert.match(renderer,/osmd\.render\(\)/);
  assert.match(renderer,/querySelectorAll\('\.vf-stavenote'\)/);
