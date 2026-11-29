@@ -52,3 +52,21 @@ A szerző öt külön MusicXML 4.0 állományt adott át (MuseScore Studio 4.7.7
 Automatikus forrásintegritási teszt: `scripts/test-rhythm-musicxml-sources.ts`; ellenőrzi a darabszámot, összértéket, G4 hangot, 4/4 ütemet, öt elrejtett vonalat és a pontos beam csoportokat.
 
 **Állapot:** a forrásokat GitHubon rögzítettük és védjük a véletlen átírástól. A meglévő `NotationTable` ritmusképei még nem lettek lecserélve; erre csak a MusicXML-t értő, profi SVG-kottagrafikai megjelenítővel végzett szakmai vizuális összevetés után kerüljön sor. A szünetértékek külön MusicXML-anyagát még nem kaptuk meg.
+
+## 2026-11-29: szerzői MuseScore SVG-referenciák és feliratos MusicXML-k
+
+**Megérkezett** hat egyedi, valódi SVG-vektorgrafika: `egesz.svg`, `fel.svg`, `negyed.svg`, `nyolcad.svg`, `tizenhatod.svg`, `szunetek.svg` (eredetiek a `public/notation/ritmus/` mappában). A kétszer átadott `tizenhatod.svg` / `tizenhatod-1.svg` bájtazonos volt; egy változatot tartunk meg.
+
+A vektorgrafikák a `NotationTable`, `NoteGallery` és az `src/data/lessonIllustrations.ts` kapcsolódó hangérték-/szünetábráiban **lecserélik a korábbi PNG-megjelenítést** a fejlesztési ágon. A korábbi PNG-fájlok megmaradnak a repóban a visszaállíthatóság érdekében. Az alapritmus illusztrációk SVG-jeit az offline PWA alkalmazásváz is előre gyorsítótárazza.
+
+**Új MusicXML:** `public/musicxml/ritmus/egesz-feliratos.musicxml`, `negyed-feliratos.musicxml`, `nyolcad-feliratos.musicxml`, `tizenhatod-feliratos.musicxml`, `szunetek.musicxml`. A korábbi öt XML változatlanul megmarad, mert az új formák a ritmusszótagokat vagy megjelenítési beállításokat egészítik ki.
+
+- Egész: `TÁ – Á – Á – Á` felirat külön zenei szövegként.
+- Negyed: négy `TÁ` jelölés.
+- Nyolcad: nyolc `TI` dalszövegszótag, kötőgerendák 1–4 és 5–6; utolsó két hang külön.
+- Tizenhatod: tizenhat `RI` dalszövegszótag, kötőgerendák 1–4, 5–8, **9–10, 11–12**, utolsó négy hang külön. Ez eltér a korábbi, felirat nélküli XML 9–12 és 13–14 csoportjaitól; az utóbbi fájlt ezért nem írjuk felül.
+- Szünetek: tizenhatod, nyolcad, negyed, fél, egész szünet; az extra hatodik tizenhatod szünet `print-object="no"`, vagyis csak a MuseScore tördeléséhez kell. Az ütemmutató **8/4, de szándékosan láthatatlan**: ez szemléltető jelábra, **nem szokványos 4/4 ritmusgyakorlat**.
+
+Az új 11 forrásállomány SHA-256 integritását, a módosított nyolcad/tizenhatod ritmusszótagokat és kötőgerendacsoportokat, a rejtett szünetet és a felhasználási pontokat a `scripts/test-approved-rhythm-svgs.ts` automatikus teszt ellenőrzi.
+
+Az itt felhasznált SVG-k **kész, szerző által exportált vektorképek**, nem futásidőben újraszedett MusicXML-kották. A dinamikus, hangnemváltásos MusicXML-renderelés továbbra is az 1.4-es fejlesztés külön feladata. A beépítés még csak PR-változás, az éles CloudPanel/PWA-nak nincs új verziója.
