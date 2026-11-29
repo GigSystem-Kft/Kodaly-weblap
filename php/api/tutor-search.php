@@ -83,6 +83,20 @@ function knowledgeEntries(): array {
             }
         }
     }
+    // New textbooks have owner-installed, server-side-only full text.
+    // Never serve textbook page text as public .txt or blindly send to Gemini.
+    foreach ([5, 6] as $grade) {
+        $textbookFile=__DIR__.'/knowledge-textbook-'.$grade.'.php';
+        if (!is_file($textbookFile)) continue;
+        $bookEntries=require $textbookFile;
+        if (!is_array($bookEntries)) continue;
+        foreach ($bookEntries as $item) {
+            if (is_array($item) && isset($item['source'],$item['label'],$item['text']) &&
+                is_string($item['text']) && $item['text']!=='') {
+                $entries[]=$item;
+            }
+        }
+    }
     require_once __DIR__ . '/tutor-sources.php';
     return array_merge($entries, tutorExtraKnowledge());
 }
