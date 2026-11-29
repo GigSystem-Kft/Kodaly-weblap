@@ -60,3 +60,11 @@ test('MusicXML is included in PWA offline cache; no export/printing UI was added
  assert.ok(!ui.includes('MusicXML mentése'));
  assert.ok(!ui.includes('Nyomtatás'));
 });
+
+
+test('treble clef and key signature glyphs use balanced sheet music proportions',()=>{
+ const ui=readFileSync('src/components/SolfegeScaleVisual.tsx','utf8');
+ assert.match(ui, /<text x="30" y="142" fontSize="62"/);
+ assert.match(ui, /x=\{88\+i\*14\} y=\{y\+8\}[^\n]*fontSize="42"/);
+ assert.match(ui, /const x=205\+i\*68,y=pitchY/);
+});
