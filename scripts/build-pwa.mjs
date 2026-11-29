@@ -151,7 +151,13 @@ for(const asset of viteAssets) {
 const shell=[
   '/','/index.html','/offline.html','/manifest.webmanifest',
   '/icons/pwa-icon.svg','/icons/pwa-192.png','/icons/pwa-512.png',
-  '/icons/apple-touch-icon.png',...new Set(viteAssets)
+  '/icons/apple-touch-icon.png',
+  // Six author-approved rhythm engravings are part of the introductory lessons
+  // and must remain visible after this PWA is installed and goes offline.
+  '/notation/ritmus/egesz.svg','/notation/ritmus/fel.svg',
+  '/notation/ritmus/negyed.svg','/notation/ritmus/nyolcad.svg',
+  '/notation/ritmus/tizenhatod.svg','/notation/ritmus/szunetek.svg',
+  ...new Set(viteAssets)
 ];
 for(const item of shell.filter(x=>x!=='/')) {
   if(!fs.existsSync(path.join(root,item.slice(1))))
