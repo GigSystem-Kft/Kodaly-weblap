@@ -1,6 +1,8 @@
 import { ModuleCompletionButton } from './ModuleCompletionButton';
 import { SiteText } from '../siteContent';
 import { HistorySupplementSection } from './HistorySupplementSection';
+import { HistoryMasterclassSection } from './HistoryMasterclassSection';
+import { MUSIC_HISTORY_MASTERCLASS } from '../data/musicHistoryMasterclass';
 import { HISTORY_NOTE_INSIGHTS, HISTORY_TEXTBOOK_LINKS } from '../data/musicHistorySupplement';
 import React, { useState } from 'react';
 import { MUSIC_HISTORY } from '../data/musicHistory';
@@ -24,7 +26,7 @@ export const MusicHistoryView: React.FC<MusicHistoryViewProps> = ({ onBack, onQu
   const query = normalize(search.trim());
   const visible = MUSIC_HISTORY.filter(period =>
     !query || normalize([period.name,period.lead,period.period,
-      ...period.features,...period.genres,...period.figures,...(period.sections ?? []).flatMap(section => [section.title,...section.paragraphs]),...(period.listening ?? []).map(item => item.title),...(HISTORY_WORKSHOPS.find(workshop=>workshop.periodId===period.id)?.context ?? []),...COMPOSER_BIOGRAPHIES.filter(item => item.periodId === period.id).flatMap(item => [item.name,item.significance,...item.works]),...HISTORY_NOTE_INSIGHTS.filter(item=>item.periodId===period.id).flatMap(item=>[item.title,item.explanation,...item.listenFor]),...HISTORY_TEXTBOOK_LINKS.filter(item=>item.periodId===period.id).flatMap(item=>[item.work,item.focus,item.activity])].join(' ')).includes(query)
+      ...period.features,...period.genres,...period.figures,...(period.sections ?? []).flatMap(section => [section.title,...section.paragraphs]),...(period.listening ?? []).map(item => item.title),...(HISTORY_WORKSHOPS.find(workshop=>workshop.periodId===period.id)?.context ?? []),...COMPOSER_BIOGRAPHIES.filter(item => item.periodId === period.id).flatMap(item => [item.name,item.significance,...item.works]),...HISTORY_NOTE_INSIGHTS.filter(item=>item.periodId===period.id).flatMap(item=>[item.title,item.explanation,...item.listenFor]),...HISTORY_TEXTBOOK_LINKS.filter(item=>item.periodId===period.id).flatMap(item=>[item.work,item.focus,item.activity]),...MUSIC_HISTORY_MASTERCLASS.filter(item=>item.periodId===period.id).flatMap(item=>[item.thesis,...item.interpretation,item.sourceCriticism,item.classroom.objective,...item.classroom.phases.flatMap(step=>[step.heading,step.task,step.observe]),...item.classroom.differentiation,...item.classroom.evidence,item.listening.comparison,...item.listening.questions])].join(' ')).includes(query)
   );
 
   return (
@@ -38,7 +40,8 @@ export const MusicHistoryView: React.FC<MusicHistoryViewProps> = ({ onBack, onQu
         <h2 className="font-serif-cormorant text-5xl md:text-6xl font-semibold mb-4"><SiteText id="module.musicHistory.title" fallback="Zenetörténet" /></h2>
         <p className="text-base md:text-lg text-[#1c1c1c]/75 leading-relaxed">
           A zene alakulása az ókortól napjainkig. Áttekintő tanulókártyák, fontos műfajok,
-          jellegzetes stílusjegyek és hallgatási feladatok, megbízhatóan megjelölt továbbolvasási forrásokkal.
+          jellegzetes stílusjegyek, korszakonként két eredeti, megszólaltatható összehasonlító
+          zenei szemléltetés és részletes, tanításban is használható zenehallgatási feladatok.
         </p>
       </div>
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 mb-8">
@@ -169,6 +172,7 @@ export const MusicHistoryView: React.FC<MusicHistoryViewProps> = ({ onBack, onQu
                       {revealedAnswers.includes(period.id) && <p className="text-sm leading-relaxed text-slate-700 mt-3">{workshop.modelAnswer}</p>}
                     </div>
                   </section>}
+                  <HistoryMasterclassSection periodId={period.id}/>
                   <div className="grid md:grid-cols-2 gap-7">
                     <div>
                       <h4 className="font-semibold mb-2">Jellegzetességek</h4>

@@ -15,6 +15,7 @@ let globalPlayer:AudioContext|null=null;
 function stopPlaying(){if(globalPlayer){void globalPlayer.close().catch(()=>{});globalPlayer=null;}}
 function beginPattern(periodId:string){
  stopPlaying();
+ window.dispatchEvent(new CustomEvent('history-sound-change',{detail:{origin:'legacy',periodId}}));
  const pattern=patterns[periodId];if(!pattern)return;
  const context=new AudioContext();globalPlayer=context;
  const start=context.currentTime+.07;const halfLife=periodId==='romantika'?.9:.72;
@@ -40,6 +41,15 @@ export const HistorySupplementSection:React.FC<{periodId:string;search?:string}>
  const visuals=HISTORY_VISUALS.filter(p=>p.periodId===periodId);
  const resources=HISTORY_RESOURCES.filter(p=>p.periodId===periodId);
  const activeRef=useRef(false);
+ useEffect(()=>{
+  const onSoundChange=(event:Event)=>{
+   const detail=(event as CustomEvent<{origin:string;periodId?:string}>).detail;
+   if(detail?.origin==='comparison'){stopPlaying();setActive(false);}
+   else if(detail?.origin==='legacy'&&detail.periodId!==periodId)setActive(false);
+  };
+  window.addEventListener('history-sound-change',onSoundChange);
+  return ()=>window.removeEventListener('history-sound-change',onSoundChange);
+ },[periodId]);
  useEffect(()=>()=>{activeRef.current=false;stopPlaying();},[]);
  useEffect(()=>{setActive(false);activeRef.current=false;stopPlaying();setAnswers([]);},[periodId]);
  const selected=search.trim().toLocaleLowerCase('hu-HU');
