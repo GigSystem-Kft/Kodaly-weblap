@@ -84,16 +84,20 @@ test('Five printed rests are preserved; extra sixteenth rest remains hidden',()=
  assert.equal((xml.match(/<line-detail line="\d" print-object="no"\/>/g)||[]).length,5);
 });
 
-test('Rhythm tables and lesson illustrations use approved SVG, not previous PNG',()=>{
- for(const filename of [
-   'src/components/NotationTable.tsx','src/components/NoteGallery.tsx','src/data/lessonIllustrations.ts'
- ]){
+test('Rhythm tables and paragraph-adjacent illustrations use original MuseScore SVG',()=>{
+ for(const filename of ['src/components/NotationTable.tsx','src/components/NoteGallery.tsx']){
   const source=readFileSync(filename,'utf8');
   for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek']){
    assert.ok(source.includes('/notation/ritmus/'+name+'.svg'),filename+': '+name);
   }
   assert.doesNotMatch(source,/assets\/images\/ritmus_(egesz|fel|negyed|nyolcad|tizenhatod|szunetek)\.png/);
  }
+ const inline=readFileSync('src/data/inlineRhythmScores.ts','utf8');
+ for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek'])
+   assert.ok(inline.includes("'"+name+"'"),'Inline score missing: '+name);
+ const lessons=readFileSync('src/data/lessonIllustrations.ts','utf8');
+ assert.doesNotMatch(lessons,/['"]ritmus-alapok['"]\s*:/);
+ assert.doesNotMatch(lessons,/['"]ritmuskepsz['"]\s*:/);
  const pwa=readFileSync('scripts/build-pwa.mjs','utf8');
  assert.ok(pwa.includes('/notation/ritmus/szunetek.svg'));
  assert.ok(pwa.includes('/notation/ritmus/tizenhatod.svg'));
