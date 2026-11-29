@@ -41,6 +41,19 @@ $terms=searchTerms('Mit jelent az, hogy hexachord?');
 ensureTutorSearch($terms===['hexachord'],'ignore Hungarian filler words');
 ensureTutorSearch(searchTerms('Mi az a hexakord?')===['hexachord'],'Hungarian spelling');
 ensureTutorSearch(searchTerms('Hexachordum és hexachord')===['hexachord'],'Latin form');
+// A grade-6 book says "abszolút hangnevekkel", while the learner asks
+// "mondj valamit az abszolút hangnevekről". Both must match the SAME page.
+ensureTutorSearch(searchTerms('mondj valamit az abszolút hangnevekről')===
+    ['abszolut','hangnev'], 'inflected Hungarian absolute pitch-name query');
+$bookSearch=[
+ ['source'=>'Énekeskönyv 6.', 'label'=>'11. PDF-oldal – Zenei ábécé',
+  'text'=>'A zenei hangokat relatív szolmizációval és abszolút hangnevekkel azonosítjuk.'],
+ ['source'=>'Általános tananyag', 'label'=>'Nem kapcsolódó fejezet',
+  'text'=>'Énekeljünk együtt vidám dalokat.']
+];
+ensureTutorSearch(count(rankLessons('mondj valamit az abszolút hangnevekről',$bookSearch))===1 &&
+    str_contains(rankLessons('mondj valamit az abszolút hangnevekről',$bookSearch)[0]['label'],'11. PDF-oldal'),
+    'find exact original textbook page for inflected Hungarian prompt');
 // Regression: PHP casts numeric-string associative keys to int.
 // Numeric years and catalogue numbers must never trigger TypeError in tutorTermMatch().
 ensureTutorSearch(searchTerms('2026-os zenetörténet') === ['2026','zenetortenet'],

@@ -41,6 +41,9 @@ function searchTerms(string $value): array {
             'hexachordokrol','hexachordrol','hexakord','hexakordok','hexakordot',
             'hexakordokrol','hexakordrol'],true)) $word='hexachord';
         if (in_array($word,['guidoni','guidofele'],true)) $word='guido';
+        // Hungarian cases of the same term must retrieve the exact textbook page.
+        // E.g. "hangnevekről" (question) and "hangnevekkel" (source).
+        if (preg_match('/^hangnev(?:ek)?(?:rol|re|ben|bol|hez|nek|kel|vel|et|etol|eket|ekhez|eknek|ekben|ekbol|ekkel)?$/D', $word) === 1) $word='hangnev';
         $terms[$word]=true;
     }
     // PHP converts numeric-string array keys (e.g. '2026') to integers.
