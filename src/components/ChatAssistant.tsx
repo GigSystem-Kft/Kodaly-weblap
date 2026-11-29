@@ -1,5 +1,6 @@
 import { apiFetch } from '../api';
 import { TUTOR_VISUALS } from '../data/tutorVisuals';
+import { recommendTutorExercises, type TutorExercise } from '../data/tutorExercises';
 import { KnowledgeCoveragePanel } from './KnowledgeCoveragePanel';
 import React, { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -9,6 +10,7 @@ interface Message {
   role: 'user' | 'model';
   text: string;
   visuals?: string[];
+  exercises?: TutorExercise[];
   generatedImage?: string;
 }
 
@@ -26,7 +28,7 @@ const splitPages = (text: string) => {
 
 type AiMode = 'checking' | 'gemini' | 'fallback' | 'error';
 
-export const ChatAssistant: React.FC = () => {
+export const ChatAssistant: React.FC<{onOpenExercise:(exerciseId:string)=>void}> = ({onOpenExercise}) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [zoomPage, setZoomPage] = useState<number | null>(null);
   const [zoomVisual, setZoomVisual] = useState<string | null>(null);
@@ -129,6 +131,7 @@ export const ChatAssistant: React.FC = () => {
         setMessages((prev) => [...prev, {
           role: 'model',
           text: data.reply,
+          exercises: recommendTutorExercises(userMsg, data.reply),
           visuals: Array.isArray(data.visuals) ? data.visuals.filter((id: unknown) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(TUTOR_VISUALS, id)).slice(0, 3) : [],
           generatedImage: typeof data.generatedImage === 'string' && /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/=]+$/.test(data.generatedImage) && data.generatedImage.length < 10000000 ? data.generatedImage : undefined,
         }]);
@@ -261,6 +264,24 @@ export const ChatAssistant: React.FC = () => {
                               Újonnan generált kép · A kottaképet és a hangközöket érdemes ellenőrizni.
                             </figcaption>
                           </figure>
+                        )}
+                        {m.exercises && m.exercises.length > 0 && (
+                          <section className="mt-3 border-t border-slate-600 pt-3" aria-label="Kapcsolódó interaktív zenei gyakorlatok">
+                            <p className="mb-2 text-xs font-semibold text-indigo-200">Kapcsolódó interaktív zenei gyakorlat</p>
+                            <div className="space-y-2">
+                              {m.exercises.map(exercise=>(
+                                <button key={exercise.id} type="button"
+                                  onClick={()=>{setIsOpen(false);onOpenExercise(exercise.id);}}
+                                  className="block w-full text-left rounded-lg border border-indigo-400/50 bg-indigo-950/60 p-2.5 hover:bg-indigo-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                                  aria-label={exercise.title+' – interaktív gyakorlat megnyitása'}>
+                                  <span className="block text-sm font-semibold text-indigo-100">{exercise.title}</span>
+                                  <span className="block mt-1 text-xs text-slate-300">{exercise.description}</span>
+                                  <span className="block mt-1 text-xs font-medium text-indigo-200">Lecke megnyitása →</span>
+                                </button>
+                              ))}
+                            </div>
+                            <p className="mt-2 text-[10px] text-slate-400">Saját gyakorlópéldák, a fenti forráshivatkozásoktól külön.</p>
+                          </section>
                         )}
                         {m.visuals && m.visuals.length > 0 && (
                           <div className="mt-3 space-y-3">
