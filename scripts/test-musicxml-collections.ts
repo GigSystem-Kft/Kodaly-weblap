@@ -50,7 +50,19 @@ test('PWA caches every fixed MusicXML score for offline use',()=>{
 test('fixed MusicXML exercises keep interactive notes without transposition or download controls',()=>{
  const code=readFileSync('src/components/CollectionLessonVisual.tsx','utf8');
  assert.match(code,/parseCollectionMusicXml/);
- assert.match(code,/MUSESCORE_TREBLE_CLEF_PATH/);
+ assert.match(code,/EngravedMusicXmlScore/);
+ assert.doesNotMatch(code,/<svg\\b/);
  assert.match(code,/onClick=\{\(\)=>play\(index\)\}/);
  assert.doesNotMatch(code,/Transzponálás|SVG mentése|MusicXML mentése|Nyomtatás/);
+});
+
+test('all collection notation is truly engraved from MusicXML, not re-drawn as generic SVG',()=>{
+ const component=readFileSync('src/components/CollectionLessonVisual.tsx','utf8');
+ const renderer=readFileSync('src/components/EngravedMusicXmlScore.tsx','utf8');
+ assert.ok(component.includes('<EngravedMusicXmlScore xml={musicXml}'));
+ assert.ok(!component.includes('<svg'));
+ assert.match(renderer,/opensheetmusicdisplay@1\\.9\\.4/);
+ assert.match(renderer,/await osmd\\.load\\(xml\\)/);
+ assert.match(renderer,/osmd\\.render\\(\\)/);
+ assert.match(renderer,/querySelectorAll\\('\\.vf-stavenote'\\)/);
 });
