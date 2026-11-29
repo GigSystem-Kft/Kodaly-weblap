@@ -72,7 +72,7 @@ export function recommendTutorExercises(question:string,answer:string):TutorExer
   if(/\b(?:szukitett kvint|tritonusz|bovitett kvart)\w*/.test(q))add('tritone-interval');
   else if(/\btiszta kvint\b/.test(q))add('perfect-fifth');
   else if(/\btiszta kvart\b/.test(q))add('perfect-fourth');
-  else if(/\b(?:hangkoz|szekund|terc|kvart|kvint|szext|szeptim|oktav)\w*/.test(q))add('intervals');
+  else if(/\b(?:hangkoz|szekund|terc|kvart|kvint(?!kor)|szext|szeptim|oktav)\w*/.test(q))add('intervals');
   // Triton (3 pitches) is not tritónusz (6 semitones).
   const collections:[RegExp,string][]=[
     [/\bhexachord\w*|\bhexakord\w*/,'collection-hexachord'],
