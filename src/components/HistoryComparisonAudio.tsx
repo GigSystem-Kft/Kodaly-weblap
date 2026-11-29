@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Headphones,Pause,Play,Square} from 'lucide-react';
+import {Headphones,Play,Square} from 'lucide-react';
 import {historySoundPairs,type HistoryAudioExample} from '../data/musicHistoryAudioAdvanced';
 
 /**
