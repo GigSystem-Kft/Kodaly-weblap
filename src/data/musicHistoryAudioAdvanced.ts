@@ -74,7 +74,7 @@ export const HISTORY_AUDIO_EXAMPLES:readonly HistoryAudioExample[]=[
   id:'baroque-sequence',periodId:'barokk',title:'A – Motívumismétlés új hangmagasságon: szekvencia',
   learningPoint:'Háromhangos fordulat új, egyre magasabb helyen hangzik el.',
   listenFor:'Azonos jellegű fordulat emelkedik a rövid részletben?',
-  bpm:122,waves:['triangle'],notes:line([60,64,67,62,65,69,64,67,71],0,0,.64,.58)
+  bpm:110,waves:['triangle'],notes:line([60,64,67,62,65,69,64,67,71],0,0,.64,.58)
  },
  {
   id:'baroque-continuo',periodId:'barokk',title:'B – Felső dallam basszus- és harmóniai kísérettel',
