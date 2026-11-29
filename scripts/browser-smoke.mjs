@@ -1396,6 +1396,39 @@ try {
     await earPage.getByText('Helyes! A napi 100 XP-s gyakorlási kereted betelt.').waitFor();
     if ((await guestXp())!==beforeCap)
       throw new Error('Capped ear exercise credited extra XP');
+    // The seven-era listening game must play actual WebAudio and must not
+    // alter the already capped XP ledger.
+    await earPage.getByRole('button',{name:'Zenetörténeti hangzásnyomozó'}).click();
+    await earPage.getByRole('heading',{name:'Találd ki, melyik zenei jelenséget hallod!'}).waitFor();
+    await earPage.getByRole('button',{name:'Zenetörténeti titkos hangminta lejátszása'}).click();
+    const beforeHistory=await guestXp();
+    await earPage.getByRole('group',{name:'Hallás alapján választható zenei jelenségek'})
+      .getByRole('button').first().click();
+    await earPage.getByRole('button',{name:'Következő korszak'}).waitFor();
+    if((await guestXp())!==beforeHistory)throw new Error('Zenetörténeti önellenőrző játék tévesen XP-t adott');
+    await earPage.getByRole('button',{name:'Következő korszak'}).click();
+    await earPage.getByText('Kihívás 2 / 7').waitFor();
+    console.log('Ear: seven-era original sound detective plays, grades and preserves XP');
+
+    await earPage.getByRole('button',{name:/02\. Szókártyák/}).click();
+    await earPage.getByLabel('Szókártyák témaköre')
+      .selectOption('Zenetörténet – hangzó jelenségek');
+    await earPage.getByLabel('Csak a még gyakorlandó szókártyák').check();
+    await earPage.getByText('14 szókártya a kiválasztott témakörben').waitFor();
+    await earPage.getByLabel('Csak a még gyakorlandó szókártyák').uncheck();
+    console.log('Flashcards: 14 new history concepts and focused practice visible');
+
+    await earPage.getByRole('button',{name:/03\. Játék/}).click();
+    await earPage.getByLabel('Párosító témaköre')
+      .selectOption('Ének-zene tantárgy-pedagógia – óragyakorlat');
+    await earPage.getByText('Téves próbák:').waitFor();
+    console.log('Matching: new source-based teaching scenarios and mistake challenge visible');
+
+    await earPage.getByRole('button',{name:/04\. Teszt/}).click();
+    await earPage.getByRole('button',{name:'Villámkvíz (5)'}).click();
+    await earPage.getByText('5 kérdés a kiválasztott témakörben').waitFor();
+    await earPage.getByText(/nem ment pontszámot/).waitFor();
+    console.log('Quiz: optional ungraded five-question lightning round visible');
     console.log('Ear training: shared 100 XP cap and capped-answer feedback are consistent');
     console.log('Ear training: interval, scale and rhythm award at most one XP event on rapid clicks');
   } finally {

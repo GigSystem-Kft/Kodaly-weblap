@@ -11,13 +11,13 @@ let currentAudio:AudioContext|null=null;
 let currentSound:string|null=null;
 const subscribers=new Set<()=>void>();
 const emit=()=>{for(const callback of subscribers)callback();};
-function stopComparison(){
+export function stopHistoryComparisonAudio(){
  const context=currentAudio;currentAudio=null;currentSound=null;
  if(context)void context.close().catch(()=>{});
  emit();
 }
-async function playComparison(example:HistoryAudioExample):Promise<void>{
- stopComparison();
+export async function playHistoryComparisonAudio(example:HistoryAudioExample):Promise<void>{
+ stopHistoryComparisonAudio();
  if(typeof window==='undefined'||typeof window.AudioContext==='undefined')return;
  // Also stop the older, single-tone historical model when switching samples.
  window.dispatchEvent(new CustomEvent('history-sound-change',{detail:{origin:'comparison'}}));
@@ -55,9 +55,9 @@ async function playComparison(example:HistoryAudioExample):Promise<void>{
   const terminator=ctx.createOscillator(),silent=ctx.createGain();
   silent.gain.value=0;terminator.connect(silent);silent.connect(master);
   terminator.start(endTime+.08);terminator.stop(endTime+.10);
-  terminator.onended=()=>{if(currentAudio===ctx)stopComparison();};
+  terminator.onended=()=>{if(currentAudio===ctx)stopHistoryComparisonAudio();};
  }catch{
-  if(currentAudio===ctx)stopComparison();
+  if(currentAudio===ctx)stopHistoryComparisonAudio();
  }
 }
 
@@ -70,13 +70,13 @@ export const HistoryComparisonAudio:React.FC<{periodId:string}>=({periodId})=>{
   const update=()=>setActive(currentSound);
   subscribers.add(update);
   const change=(e:Event)=>{
-   if((e as CustomEvent<{origin:string}>).detail?.origin==='legacy')stopComparison();
+   if((e as CustomEvent<{origin:string}>).detail?.origin==='legacy')stopHistoryComparisonAudio();
   };
   window.addEventListener('history-sound-change',change);
   return ()=>{
    subscribers.delete(update);
    window.removeEventListener('history-sound-change',change);
-   if(samples.some(s=>s.id===currentSound))stopComparison();
+   if(samples.some(s=>s.id===currentSound))stopHistoryComparisonAudio();
   };
  },[periodId]);
  if(samples.length===0)return null;
@@ -103,7 +103,7 @@ export const HistoryComparisonAudio:React.FC<{periodId:string}>=({periodId})=>{
      <button type="button" disabled={!supported}
       aria-label={playing?sample.title+' leállítása':sample.title+' lejátszása'}
       aria-pressed={playing}
-      onClick={()=>playing?stopComparison():void playComparison(sample)}
+      onClick={()=>playing?stopHistoryComparisonAudio():void playHistoryComparisonAudio(sample)}
       className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">
       {playing?<Square size={15}/>:<Play size={15}/>}
       {playing?'Leállítás':'Meghallgatás'}

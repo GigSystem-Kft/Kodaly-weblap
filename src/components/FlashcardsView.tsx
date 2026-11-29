@@ -14,12 +14,16 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({ onMasterCard, ma
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
+  const [practiceOnly,setPracticeOnly]=useState(false);
 
   const categories = ['all', ...Array.from(new Set(FLASHCARDS_DATA.map((f) => f.category)))];
 
-  const filteredCards = selectedCategory === 'all'
+  const categoryCards = selectedCategory === 'all'
     ? FLASHCARDS_DATA
     : FLASHCARDS_DATA.filter((f) => f.category === selectedCategory);
+  const filteredCards=practiceOnly
+    ? categoryCards.filter(card=>!masteredCards.includes(card.id))
+    : categoryCards;
 
   const currentCard = filteredCards[currentIndex] || filteredCards[0];
 
@@ -37,14 +41,19 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({ onMasterCard, ma
     if (!masteredCards.includes(currentCard.id)) {
       onMasterCard(currentCard.id);
     }
-    handleNext();
+    if(practiceOnly){
+      // Once mastered, a card disappears from the current practice subset.
+      // Reset index to avoid a stale position or skipped card.
+      setCurrentIndex(0);
+      setIsFlipped(false);
+    }else handleNext();
   };
 
   if (filteredCards.length === 0) {
     return <div className="max-w-4xl mx-auto px-4 py-8 text-slate-900">
-      <h2 className="text-xl font-bold mb-3">Ebben a témakörben még nincs szókártya</h2>
-      <p className="mb-4">A fogalomtárban a kategória ettől még kereshető.</p>
-      <button type="button" onClick={() => { setSelectedCategory('all'); setCurrentIndex(0); setIsFlipped(false); }}
+      <h2 className="text-xl font-bold mb-3">{practiceOnly ? 'Minden kártyát megtanultál ebben a témakörben!' : 'Ebben a témakörben még nincs szókártya'}</h2>
+      <p className="mb-4">{practiceOnly ? 'Visszatérhetsz az összes kártyához, vagy más témát is gyakorolhatsz.' : 'A fogalomtárban a kategória ettől még kereshető.'}</p>
+      <button type="button" onClick={() => { setSelectedCategory('all'); setPracticeOnly(false); setCurrentIndex(0); setIsFlipped(false); }}
         className="rounded-lg bg-indigo-700 px-4 py-2 font-semibold text-white">Összes szókártya</button>
     </div>;
   }
@@ -82,6 +91,14 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({ onMasterCard, ma
           ))}
         </select>
         <p className="text-xs text-slate-600 mt-2">{filteredCards.length} szókártya a kiválasztott témakörben</p>
+        <label className="mt-4 flex items-center justify-between gap-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50/60 cursor-pointer">
+          <span className="text-sm text-slate-900"><strong>Csak a még gyakorlandó kártyák</strong>
+            <span className="block text-xs text-slate-600">Önellenőrző gyakorlókör: a már megtanultak kimaradnak.</span></span>
+          <input type="checkbox" checked={practiceOnly}
+            onChange={event=>{setPracticeOnly(event.target.checked);setCurrentIndex(0);setIsFlipped(false);}}
+            aria-label="Csak a még gyakorlandó szókártyák"
+            className="h-5 w-5 accent-indigo-700"/>
+        </label>
       </div>
 
       {/* Flashcard Box */}
@@ -126,6 +143,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({ onMasterCard, ma
               <p className="text-lg sm:text-xl text-slate-100 font-medium leading-relaxed">
                 {formatHungarianPitchText(currentCard.definition)}
               </p>
+              {currentCard.hint && <p className="text-indigo-200 text-xs mt-3">{currentCard.hint}</p>}
               <p className="text-slate-300 text-xs mt-4">Kattints a visszafordításhoz</p>
             </div>
           )}
