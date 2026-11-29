@@ -24,11 +24,9 @@ const KEYS:readonly KeyInfo[]=[
 ];
 const KEY_BY_FIFTHS=new Map(KEYS.map(key=>[key.fifths,key]));
 const LETTERS=['C','D','E','F','G','A','B'] as const;
-const CHROMATIC_SHARP=[0,7,2,-3,4,-1,6,1,-4,3,-2,5] as const;
-const CHROMATIC_FLAT=[0,-5,-2,3,-4,-1,-6,1,-4,3,-2,5] as const;
 // For an ascending semitone we spell C♯-major; for a descending semitone H-major.
 const CHROMATIC_FIFTHS_UP=[0,7,2,-3,4,-1,6,1,-4,3,-2,5] as const;
-const CHROMATIC_FIFTHS_DOWN=[0,5,-2,3,-4,-1,-6,1,-4,3,-2,5] as const;
+const CHROMATIC_FIFTHS_DOWN=[0,7,2,-3,4,-1,-6,1,-4,3,-2,5] as const;
 const SHARP_ORDER=['F','C','G','D','A','E','B'];
 const FLAT_ORDER=['B','E','A','D','G','C','F'];
 const SHARP_Y=[82,100,76,94,112,88,106];
@@ -95,8 +93,10 @@ export function transposeSolfegeNotes(source:readonly XmlNote[],mode:'circle'|'c
  const firstIndex=LETTERS.indexOf(source[0].step as typeof LETTERS[number]);
  const firstMidi=xmlPitchToMidi(source[0]);
  const tonicMidi=firstMidi+shift;
- const tonicOctave=Math.floor(tonicMidi/12)-1;
  const alterations=keyAlterations(key.fifths);
+ const rootNatural=[0,2,4,5,7,9,11][rootIndex];
+ const rootAlter=alterations.get(key.root)||0;
+ const tonicOctave=(tonicMidi-rootNatural-rootAlter)/12-1;
  const firstDiatonic=source[0].octave*7+firstIndex;
  return source.map(note=>{
   const sourceDegree=(note.octave*7+LETTERS.indexOf(note.step as typeof LETTERS[number]))-firstDiatonic;
