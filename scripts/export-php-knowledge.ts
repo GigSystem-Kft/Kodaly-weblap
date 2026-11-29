@@ -11,6 +11,8 @@ import { DEEP_PEDAGOGY_LESSONS } from '../src/data/musicPedagogyDeep';
 import { ADVANCED_PEDAGOGY_UNITS } from '../src/data/musicPedagogyAdvanced';
 import { CREATIVE_SOURCE, CREATIVE_PRACTICES } from '../src/data/creativeEducation';
 import { MUSIC_HISTORY } from '../src/data/musicHistory';
+import { MUSIC_HISTORY_MASTERCLASS } from '../src/data/musicHistoryMasterclass';
+import { HISTORY_AUDIO_EXAMPLES } from '../src/data/musicHistoryAudioAdvanced';
 import { HISTORY_WORKSHOPS } from '../src/data/musicHistoryWorkshops';
 import { COMPOSER_BIOGRAPHIES, GUIDED_LISTENING } from '../src/data/musicHistoryProfiles';
 import { HISTORY_NOTE_INSIGHTS, HISTORY_TEXTBOOK_LINKS, HISTORY_VISUALS, HISTORY_RESOURCES, HISTORY_NOTE_SOURCE } from '../src/data/musicHistorySupplement';
@@ -178,6 +180,39 @@ for (const period of MUSIC_HISTORY) {
       'Források: ' + period.sourceLinks.map(link => link.name + ' ' + link.url).join('; ')
     ].join('\\n')
   });
+}
+// Additional authored historical material is locally searchable by Tutor.
+ // Neither the 16-page source PDF nor third-party recordings are forwarded
+ // automatically to the optional external generative service.
+for(const study of MUSIC_HISTORY_MASTERCLASS){
+ const period=MUSIC_HISTORY.find(x=>x.id===study.periodId);
+ if(!period)continue;
+ entries.push({
+  source:'Zeneelméleti Műhely – saját zenetörténeti elemzés, A zene története jegyzet '
+    +study.sourcePages.join(', ')+'. PDF-oldalához kapcsolódva',
+  label:'07. Zenetörténet / '+period.name+' / Részletes tananyag',
+  text:[study.thesis,...study.interpretation,study.sourceCriticism,
+    'Hallgatási feladat: '+study.listening.instruction,
+    'Összehasonlítás: '+study.listening.comparison,
+    ...study.listening.questions,'Ellenőrizhető válasz: '+study.listening.answer].join('\n\n')
+ });
+ entries.push({
+  source:'Zeneelméleti Műhely – saját zenetörténeti mikrotanítás, '+period.name,
+  label:'07. Zenetörténet / '+period.name+' / Tanórai műhely',
+  text:[study.classroom.audience,study.classroom.duration,study.classroom.objective,
+   ...study.classroom.phases.flatMap(step=>[step.heading,step.task,step.observe]),
+   ...study.classroom.differentiation,...study.classroom.evidence].join('\n\n')
+ });
+}
+for(const sound of HISTORY_AUDIO_EXAMPLES){
+ const period=MUSIC_HISTORY.find(x=>x.id===sound.periodId);
+ if(!period)continue;
+ entries.push({
+  source:'Zeneelméleti Műhely – eredeti hangzó zenei szemléltető modell',
+  label:'07. Zenetörténet / '+period.name+' / '+sound.title,
+  text:[sound.learningPoint,sound.listenFor,
+    'A hangmodell nem eredeti történeti zenemű, és nem korhű hangrekonstrukció.'].join('\n')
+ });
 }
 for (const workshop of HISTORY_WORKSHOPS) {
  const period=MUSIC_HISTORY.find(item=>item.id===workshop.periodId);
