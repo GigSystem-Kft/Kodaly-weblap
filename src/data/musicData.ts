@@ -91,13 +91,17 @@ export const MUSIC_CHAPTERS: Chapter[] = [
     subchapters: [
       {
         id: 'abszolutm-hangok',
-        title: '2.1 Abszolút hangok és a Violin kulcs',
-        summary: 'Az abszolút hangok helye és magassága állandó, nagybetűvel jelölve (C, D, E, F, G, A, H).',
+        title: '2.1 Abszolút hangok, zenei kulcsok és kottaolvasás',
+        summary: 'A magyar hangnevek és oktávok, a vonalrendszer, valamint a G- és F-kulcs hangjainak gyakorlati olvasása.',
         content: [
-          'A vonalrendszer öt vonalból és négy vonalközből áll, alulról felfelé számozva.',
-          'Violin vagy G-kulcs: A kezdő rajzolat a második vonalon van, ez az egyvonalas G hang.',
-          'Félhang-lépések: EF és HC hangpárok között kis szekund (fél hang) távolság van, a többi nagy szekund.',
-          'Férfiak hangfekvése egy oktávval mélyebb a női hangnál.'
+          'A vonalrendszer öt vonalból és négy vonalközből áll; a vonalakat és vonalközöket alulról felfelé számozzuk. A hangjegy helyét a választott kulcs határozza meg.',
+          'A G-kulcs (violinkulcs) a második vonalon jelöli az egyvonalas G′ hangot. A vonalakon alulról: E′, G′, H′, D″, F″; a vonalközökben: F′, A′, C″, E″ található.',
+          'Az abszolút hangok magyar törzshangnevei: C, D, E, F, G, A, H. Az oktáv fekvését külön jelöljük: például egyvonalas C′ és kétvonalas C″, amelyek között egy oktáv, azaz tizenkét félhang a távolság.',
+          'A G-kulcs alatti első segédvonalon az egyvonalas C′ található. A vonalrendszeren kívüli hangokat segédvonalakkal és segédvonalközökben jelöljük.',
+          'Az F-kulcs (basszuskulcs) a negyedik vonalon a kis f hang helyét mutatja. Vonalai alulról: nagy G, nagy H, kis d, kis f, kis a; vonalközei: nagy A, kis c, kis e, kis g. Az egyvonalas C′ az F-kulcs feletti első segédvonalon áll.',
+          'A természetes törzshangok között E–F és H–C között félhanglépés, a többi szomszédos törzshang között egészhanglépés van.',
+          'Gyakorlat: nevezd meg a G-kulcs öt vonalának és négy vonalközének hangjait, keresd meg a C′ hangot mindkét kulcsban, majd olvasd el az F-kulcs harmadik vonalát (kis d).',
+          'Önellenőrzés: írd le a C′–D′–E′–F′–G′–A′–H′–C″ hangsort magyar oktávjelöléssel, és hasonlítsd össze a két kulcs azonos hangmagasságú C′ hangjának kottaképét.'
         ],
         examples: [
           {
