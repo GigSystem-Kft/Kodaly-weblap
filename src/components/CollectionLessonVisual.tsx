@@ -42,9 +42,9 @@ export function parseCollectionMusicXml(xml:string):FixedNote[]{
  if(!notes.length||notes.length>24)throw new Error('A MusicXML hangjainak száma nem megfelelő.');
  return notes;
 }
-export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson}>=({lessonId})=>{
+export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson;initialExampleId?:string}>=({lessonId,initialExampleId})=>{
  const examples=COLLECTION_EXAMPLES[lessonId];
- const [selected,setSelected]=useState(0);
+ const [selected,setSelected]=useState(()=>Math.max(0,examples.findIndex(e=>e.id===initialExampleId)));
  const [active,setActive]=useState(-1);
  const [playing,setPlaying]=useState(false);
  const [notes,setNotes]=useState<FixedNote[]>([]);
@@ -58,7 +58,7 @@ export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson}>=({less
   setActive(-1);setPlaying(false);
  };
  useEffect(()=>()=>{if(clock.current!==null)clearInterval(clock.current);stopEarTrainingInterval();},[]);
- useEffect(()=>{stop();setSelected(0);},[lessonId]);
+ useEffect(()=>{stop();setSelected(Math.max(0,examples.findIndex(e=>e.id===initialExampleId)));},[lessonId,initialExampleId]);
  useEffect(()=>{
   let cancelled=false;
   stop();setNotes([]);setMusicXml('');setLoadError('');
