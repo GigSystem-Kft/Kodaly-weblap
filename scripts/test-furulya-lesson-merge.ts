@@ -9,8 +9,12 @@ test('the 2.4 material is consolidated into 2.2, with no redundant sidebar entry
  const chapter=MUSIC_CHAPTERS.find(c=>c.id==='hangok-kulcsok');
  assert.ok(chapter);
  const ids=chapter.subchapters.map(s=>s.id);
- assert.deepEqual(ids,['abszolutm-hangok','modositok','kottaolvasas']);
+ assert.deepEqual(ids,['abszolutm-hangok','modositok']);
  assert.ok(!FOUNDATIONS_SUBCHAPTER_IDS.includes('elojegyzes-feloldas'));
+ assert.ok(!ids.includes('kottaolvasas'));
+ const merged=chapter.subchapters.find(s=>s.id==='abszolutm-hangok')!;
+ assert.match(merged.title,/2\.1.*kottaolvasás/i);
+ for(const term of ['G-kulcs','F-kulcs','segédvonal','C′']) assert.ok(merged.content.join(' ').includes(term),term);
  const lesson=chapter.subchapters.find(s=>s.id==='modositok');
  assert.ok(lesson);
  assert.match(lesson.title,/2\.2.*feloldójel/i);
