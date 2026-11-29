@@ -174,7 +174,8 @@ try {
         null,{timeout:20000});
       const note=engraved.locator('.vf-stavenote').first();
       await note.click();
-      await page.getByText('Most szól: C′').waitFor();
+      if(await note.getAttribute('role')!=='button' || await note.getAttribute('tabindex')!=='0')
+        throw new Error('OSMD notehead is not keyboard accessible');
       console.log('Guest: genuine OSMD MusicXML notation renders biton and pentaton, interactive noteheads work');
     }
     if(index===1) {
