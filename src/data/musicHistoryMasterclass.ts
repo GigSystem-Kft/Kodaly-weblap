@@ -70,9 +70,9 @@ export const MUSIC_HISTORY_MASTERCLASS: MusicHistoryMasterclass[]=[
    objective:'Egyszólamúság és kétszólamúság hallás utáni, indokolható megkülönböztetése.',
    phases:[
     {heading:'1. Egyszólamúság',task:'Hallgassák meg a modális hangulatú, saját készítésű dallammodellt.',observe:'Egyetlen dallamvonal követhető, akkor is, ha elképzelésben kórus énekelné.'},
-    {heading:'2. Második szólam',task:'Hallgassák meg ugyanazt a dallamot alatta mozgó, kvinttávolságra írt második szólammal.',observe:'Az önállóan megszólaló két hangmagasság észlelhető.'},
+    {heading:'2. Második szólam',task:'Hallgassák meg ugyanazt a dallamot alatta mozgó, kvinttávolságra írt második szólammal.',observe:'A tanulók a két, egy időben megszólaló hangmagasságot megkülönböztetik az előző, egyszólamú változattól.'},
     {heading:'3. Történeti kitekintés',task:'Hasonlítsanak össze gregorián éneket és Pérotin-műrészletet a már meglévő külső műkeresőkkel.',observe:'Az eredeti művekben többféle ritmikai és szólamviszony azonosítható.'},
-    {heading:'4. Jegyzetrajz',task:'Rajzoljanak két vonalat: az egyiken egy motívum, a másikon párhuzamos vagy kitartott hang.',observe:'A vizuális jelölés megfelel a hallott rétegek számának.'}
+    {heading:'4. Jegyzetrajz',task:'Rajzoljanak két vonalat: az egyiken egy motívum, a másikon párhuzamos vagy kitartott hang.',observe:'Az elkészült két idősáv a valóban hallható dallamvonalak számát és együttmozgását is megmutatja.'}
    ],
    differentiation:['Kezdők kézjelzéssel válaszolhatnak: egy vagy két szólam?','Haladók azonosíthatják, mikor haladnak együtt, és mikor különböznek a hangok.'],
    evidence:['A dallamvonal és az előadók száma nem keveredik össze.','A többszólamúságot hallási megfigyeléssel, nem pusztán tankönyvi definícióval indokolják.']
@@ -96,10 +96,10 @@ export const MUSIC_HISTORY_MASTERCLASS: MusicHistoryMasterclass[]=[
    audience:'7–8. osztály, középiskola',duration:'14 perc',
    objective:'A homofón és imitációs szövés közti hallható szerkezeti különbség felismerése.',
    phases:[
-    {heading:'1. Együtt indulás',task:'A mintahangzás első változatában egyszerre induló, egyszerre váltó akkordhangokat hallanak.',observe:'A csoport közös mozdulattal jelzi a hangváltásokat.'},
-    {heading:'2. Imitáció',task:'Második modellben ugyanaz a négyhangú motívum két eltérő időpontban kezdődik.',observe:'A második dallambelépést külön meg tudják mutatni.'},
+    {heading:'1. Együtt indulás',task:'A mintahangzás első változatában egyszerre induló, egyszerre váltó akkordhangokat hallanak.',observe:'A hallgatók az egyszerre induló három akkordhangot közös mozdulattal, téves késleltetés nélkül jelzik.'},
+    {heading:'2. Imitáció',task:'Második modellben ugyanaz a négyhangú motívum két eltérő időpontban kezdődik.',observe:'A tanulók a késleltetett szólam belépési idejét a második lejátszás során következetesen azonosítják.'},
     {heading:'3. Valódi reneszánsz példa',task:'Rövid Josquin- vagy Palestrina-részletben kézfelemeléssel jelzik az új belépést.',observe:'Az előző modellben tanult mintafelismerés valódi kórushangzásba átvihető.'},
-    {heading:'4. Szerkezeti vázlat',task:'Két vízszintes idősávon jelölik a szólamok kezdését és közös zárását.',observe:'A grafikus idősáv világossá teszi a hangzás sorrendjét.'}
+    {heading:'4. Szerkezeti vázlat',task:'Két vízszintes idősávon jelölik a szólamok kezdését és közös zárását.',observe:'A két felrajzolt idősávon az imitációs kezdések időpontja és a közös lezárás szemléletesen látható.'}
    ],
    differentiation:['Kezdők csak a második belépés időpontját jelölik.','Haladók azonosítják az imitált motívum hangmagassági eltérését és egy homofón lezárást.'],
    evidence:['A homofón és utánzásos textúra definícióját konkrét hallási tapasztalat támasztja alá.','A hallgató nem minden együttes éneklést nevez imitációnak.']
@@ -121,12 +121,12 @@ export const MUSIC_HISTORY_MASTERCLASS: MusicHistoryMasterclass[]=[
   sourceCriticism:'A basso continuo nem egyszerűen egy mindenütt egyforma „csembalós balkéz”; a korabeli előadói gyakorlat változatos. A virtuozitás és a fúga sem kizárólag barokk jelenség.',
   classroom:{
    audience:'8. osztály / középiskola',duration:'13 perc',
-   objective:'Szekvencia és basszus-kísérő szólam önálló hallási felismerése.',
+   objective:'A szekvenciális motívum és a lassabban mozgó basszus-kísérő szólam önálló hallási felismerése.',
    phases:[
     {heading:'1. Motívum',task:'A szekvenciális hangmodellt kétszer hallják meg, és a kezdő motívum hangmagasságát összevetik.',observe:'Az ismétlés nem pontosan ugyanott, hanem új magassági szinten hangzik.'},
-    {heading:'2. Basszus',task:'A kíséretes mintában külön jelezzék a felső dallamot és az alsó hosszabb basszushangokat.',observe:'A felső dallam és kísérő mély szólam nem keveredik össze.'},
-    {heading:'3. Műhallgatás',task:'A már hivatkozott Vivaldi-felvételen keressenek visszatérő zenekari ritornellót.',observe:'A hallgató konkrét visszatérő zenei fordulatra hivatkozik.'},
-    {heading:'4. Összehasonlítás',task:'Írjanak két mondatot: mi ismétlődik a szekvenciában, és mi az alap a continuo-kíséretben?',observe:'Külön fogalomként értelmezik a két technikát.'}
+    {heading:'2. Basszus',task:'A kíséretes mintában külön jelezzék a felső dallamot és az alsó hosszabb basszushangokat.',observe:'A felső, gyorsabban mozgó dallamot és a ritkábban váltó mély basszust a tanulók külön kézjellel jelölik.'},
+    {heading:'3. Műhallgatás',task:'A már hivatkozott Vivaldi-felvételen keressenek visszatérő zenekari ritornellót.',observe:'A tanuló a visszatérő zenekari fordulatot konkrét műrészlethez köti, és nem egyszerű hangszínváltást jelöl.'},
+    {heading:'4. Összehasonlítás',task:'Írjanak két mondatot: mi ismétlődik a szekvenciában, és mi az alap a continuo-kíséretben?',observe:'A tanuló a szekvenciát magasságában változó ismétlésként, a continuót basszushoz kapcsolódó kíséretként definiálja.'}
    ],
    differentiation:['Kezdők két, egymás után elhangzó motívum közti magasabb–mélyebb viszonyt jelölik.','Haladók a basszushanghoz kapcsolódó harmóniai változást is megfigyelhetik.'],
    evidence:['A szekvenciát új hangmagassági szinten megismételt zenei fordulatként ismerik fel.','A kísérő basszus és a vezető dallam viszonya hallásban követhető.']
@@ -148,12 +148,12 @@ export const MUSIC_HISTORY_MASTERCLASS: MusicHistoryMasterclass[]=[
   sourceCriticism:'A két saját, néhány másodperces zenei fordulat nem egy teljes szonátaforma, és nem idézet Mozarttól vagy Beethoventől. A klasszika és romantika időhatárai átfednek.',
   classroom:{
    audience:'8. osztály / középiskola',duration:'12 perc',
-   objective:'A fráziszárás és a motivikus változat közötti különbség meghallása.',
+   objective:'A tisztán lezáruló frázis és az átalakított, mégis felismerhető ritmikai motívum különbségének meghallása.',
    phases:[
-    {heading:'1. Frázis',task:'Hallgassák meg a kérdés–felelet jellegű hangmintát, majd mutassák meg a zárás pontját.',observe:'A dallam végének megnyugvó hatását meg tudják figyelni.'},
+    {heading:'1. Frázis',task:'Hallgassák meg a kérdés–felelet jellegű hangmintát, majd mutassák meg a zárás pontját.',observe:'A két frázis lehetséges zárását egymással összevetve meg tudják nevezni, melyik ponton érzik a legerősebb feloldódást.'},
     {heading:'2. Motívum',task:'Második modellen ugyanazon rövid ritmusmag eltérő hangmagassági alakjait keresik.',observe:'A visszatérő ritmikai alak felismerhető a dallami változás ellenére.'},
     {heading:'3. Történeti mű',task:'A Mozart- vagy Beethoven-felvételben jelöljék a felismerhető motívum visszatérését.',observe:'A saját modellen megismert elv teljes mű részletére átvihető.'},
-    {heading:'4. Egyszerű kotta',task:'Egy kétütemes saját motívumból alkossanak feleletet és jelöljék a záróhangot.',observe:'A szerkezeti felismerés alkotó feladatban is megjelenik.'}
+    {heading:'4. Egyszerű kotta',task:'Egy kétütemes saját motívumból alkossanak feleletet és jelöljék a záróhangot.',observe:'A saját feleletben világos kezdés és zárás, továbbá az első motívumhoz kapcsolható ritmikai megoldás szerepel.'}
    ],
    differentiation:['Kezdők a zárást kézfelemeléssel jelzik, nem szükséges szolfézslejegyzés.','Haladók a kérdés és felelet harmóniai kapcsolatát is értelmezhetik.'],
    evidence:['Konkrét dallami helyhez rendelt fráziszárás.','Motívumazonosság felismerése eltérő hangmagassági alak mellett.']
@@ -175,10 +175,10 @@ export const MUSIC_HISTORY_MASTERCLASS: MusicHistoryMasterclass[]=[
   sourceCriticism:'A modern szintetizátor legato- és dinamikai modellje nem 19. századi zongora, és egy kromatikus hang önmagában nem határoz meg korszakot. A verbunkos és a népzene műfaji elkülönítése szükséges.',
   classroom:{
    audience:'8. osztály / középiskola',duration:'14 perc',
-   objective:'A dallami ív és kromatikus színezés hallás utáni elkülönítése.',
+   objective:'A nagyívű cantabile dallamvezetés és a félhanglépésekkel létrehozott kromatikus színezés hallás utáni elkülönítése.',
    phases:[
-    {heading:'1. Cantabile',task:'A lírai, ívelt hangmintát egyszer hallják, majd kézmozdulattal rajzolják fel a dallam emelkedését és ereszkedését.',observe:'A dallami tetőpontot a tanulók azonos hangnál jelölik.'},
-    {heading:'2. Kromatika',task:'A második hangmintában keressék meg a szomszédos félhanglépéseket és a feszültség növekedését.',observe:'Konkrét hangzáskülönbséget neveznek meg a két példa között.'},
+    {heading:'1. Cantabile',task:'A lírai, ívelt hangmintát egyszer hallják, majd kézmozdulattal rajzolják fel a dallam emelkedését és ereszkedését.',observe:'A tanulók a hangmagassági tetőpontot a két visszahallgatás során következetesen azonos helyen jelölik.'},
+    {heading:'2. Kromatika',task:'A második hangmintában keressék meg a szomszédos félhanglépéseket és a feszültség növekedését.',observe:'A két hangmodell megkülönböztetését a jelen lévő félhanglépésekre és a dallami ív eltérésére alapozzák.'},
     {heading:'3. Valódi mű',task:'Liszt Les Préludes című művéből vagy Chopin egy rövidebb részletéből hallgatnak; előadás közben követik a dinamika ívét.',observe:'Az eredeti hangfelvételben a hangszíni és dinamikai változásra is figyelnek.'},
     {heading:'4. Fogalomalkalmazás',task:'Összehasonlítják a programzene és az érzelmes, de konkrét program nélküli darab lehetséges értelmezését.',observe:'Nem következtetnek automatikusan történetre pusztán a hangulatból.'}
    ],
