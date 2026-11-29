@@ -20,6 +20,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ onSaveQuizScore, initialChap
   const [isFinished, setIsFinished] = useState<boolean>(false);
   const [wrongQuestionIds, setWrongQuestionIds] = useState<string[]>([]);
   const [round, setRound] = useState(0);
+  const [quickRound,setQuickRound]=useState(false);
   const [startedAt, setStartedAt] = useState(() => Date.now());
   // Guard discrete controls against two clicks in the same React render.
   // Without a synchronous latch, double-clicking Next can skip a question;
@@ -45,7 +46,8 @@ export const QuizView: React.FC<QuizViewProps> = ({ onSaveQuizScore, initialChap
     return shuffled.slice(0, 15);
   }, [selectedChapter, round]);
 
-  const currentQ = questions[currentIndex] || questions[0];
+  const sessionQuestions=quickRound?questions.slice(0,5):questions;
+  const currentQ = sessionQuestions[currentIndex] || sessionQuestions[0];
 
   const handleSelectOption = (index: number) => {
     if (isAnswered || answeringRef.current || advancingRef.current) return;
@@ -68,14 +70,18 @@ export const QuizView: React.FC<QuizViewProps> = ({ onSaveQuizScore, initialChap
     advancingRef.current = true;
     setSelectedOption(null);
     setIsAnswered(false);
-    if (currentIndex + 1 < questions.length) {
+    if (currentIndex + 1 < sessionQuestions.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
       setIsFinished(true);
-      const finalScore = Math.round((correctCount / questions.length) * 100);
-      onSaveQuizScore(selectedChapter === 'all' ? 'vegyes-gyakorlas' : selectedChapter,
-        finalScore, correctCount, questions.length, wrongQuestionIds,
-        Math.min(36_000, Math.max(0, Math.round((Date.now() - startedAt) / 1000))));
+      // A five-question warm-up is intentionally NOT saved as a comparable
+      // 15-question score; no XP or official grade is awarded by it.
+      if(!quickRound){
+        const finalScore = Math.round((correctCount / sessionQuestions.length) * 100);
+        onSaveQuizScore(selectedChapter === 'all' ? 'vegyes-gyakorlas' : selectedChapter,
+          finalScore, correctCount, sessionQuestions.length, wrongQuestionIds,
+          Math.min(36_000, Math.max(0, Math.round((Date.now() - startedAt) / 1000))));
+      }
     }
   };
 
@@ -137,7 +143,22 @@ export const QuizView: React.FC<QuizViewProps> = ({ onSaveQuizScore, initialChap
           ].filter(item => item.id === 'all' || QUIZ_QUESTIONS.some(q => q.chapterId === item.id))
             .map(item=><option value={item.id} key={item.id}>{item.label}</option>)}
         </select>
-        <p className="text-xs text-slate-600 mt-2">{questions.length} kérdés a kiválasztott témakörben</p>
+        <p className="text-xs text-slate-600 mt-2">{sessionQuestions.length} kérdés a kiválasztott témakörben</p>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Kvíz gyakorlókör hossza">
+          <button type="button" aria-pressed={!quickRound}
+            onClick={()=>{if(quickRound){setQuickRound(false);restartQuiz();}}}
+            className={`rounded-lg border px-4 py-2 text-sm font-semibold ${!quickRound?'bg-violet-700 text-white border-violet-700':'bg-white text-slate-800 border-slate-300'}`}>
+            Teljes gyakorlókör (15)
+          </button>
+          <button type="button" aria-pressed={quickRound}
+            onClick={()=>{if(!quickRound){setQuickRound(true);restartQuiz();}}}
+            className={`rounded-lg border px-4 py-2 text-sm font-semibold ${quickRound?'bg-violet-700 text-white border-violet-700':'bg-white text-slate-800 border-slate-300'}`}>
+            Villámkvíz (5)
+          </button>
+        </div>
+        <p className="text-xs text-slate-600 mt-2">
+          {quickRound?'Az 5 kérdéses villámkvíz csak önellenőrzés: nem ment pontszámot.':'A teljes gyakorlókör eredménye a korábbi szabályok szerint mentődik.'}
+        </p>
       </div>
 
       {isFinished ? (
@@ -147,8 +168,9 @@ export const QuizView: React.FC<QuizViewProps> = ({ onSaveQuizScore, initialChap
           </div>
           <h3 className="text-2xl font-bold text-white mb-2">Kvíz Teljesítve!</h3>
           <p className="text-slate-300 mb-4">
-            Eredményed: <strong className="text-violet-400">{correctCount}</strong> / {questions.length} helyes válasz ({Math.round((correctCount / questions.length) * 100)}%)
+            Eredményed: <strong className="text-violet-400">{correctCount}</strong> / {sessionQuestions.length} helyes válasz ({Math.round((correctCount / sessionQuestions.length) * 100)}%)
           </p>
+          {quickRound&&<p className="text-slate-300 text-xs mb-4">Villámkvíz: az eredmény csak gyakorlás, nem kerül a profilba.</p>}
           <button
             onClick={restartQuiz}
             className="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-medium transition-all shadow-lg shadow-violet-600/30 flex items-center space-x-2 mx-auto"
@@ -161,7 +183,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ onSaveQuizScore, initialChap
         <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
           <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
             <span className="text-xs font-bold text-violet-400">
-              Kérdés {currentIndex + 1} / {questions.length}
+              Kérdés {currentIndex + 1} / {sessionQuestions.length}
             </span>
             <span className="text-xs text-slate-400">
               Helyes válaszok: <strong className="text-emerald-400">{correctCount}</strong>
@@ -217,7 +239,7 @@ export const QuizView: React.FC<QuizViewProps> = ({ onSaveQuizScore, initialChap
                 onClick={handleNext}
                 className="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-medium transition-all shadow-lg shadow-violet-600/30 flex items-center space-x-2"
               >
-                <span>{currentIndex + 1 < questions.length ? 'Következő kérdés' : 'Kvíz befejezése'}</span>
+                <span>{currentIndex + 1 < sessionQuestions.length ? 'Következő kérdés' : 'Kvíz befejezése'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
