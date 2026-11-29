@@ -445,7 +445,7 @@ export default function App() {
           />
         )}
 
-        {activeTab.startsWith('textbook-') && [1, 2, 3, 4].includes(Number(activeTab.split('-')[1])) && (
+        {activeTab.startsWith('textbook-') && [1, 2, 3, 4, 6, 7].includes(Number(activeTab.split('-')[1])) && (
           <TextbookView book={Number(activeTab.split('-')[1])} />
         )}
         {activeTab === 'textbook-5' && (
