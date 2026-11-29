@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { formatHungarianPitchText } from '../utils/noteNotation';
 import { SiteText } from '../siteContent';
 import { Chapter } from '../types';
@@ -19,6 +19,11 @@ import { playNote, stopEarTrainingInterval } from '../utils/audio';
 
 interface ChapterDetailViewProps {
   chapter: Chapter;
+  initialSubchapterId?:string;
+  initialExampleId?:string;
+  initialIntervalSemitones?:number;
+  initialTonalExampleName?:string;
+  navigationKey?:number;
   onBack: () => void;
   onOpenQuiz: (chapterId: string) => void;
   onCompleteChapter: (chapterId: string) => void;
@@ -29,6 +34,11 @@ interface ChapterDetailViewProps {
 
 export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   chapter,
+  initialSubchapterId,
+  initialExampleId,
+  initialIntervalSemitones,
+  initialTonalExampleName,
+  navigationKey,
   onBack,
   onOpenQuiz,
   onCompleteChapter,
@@ -36,16 +46,21 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
   completedSubchapters,
   isCompleted
 }) => {
-  const [activeSubId, setActiveSubId] = useState<string>(chapter.subchapters[0]?.id || '');
+  const titleRef=useRef<HTMLHeadingElement>(null);
+  const resolveSubchapter=()=>chapter.subchapters.find(s=>s.id===initialSubchapterId)?.id || chapter.subchapters[0]?.id || '';
+  const [activeSubId, setActiveSubId] = useState<string>(resolveSubchapter);
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
   const [revealedAnswers, setRevealedAnswers] = useState<string[]>([]);
 
   const currentSub = chapter.subchapters.find((s) => s.id === activeSubId) || chapter.subchapters[0];
   useEffect(() => {
-    setActiveSubId(chapter.subchapters[0]?.id || '');
+    setActiveSubId(resolveSubchapter());
     setRevealedAnswers([]);
     setZoom(null);
-  }, [chapter.id]);
+  }, [chapter.id, initialSubchapterId, navigationKey]);
+  useEffect(()=>{
+    if(navigationKey !== undefined)titleRef.current?.focus();
+  },[navigationKey]);
   useEffect(() => () => stopEarTrainingInterval(), [activeSubId]);
   // Lessons with inline scores must not repeat the same images at the bottom.
   const illustrations = INLINE_LESSON_SCORES[currentSub.id] ? [] : (LESSON_ILLUSTRATIONS[currentSub.id] ?? []);
@@ -91,7 +106,7 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
       {/* Chapter Header */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
         <span className="text-xs font-bold text-[#4a54e1]">0{chapter.number}. FEJEZET</span>
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-3"><SiteText id={'chapter.' + chapter.id + '.title'} fallback={chapter.title} /></h2>
+        <h2 ref={titleRef} tabIndex={-1} className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-3"><SiteText id={'chapter.' + chapter.id + '.title'} fallback={chapter.title} /></h2>
         <p className="text-slate-700 text-base leading-relaxed"><SiteText id={'chapter.' + chapter.id + '.description'} fallback={chapter.description} /></p>
       </div>
 
@@ -239,19 +254,19 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                   ? currentSub.id === 'szolmizacio-elonyai'
                     ? <SolfegeScaleVisual key={currentSub.id}/>
                     : currentSub.id === 'hangkoz-fajtak'
-                      ? <IntervalExamplesVisual key={currentSub.id}/>
+                      ? <IntervalExamplesVisual key={currentSub.id} initialSemitones={initialIntervalSemitones}/>
                       : null
                   : chapter.id === 'hangkeszletek'
                     ? (currentSub.id === 'ton-hangkeszlet'||currentSub.id === 'chord-hangkeszlet'||currentSub.id === 'pentaton-gyakorlat')
-                      ? <CollectionLessonVisual key={currentSub.id} lessonId={currentSub.id}/>
+                      ? <CollectionLessonVisual key={currentSub.id} lessonId={currentSub.id} initialExampleId={initialExampleId}/>
                       : null
                     : chapter.id === 'hetfoku-hangsorok'
                       ? (currentSub.id === 'dúr-es-modalis'
-                        ? <><TonalExamplesVisual key={currentSub.id} mode="major"/><CircleOfFifthsVisual/></>
+                        ? <><TonalExamplesVisual key={currentSub.id} mode="major" initialExampleName={initialTonalExampleName}/><CircleOfFifthsVisual/></>
                         : currentSub.id === 'moll-hangsorok'
-                          ? <TonalExamplesVisual key={currentSub.id} mode="minor"/>
+                          ? <TonalExamplesVisual key={currentSub.id} mode="minor" initialExampleName={initialTonalExampleName}/>
                           : currentSub.id === 'harmashangzatok'
-                            ? <TonalExamplesVisual key={currentSub.id} mode="triads"/>
+                            ? <TonalExamplesVisual key={currentSub.id} mode="triads" initialExampleName={initialTonalExampleName}/>
                             : currentSub.id === 'kvintkor'
                               ? <CircleOfFifthsVisual key={currentSub.id}/>
                               : null)
