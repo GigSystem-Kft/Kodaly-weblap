@@ -228,6 +228,57 @@ ensureTutorSearch(str_contains($pairedReply,'VI. és VII. fok emelt') &&
     !str_contains($pairedReply,'dallamvezetés'),
     'A coherent curriculum excerpt is preferred over stitched glossary text');
 
+// D: demonstrably source-grounded, understandable responses without
+// generative paraphrases or uploading textbook content to Gemini.
+$pedagogicalHits=[
+ ['source'=>'Bartáné Góhér Edit – egyetemi jegyzet','label'=>'41. oldal',
+  'text'=>'Előtte azonban sokat kell énekelgetni a hangsorokat szolmizálva és abszolút hangnévvel.'],
+ ['source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
+  'label'=>'11. PDF-oldal – Zenei ábécé',
+  'text'=>'ZENEI ÁBÉCÉ. A Magyarországon használatos jelölés szerint a zenei hangokat relatív szolmizációval és abszolút hangnevekkel azonosítjuk.'],
+ ['source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
+  'label'=>'20. PDF-oldal / 2. rész',
+  'text'=>'Két nyitrai lány 44 œ œ ˙ Œ ™. Az abszolút hangnevekkel kapcsolatos példákat figyeljük meg.']
+];
+$pedagogical=lessonReply($pedagogicalHits,'Mondj valamit az abszolút hangnevekről!',false);
+ensureTutorSearch(str_starts_with($pedagogical,'**Magyarázat a forrás alapján:**'),
+    'D: the assistant leads with a clear evidence-based answer rather than a copied search list');
+ensureTutorSearch(str_contains($pedagogical,'11. PDF-oldal') &&
+    (strpos($pedagogical,'41. oldal')===false ||
+      strpos($pedagogical,'11. PDF-oldal')<strpos($pedagogical,'41. oldal')),
+    'D: the direct textbook explanation outranks any incidental university note');
+ensureTutorSearch(str_contains($pedagogical,'azonosítjuk.') &&
+    !str_contains($pedagogical,'œ') &&
+    !str_contains($pedagogical,'C–D–E'),
+    'D: response is a complete supported explanation, no OCR glyphs or invented examples');
+ensureTutorSearch(substr_count($pedagogical,'Forrás:')<=2,
+    'D: a short teaching answer cites at most two distinct sources');
+ensureTutorSearch(!str_contains($pedagogical,'Két nyitrai lány'),
+    'D: OCR noise never becomes a pedagogical explanation');
+$single=lessonReply([$pedagogicalHits[1]],'abszolút hangnevek',true);
+ensureTutorSearch(str_contains($single,'**Magyarázat a forrás alapján:**') &&
+    str_contains($single,'11. PDF-oldal') &&
+    !str_contains($single,'Kapcsolódó tudnivaló'),
+    'D: brief answers use exactly one clear source and retain its exact PDF page');
+$noisy=lessonReply([[
+ 'source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
+ 'label'=>'20. PDF-oldal','text'=>'œ Œ ˙ '.str_repeat('kottarészlet ',90).' abszolút hangnevek'
+]],'abszolút hangnevek',false);
+ensureTutorSearch(str_contains($noisy,'Nem találtam eléggé releváns') &&
+    !str_contains($noisy,'Forrás:'),
+    'D: do not present a corrupt, overlong notation scrape as a music explanation');
+$duplicateAnswer=lessonReply([
+ ['source'=>'Tananyag','label'=>'Szinkópa / 1. részlet',
+  'text'=>'A szinkópa hangsúlyeltolódást eredményez.'],
+ ['source'=>'Tananyag','label'=>'Szinkópa / 2. részlet',
+  'text'=>'A szinkópa hangsúlyeltolódást eredményez.'],
+ ['source'=>'Második tankönyv','label'=>'32. PDF-oldal',
+  'text'=>'A szinkópa az ütem gyenge részére helyez hangsúlyt.']
+],'Mi a szinkópa?',false);
+ensureTutorSearch(substr_count($duplicateAnswer,'Forrás:')===2 &&
+    str_contains($duplicateAnswer,'Második tankönyv'),
+    'D: near-identical source fragments are not repeated; complementary explanation retained');
+
 // A teacher upload can have the same title as a built-in bank. The student
 // must still see that it is an uploaded, not an official curriculum source.
 $teacherReply=lessonReply([[
