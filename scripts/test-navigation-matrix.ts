@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TEXTBOOKS } from '../src/components/TextbookView';
+import { TEXTBOOKS, textbookSearchText, textbookReadablePageText } from '../src/components/TextbookView';
 import { EXTRA_LEARNING_MODULES } from '../src/data/learningProgressSummary';
 
 const app=readFileSync('src/App.tsx','utf8');
@@ -45,4 +45,18 @@ test('textbook reader has accessible search and keyboard-trapped image lightbox'
  assert.match(book,/onKeyDown=\{trapDialogTab\}/);
  assert.match(book,/ref=\{closeButtonRef\}/);
  assert.match(book,/originatingButtonRef\.current = event\.currentTarget/);
+});
+
+
+test('textbook search repairs line-break hyphenation but preserves raw OCR data',()=>{
+ const broken="A hangokat relatív szol-\n  mizációval és abszolút hangnevekkel azonosítjuk.";
+ const normalized=textbookSearchText(broken);
+ assert.ok(normalized.includes('szolmizacioval'));
+ assert.ok(normalized.includes('hangnevekkel'));
+ assert.ok(textbookSearchText('Szolmizációval')===textbookSearchText('szolmizációval'));
+ assert.equal(broken.includes('szol-'),true,'raw source remains untouched');
+ const brokenContents='ZENEI ÁBÉCÉ '+ '�'.repeat(60)+' 11. oldal';
+ assert.ok(!textbookReadablePageText(brokenContents).includes('��'));
+ assert.ok(textbookReadablePageText(brokenContents).includes('ZENEI ÁBÉCÉ'));
+ assert.ok(textbookSearchText(brokenContents).includes('zenei abece'));
 });
