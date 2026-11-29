@@ -55,7 +55,7 @@ function searchTerms(string $value): array {
         if (in_array($word,['guidoni','guidofele'],true)) $word='guido';
         // Hungarian cases of the same term must retrieve the exact textbook page.
         // E.g. "hangnevekről" (question) and "hangnevekkel" (source).
-        if (preg_match('/^hangnev(?:ek)?(?:rol|re|ben|bol|hez|nek|kel|vel|et|etol|eket|ekhez|eknek|ekben|ekbol|ekkel)?$/D', $word) === 1) $word='hangnev';
+        if (preg_match('/^(?:torzs)?hangnev(?:ek)?(?:ei|einek|eit|rol|re|ben|bol|hez|nek|kel|vel|et|etol|eket|ekhez|eknek|ekben|ekbol|ekkel)?$/D', $word) === 1) $word='hangnev';
         $terms[$word]=true;
     }
     // PHP converts numeric-string array keys (e.g. '2026') to integers.
@@ -344,6 +344,8 @@ function lessonReply(array $hits, string $question, bool $short=false): string {
         $best=null;
         foreach (array_slice($sentences,0,70) as $index=>$sentence) {
             $sentence=trim($sentence);
+            // Remove an all-caps OCR heading before a complete introductory sentence.
+            $sentence=preg_replace('/^(?:\p{Lu}[\p{Lu}\s:–-]{4,40})\s+(?=(?:A|Az|Egy)\s+\p{Lu}\p{Ll})/u','',$sentence) ?? $sentence;
             $score=tutorPedagogicalSentenceScore($sentence,$tokens);
             if ($score===null) continue;
             $value=['sentence'=>$sentence,'score'=>$score,'sentenceIndex'=>$index];
