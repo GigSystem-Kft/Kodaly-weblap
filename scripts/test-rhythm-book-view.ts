@@ -34,6 +34,8 @@ test('rhythm book is independently reachable from 07. Tankönyvek menu',()=>{
  const textbook=readFileSync('src/components/TextbookView.tsx','utf8');
  const app=readFileSync('src/App.tsx','utf8');
  assert.ok(textbook.includes("{ id: 5, title: 'Ritmikai fejlesztőprogram' }"));
+ assert.ok(textbook.includes("{ id: 6, title: 'Énekzene 5. osztály' }"));
+ assert.ok(textbook.includes("{ id: 7, title: 'Énekzene 6. osztály' }"));
  assert.ok(app.includes("activeTab === 'textbook-5'"));
  assert.ok(app.includes('<RhythmResearchBookView />'));
 });
