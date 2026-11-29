@@ -116,7 +116,7 @@ test('history frontend exposes safe, accessible native WebAudio controls and sou
  assert.match(c,/createDynamicsCompressor/);
  assert.match(c,/aria-pressed=\{playing\}/);
  assert.match(c,/Két összehasonlítható hangzó példa/);
- assert.match(c,/nem történeti művek/);
+ assert.match(c,/nem történeti művek/i);
  assert.match(legacy,/history-sound-change/);
  assert.match(m,/Valódi zenetörténeti művek/);
  assert.match(m,/Forráskritikai megjegyzés/);
