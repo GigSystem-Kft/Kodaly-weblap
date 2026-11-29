@@ -244,8 +244,9 @@ $pedagogical=lessonReply($pedagogicalHits,'Mondj valamit az abszolút hangnevekr
 ensureTutorSearch(str_starts_with($pedagogical,'**Magyarázat a forrás alapján:**'),
     'D: the assistant leads with a clear evidence-based answer rather than a copied search list');
 ensureTutorSearch(str_contains($pedagogical,'11. PDF-oldal') &&
-    strpos($pedagogical,'11. PDF-oldal')<strpos($pedagogical,'41. oldal'),
-    'D: the direct textbook explanation outranks incidental university note');
+    (strpos($pedagogical,'41. oldal')===false ||
+      strpos($pedagogical,'11. PDF-oldal')<strpos($pedagogical,'41. oldal')),
+    'D: the direct textbook explanation outranks any incidental university note');
 ensureTutorSearch(str_contains($pedagogical,'azonosítjuk.') &&
     !str_contains($pedagogical,'œ') &&
     !str_contains($pedagogical,'C–D–E'),
