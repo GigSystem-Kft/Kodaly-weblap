@@ -7,21 +7,21 @@
 <rect x="34" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
 <circle cx="61" cy="147" r="13" fill="#4338ca"/><text x="61" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">1</text>
 <text x="50" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">1. Teljes dal</text>
-<text x="50" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">értelmes, kifejező tanári minta</text>
+<text x="50" y="228" font-size="15" fill="#334155" font-family="Arial, Helvetica, sans-serif"><tspan x="50" dy="0">értelmes, kifejező tanári</tspan><tspan x="50" dy="22">minta</tspan></text>
 <path d="M 272 194 h 12" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><path d="M 281 189 l 6 5 -6 5" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/>
 <rect x="288" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
 <circle cx="315" cy="147" r="13" fill="#4338ca"/><text x="315" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">2</text>
 <text x="304" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">2. Megfigyelés</text>
-<text x="304" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">karakter, ismétlődő motívum</text>
+<text x="304" y="228" font-size="15" fill="#334155" font-family="Arial, Helvetica, sans-serif"><tspan x="304" dy="0">karakter, ismétlődő motívum</tspan></text>
 <path d="M 526 194 h 12" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><path d="M 535 189 l 6 5 -6 5" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/>
 <rect x="542" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
 <circle cx="569" cy="147" r="13" fill="#4338ca"/><text x="569" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">3</text>
 <text x="558" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">3. Visszhang</text>
-<text x="558" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">rövid sorok, fokozatos összeillesztés</text>
+<text x="558" y="228" font-size="15" fill="#334155" font-family="Arial, Helvetica, sans-serif"><tspan x="558" dy="0">rövid sorok, fokozatos</tspan><tspan x="558" dy="22">összeillesztés</tspan></text>
 <path d="M 780 194 h 12" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/><path d="M 789 189 l 6 5 -6 5" fill="none" stroke="#4338ca" stroke-width="3" stroke-linecap="round"/>
 <rect x="796" y="119" width="235" height="155" rx="16" stroke="#a5b4fc" stroke-width="1.5" fill="#eef2ff"/>
 <circle cx="823" cy="147" r="13" fill="#4338ca"/><text x="823" y="153" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif">4</text>
 <text x="812" y="194" font-size="21" font-weight="700" fill="#312e81" font-family="Arial, Helvetica, sans-serif">4. Önálló éneklés</text>
-<text x="812" y="228" font-size="16" fill="#334155" font-family="Arial, Helvetica, sans-serif">visszatérés a teljes dalhoz</text>
+<text x="812" y="228" font-size="15" fill="#334155" font-family="Arial, Helvetica, sans-serif"><tspan x="812" dy="0">visszatérés a teljes dalhoz</tspan></text>
 
 </svg>
