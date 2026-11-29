@@ -18,8 +18,8 @@ export const INTERVAL_EXAMPLES=[
  {name:'Tiszta oktáv (t8)',note:'C5',upperName:'C″',semitones:12}
 ] as const;
 
-export const IntervalExamplesVisual:React.FC=()=>{
- const [selected,setSelected]=useState(7);
+export const IntervalExamplesVisual:React.FC<{initialSemitones?:number}>=({initialSemitones})=>{
+ const [selected,setSelected]=useState(()=>INTERVAL_EXAMPLES.findIndex(i=>i.semitones===initialSemitones)===-1?7:initialSemitones!);
  const [playing,setPlaying]=useState(false);
  const [highlight,setHighlight]=useState(-1);
  const timer=useRef<ReturnType<typeof setInterval>|null>(null);
@@ -28,6 +28,7 @@ export const IntervalExamplesVisual:React.FC=()=>{
   stopEarTrainingInterval();setPlaying(false);setHighlight(-1);
  };
  useEffect(()=>()=>{if(timer.current!==null)clearInterval(timer.current);stopEarTrainingInterval();},[]);
+ useEffect(()=>{stop();setSelected(INTERVAL_EXAMPLES.findIndex(i=>i.semitones===initialSemitones)===-1?7:initialSemitones!);},[initialSemitones]);
  const play=()=>{
   stop();
   try{
