@@ -805,6 +805,11 @@ try {
             $question=$data['message'] ?? null;
             if (!is_string($question) || !trim($question) || strlen($question)>1000) fail(400,'Írj egy rövid zeneelméleti kérdést.');
             $question=trim($question);
+            // F: only these three named pedagogical levels affect answer wording;
+            // never read a user-provided prompt or role as a system instruction.
+            $level=is_string($data['level']??null) &&
+                in_array($data['level'],['basic','secondary','university'],true)
+                ? $data['level'] : 'secondary';
             require_once __DIR__ . '/tutor-visuals.php';
             $previousTopic=is_string($data['previousTopic'] ?? null) ? substr($data['previousTopic'],0,1000) : '';
             // Paid image creation is never automatic for ordinary theory questions.
@@ -828,7 +833,7 @@ try {
             // Reviewed facts must remain available even if optional source
             // indexing fails. Do not turn an unknown question into HTTP 503.
             require_once __DIR__ . '/music-answers.php';
-            $direct=musicKnownAnswer($question);
+            $direct=musicLevelAnswer($question,$level);
             if ($direct!==null) answer(200, ['mode'=>'reviewed','reply'=>$direct]);
             require_once __DIR__ . '/creative-answers.php';
             try {
@@ -850,13 +855,13 @@ try {
                 $tutorUser = currentUser(database($config));
                 if ($tutorUser !== null) {
                     throttle('tutor-text-' . $tutorUser['id'], 15);
-                    $generated = tutorTextReply($config, $question, $hits);
+                    $generated = tutorTextReply($config, $question, $hits, $level);
                     if ($generated !== null) answer(200, $generated);
                 }
             }
             if (!$hits) answer(200, ['mode'=>'fallback',
                 'reply'=>'Erre a kérdésre most nem találtam elég pontos magyarázatot a helyi tananyagban. Próbálj megadni egy konkrét zeneelméleti fogalmat.']);
-            answer(200,['mode'=>'fallback','reply'=>lessonReply($hits, $question, musicBriefRequested($question))]);
+            answer(200,['mode'=>'fallback','reply'=>lessonReply($hits, $question, musicBriefRequested($question) || $level==='basic')]);
         default:
             fail(404,'Ismeretlen API-végpont.');
     }
