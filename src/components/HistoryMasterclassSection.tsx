@@ -2,12 +2,14 @@ import React,{useState} from 'react';
 import {BookOpen, Headphones} from 'lucide-react';
 import {MUSIC_HISTORY_MASTERCLASS} from '../data/musicHistoryMasterclass';
 import {HistoryComparisonAudio} from './HistoryComparisonAudio';
+import {MUSIC_HISTORY} from '../data/musicHistory';
 
 /** Additional first-party teaching content, adjacent to the existing
  * source-critical 16-page note, textbook links and real-work recordings.
  */
 export const HistoryMasterclassSection:React.FC<{periodId:string}>=({periodId})=>{
  const unit=MUSIC_HISTORY_MASTERCLASS.find(item=>item.periodId===periodId);
+ const period=MUSIC_HISTORY.find(item=>item.id===periodId);
  const [showAnswer,setShowAnswer]=useState(false);
  if(!unit)return null;
  return <section className="mt-7 mb-9 rounded-2xl border border-sky-200 bg-sky-50/20 p-5 md:p-6"
@@ -24,6 +26,17 @@ export const HistoryMasterclassSection:React.FC<{periodId:string}>=({periodId})=
    <p className="text-sm text-amber-950 leading-relaxed">{unit.sourceCriticism}</p>
   </aside>
   <HistoryComparisonAudio periodId={periodId}/>
+  {!!period?.listening?.length&&<div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 md:p-5">
+   <h5 className="font-bold text-base mb-2">Valódi zenetörténeti művek – külső hallgatási források</h5>
+   <p className="text-xs text-slate-700 mb-3">Ezek a hivatkozások az eredeti zeneművek előadásaihoz vagy az előadások keresőjéhez vezetnek. A fenti saját hangmodellektől eltérő, valódi műhallgatási feladatok; a külső lejátszás a szolgáltatótól függ.</p>
+   <div className="space-y-3">
+    {period.listening.map(item=><article key={item.url} className="bg-white rounded-lg border border-emerald-100 p-3">
+     <a className="font-semibold text-sm text-indigo-700 hover:underline" href={item.url}
+       target="_blank" rel="noopener noreferrer">{item.title} {item.kind==='search'?'· előadások keresése':'· műfelvétel megnyitása'}</a>
+     <p className="text-xs text-slate-700 mt-1"><strong>Hallgatási szempont:</strong> {item.focus}</p>
+    </article>)}
+   </div>
+  </div>}
   <div className="border border-indigo-100 bg-white rounded-xl p-4 md:p-5 mb-6">
    <h5 className="font-bold text-base flex items-center gap-2"><Headphones size={18} className="text-indigo-700"/> Irányított összehasonlító zenehallgatás</h5>
    <p className="text-sm mt-2 text-slate-700">{unit.listening.instruction}</p>
