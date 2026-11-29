@@ -2,21 +2,6 @@ import { Flashcard, MatchingPair, QuizQuestion, SubChapter } from '../types';
 
 /** Az eredeti fejezetekhez kapcsolódó, önállóan feldolgozható kiegészítő leckék. */
 export const ADDITIONAL_LESSONS: Record<string, SubChapter[]> = {
-  'hangok-kulcsok': [
-    {
-      id: 'kottaolvasas',
-      title: '2.3 Kottaolvasás a G- és F-kulcsban',
-      summary: 'Vonalak, vonalközök, segédvonalak és hangok elhelyezkedése.',
-      content: [
-        'A violinkulcs (G-kulcs) vonalai alulról fölfelé: E′, G′, H′, D″ és F″. A vonalközök: F′, A′, C″, E″.',
-        'Az egyvonalas C′ a violinkulcs alatti első pótvonalon helyezkedik el. Az ABC-s hangnevek a hang magasságát és oktávját is jelölik.',
-        'A basszuskulcs (F-kulcs) negyedik vonala a kis f hang helyét jelöli. Vonalai alulról: nagy G, nagy H, kis d, kis f, kis a; vonalközei: nagy A, kis c, kis e, kis g.',
-        'Az egyvonalas C′ az F-kulcs feletti első pótvonalon helyezkedik el.',
-        'Gyakorlat: írd le a G-kulcs első öt vonalának hangjait magyar oktávjelöléssel; majd nevezd meg az F-kulcs harmadik vonalát (kis d).',
-        'Az egyvonalas C′ és a kétvonalas C″ között egy oktáv távolság van. A tanulói felületen az egy- és kétvonalas jelölést (C′, C″) használd, nem az oktávszámokat.'
-      ]
-    },
-  ],
   hangkeszletek: [
     {
       id: 'pentaton-gyakorlat',

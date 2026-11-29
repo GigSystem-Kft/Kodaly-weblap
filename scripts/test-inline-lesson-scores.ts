@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MUSIC_CHAPTERS } from '../src/data/musicData';
-import { ADDITIONAL_LESSONS } from '../src/data/extendedMusicData';
 import { INLINE_LESSON_SCORES } from '../src/data/inlineLessonScores';
 
 test('Requested 1.1 and 1.2 titles and rest text are in the correct lessons',()=>{
@@ -24,8 +23,7 @@ test('All twelve author SVGs are safe, valid and attached to matching paragraphs
  const scoreSections=[
   {id:'ritmus-alapok',lesson:first.subchapters.find(c=>c.id==='ritmus-alapok')!,list:[[3,'egesz'],[4,'fel'],[5,'negyed'],[6,'nyolcad'],[7,'tizenhatod'],[8,'szunetek']]},
   {id:'ritmuskepsz',lesson:first.subchapters.find(c=>c.id==='ritmuskepsz')!,list:[[0,'szinkopa'],[1,'eles'],[2,'nyujtott'],[3,'triola']]},
-  {id:'abszolutm-hangok',lesson:clef.subchapters.find(c=>c.id==='abszolutm-hangok')!,list:[[0,'vonalkoz'],[1,'kulcsok']]},
-  {id:'kottaolvasas',lesson:ADDITIONAL_LESSONS['hangok-kulcsok'].find(c=>c.id==='kottaolvasas')!,list:[[0,'vonalkoz'],[2,'kulcsok']]}
+  {id:'abszolutm-hangok',lesson:clef.subchapters.find(c=>c.id==='abszolutm-hangok')!,list:[[0,'vonalkoz'],[1,'kulcsok']]}
  ] as const;
  for(const {id,lesson,list} of scoreSections){
   assert.ok(lesson,id+' lesson exists');
