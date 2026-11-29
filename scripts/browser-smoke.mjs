@@ -170,7 +170,7 @@ try {
       if(await engraved.locator('.vf-stavenote').count()!==4)
         throw new Error('Biton MusicXML did not engrave all four noteheads');
       await page.getByRole('button',{name:'Pentaton – öt hang'}).click();
-      await page.waitForFunction(()=>document.querySelectorAll('.musicxml-engraved-score .vf-stavenote').length===9,
+      await page.waitForFunction(()=>{const groups=[...document.querySelectorAll('.musicxml-engraved-score .vf-stavenote')];return groups.length===9&&groups.every(group=>group.getAttribute('role')==='button');},
         null,{timeout:20000});
       const note=engraved.locator('.vf-stavenote').first();
       await note.click();
