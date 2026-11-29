@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MUSIC_CHAPTERS } from '../src/data/musicData';
-import { LESSON_ILLUSTRATIONS } from '../src/data/lessonIllustrations';
 import { INLINE_RHYTHM_SCORES } from '../src/data/inlineRhythmScores';
 
 const chapter=MUSIC_CHAPTERS.find(c=>c.id==='ritmus');
@@ -17,8 +16,9 @@ test('Requested 1.1 and 1.2 labels are exact; rest values belong in 1.1 only',()
   assert.ok(two!.content.every(text=>!text.startsWith('Szünetjelek:')));
   assert.equal(one!.content.length,9);
   assert.equal(two!.content.length,4);
-  assert.ok(!LESSON_ILLUSTRATIONS['ritmus-alapok']?.length,'1.1 bottom gallery must be removed');
-  assert.ok(!LESSON_ILLUSTRATIONS['ritmuskepsz']?.length,'1.2 bottom gallery must be removed');
+  const legacy=readFileSync('src/data/lessonIllustrations.ts','utf8');
+  assert.doesNotMatch(legacy,/['"]ritmus-alapok['"]\s*:/,'1.1 bottom gallery must be removed');
+  assert.doesNotMatch(legacy,/['"]ritmuskepsz['"]\s*:/,'1.2 bottom gallery must be removed');
 });
 
 test('All 10 original MuseScore SVGs map precisely next to relevant lesson prose',()=>{
