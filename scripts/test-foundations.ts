@@ -44,7 +44,7 @@ test('each chapter 1–5 subchapter receives focused, in-depth content with stab
    assert.ok(guide!.sections.every(section=>section.paragraphs.length>=2));
    assert.ok(guide!.guidedPractice.length>=4);
  }
- assert.ok(all.length>=15,'Foundational chapter coverage unexpectedly diminished after requested chapter consolidations');
+ assert.ok(all.length>=14,'Foundational chapter coverage unexpectedly diminished after the 2.1/2.3 lesson merge');
  assert.ok(!FOUNDATIONS_SUBCHAPTER_IDS.includes('hangkoz-szamitas'));
  assert.ok(!FOUNDATIONS_SUBCHAPTER_IDS.includes('szolmizacio-alkalmazas'));
  assert.ok(!FOUNDATIONS_SUBCHAPTER_IDS.includes('hangzat-forditas'));
