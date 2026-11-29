@@ -103,6 +103,85 @@ function knowledgeEntries(): array {
     require_once __DIR__ . '/tutor-sources.php';
     return array_merge($entries, tutorExtraKnowledge());
 }
+/**
+ * Only explainable prose is used for TEXTBOOK answer snippets. The untouched
+ * OCR/source text stays in the server knowledge index and page viewer.
+ * Do not silently invent musical notation or convert dubious OCR glyphs.
+ */
+function tutorIsTextbookSource(string $source): bool {
+    return preg_match('/^nat2020-enekzene-[1-4]\.txt$/D', $source)===1 ||
+        str_starts_with($source,'Oktatási Hivatal – Énekeskönyv 5. osztály (OH-ENZ05TA)') ||
+        str_starts_with($source,'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)');
+}
+function tutorTextbookReadableText(string $raw): string {
+    if (preg_match('//u',$raw)!==1) return '';
+    // A word broken by the printed end of a line is NOT a word break:
+    // e.g. szol-\nmizációs, hang-\nmagasság.
+    $raw=preg_replace('/(\p{L}{2,})-\h*\R\h*(\p{Ll}{2,})/u','$1$2',$raw) ?? $raw;
+    // Dot-leaders in the grade-6 contents page are damaged into thousands
+    // of replacement glyphs. Preserve the source while removing the glyph RUN.
+    $raw=preg_replace('/\x{FFFD}{2,}/u',' ',$raw) ?? $raw;
+    $lines=preg_split('/\R/u',$raw) ?: [$raw];
+    $clean=[];
+    foreach ($lines as $line) {
+        $glyphCount=preg_match_all('/[œŒ˙™𝄞𝄢]|\p{Co}/u',$line);
+        $wordCount=preg_match_all('/\p{L}{3,}/u',$line);
+        // Long staff/glyph runs are not prose explanations.
+        if ($glyphCount!==false && $glyphCount>=2 &&
+            ($wordCount===false || $wordCount<7)) continue;
+        // A stray OCR music glyph within a normal sentence is not a word.
+        $line=preg_replace('/[&œŒ˙™𝄞𝄢]|\p{Co}/u',' ',$line) ?? $line;
+        $line=preg_replace('/[ \t]+/u',' ',trim($line)) ?? trim($line);
+        if ($line!=='') $clean[]=$line;
+    }
+    return implode("\n",$clean);
+}
+
+/**
+ * Public aggregate only: demonstrate page-level live AI accessibility
+ * without exposing page text, private uploads or copyrighted book contents.
+ */
+function tutorTextbookCoverage(array $entries): array {
+    $expected=[1=>72,2=>69,3=>80,4=>81,5=>101,6=>93];
+    $pages=[]; $chunks=array_fill_keys(array_keys($expected),0);
+    foreach ($entries as $entry) {
+        if (!is_array($entry) || isset($entry['sourceId'])) continue;
+        $source=(string)($entry['source']??'');
+        $grade=0;
+        if (preg_match('/^nat2020-enekzene-([1-4])\.txt$/D',$source,$m)===1) {
+            $grade=(int)$m[1];
+        } elseif (str_starts_with($source,'Oktatási Hivatal – Énekeskönyv 5. osztály (OH-ENZ05TA)')) {
+            $grade=5;
+        } elseif (str_starts_with($source,'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)')) {
+            $grade=6;
+        }
+        if ($grade===0 || preg_match('/^(\d+)\.\s+(?:PDF-)?oldal/u',(string)($entry['label']??''),$m)!==1) continue;
+        $page=(int)$m[1];
+        if ($page<1 || $page>$expected[$grade]) continue;
+        $chunks[$grade]++;
+        $pages[$grade][$page]=($pages[$grade][$page]??0)+strlen(trim((string)($entry['text']??'')));
+    }
+    $result=[]; $totalReadable=0;
+    foreach ($expected as $grade=>$count) {
+        $have=$pages[$grade]??[];
+        $missing=[]; $empty=[];
+        for ($page=1;$page<=$count;$page++) {
+            if (!array_key_exists($page,$have)) $missing[]=$page;
+            elseif ($have[$page]===0) $empty[]=$page;
+        }
+        $readable=count($have)-count($empty);
+        $totalReadable+=$readable;
+        $result[]=[
+            'grade'=>$grade,'expectedPages'=>$count,'indexedPages'=>count($have),
+            'readablePages'=>$readable,'chunks'=>$chunks[$grade],
+            'missingPages'=>$missing,'emptyTextPages'=>$empty,
+            'installed'=>$chunks[$grade]>0
+        ];
+    }
+    return ['expectedPages'=>array_sum($expected),'readablePages'=>$totalReadable,
+        'books'=>$result];
+}
+
 function searchLessons(string $question, int $limit=4): array {
     return rankLessons($question, knowledgeEntries(), $limit);
 }
@@ -113,7 +192,10 @@ function rankLessons(string $question, array $entries, int $limit=4): array {
     foreach ($entries as $entry) {
         if (!is_array($entry) || !isset($entry['text'],$entry['source'],$entry['label'])) continue;
         $labelWords=searchTerms((string)$entry['label']);
-        $bodyWords=searchTerms((string)$entry['text']);
+        $body=(string)$entry['text'];
+        if(tutorIsTextbookSource((string)($entry['source']??'')))
+            $body=tutorTextbookReadableText($body);
+        $bodyWords=searchTerms($body);
         $labelSet=array_fill_keys($labelWords,true);
         $bodySet=array_fill_keys($bodyWords,true);
         $matched=0; $labelMatched=0;
@@ -148,6 +230,9 @@ function lessonReply(array $hits, string $question, bool $short=false): string {
     $pieces=[];
     foreach ($hits as $hit) {
         $raw=(string)$hit['text'];
+        if(tutorIsTextbookSource((string)($hit['source']??'')))
+            $raw=tutorTextbookReadableText($raw);
+        if(trim($raw)==='') continue;
         // Roman-numeral scale degrees such as VI. és VII. are not sentence ends.
         $sentences=preg_split('/(?<=[.!?])\\s+(?=\\p{Lu})/u', preg_replace('/\\s+/u',' ',$raw) ?? $raw) ?: [$raw];
         // Extract only the relevant explanation, not the beginning of unrelated pages.
@@ -265,6 +350,7 @@ function tutorSourceAudit(array $entries): array {
       'chapters'=>$coverage,
       'mediaMetadataChunks'=>$visual,
       'verifiedGlossaryChunks'=>$glossary,
+      'textbooks'=>tutorTextbookCoverage($entries),
       'notIndexedAutomatically'=>['PDF képi tartalom és kottaképek','Videók hang- és képtartalma','Nem feltöltött külső oldalak teljes szövege']
     ];
 }

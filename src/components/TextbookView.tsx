@@ -3,6 +3,19 @@ import { BookOpen, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Page { oldal: number; szoveg: string; }
 
+/** Search normalized *view* of page OCR without editing or dropping raw source bytes. */
+export function textbookSearchText(text: string): string {
+  return text.replace(/(\p{L}{2,})-[ \t]*\r?\n[ \t]*(\p{Ll}{2,})/gu, '$1$2')
+    .replace(/\uFFFD{2,}/g, ' ')
+    .toLocaleLowerCase('hu-HU').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+/** Keep all original words, but don't flood the viewer with broken dot-leaders. */
+export function textbookReadablePageText(text: string): string {
+  return text.replace(/\uFFFD{2,}/g, ' ');
+}
+
+
 export const TEXTBOOKS = [
   { id: 1, title: 'Énekzene 1. osztály' },
   { id: 2, title: 'Énekzene 2. osztály' },
@@ -31,11 +44,9 @@ export const TextbookView: React.FC<{ book: number }> = ({ book }) => {
       .catch(() => setError(true));
   }, [book]);
 
-  const normalize = (text: string) => text.toLocaleLowerCase('hu-HU')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
+  const terms = textbookSearchText(query.trim()).split(/\s+/).filter(Boolean);
   const visible = terms.length
-    ? pages.filter(p => terms.every(term => normalize(p.szoveg).includes(term)))
+    ? pages.filter(p => terms.every(term => textbookSearchText(p.szoveg).includes(term)))
     : pages;
   const img = (n: number) => `/tankonyvek/${book}/p${String(n).padStart(3, '0')}.jpg`;
   const current = open !== null ? visible[open] : null;
@@ -115,7 +126,7 @@ export const TextbookView: React.FC<{ book: number }> = ({ book }) => {
               <summary className="cursor-pointer font-mono-jetbrains text-[0.65rem] uppercase text-[#1c1c1c]/75">
                 {p.oldal}. oldal – szöveg
               </summary>
-              <pre className="whitespace-pre-wrap text-sm mt-2 font-sans">{p.szoveg || '(nincs szöveg)'}</pre>
+              <pre className="whitespace-pre-wrap text-sm mt-2 font-sans">{textbookReadablePageText(p.szoveg) || '(nincs szöveg)'}</pre>
             </details>
           </article>
         ))}
