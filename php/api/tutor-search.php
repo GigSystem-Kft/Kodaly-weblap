@@ -317,8 +317,10 @@ function tutorPedagogicalSentenceScore(string $sentence, array $tokens): ?int {
     if ($length>=45 && $length<=280) $score+=4;
     if (preg_match('/[.!?]$/u',$sentence)===1) $score+=3;
     if ($length>300 && preg_match('/[.!?]$/u',$sentence)!==1) $score-=12;
-    if (preg_match('/(?:\b(?:gyakorol|enekel|folytass|old|rajzol)\w*)/u',
-        implode(' ',$terms))===1) $score-=3;
+    // Exercise instructions or incidental mentions do not substitute for
+    // a definition. They may still appear as supporting context when useful.
+    if (preg_match('/\b(?:gyakorol\w*|enekel\w*|figyel\w*|folytass\w*|rajzol\w*|tapsol\w*|probald\w*)\b/u',
+        implode(' ',$terms))===1) $score-=17;
     return $score;
 }
 
