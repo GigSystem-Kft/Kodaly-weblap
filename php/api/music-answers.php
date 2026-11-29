@@ -183,3 +183,80 @@ function musicKnownAnswer(string $question): ?string {
     }
     return null;
 }
+
+
+/**
+ * F: curated, learner-level wording, never a new evidence source.
+ *
+ * 'secondary' is exactly the existing reviewed answer; other levels only
+ * change wording for explicitly proofread topics. Unknown or unsupported
+ * topics keep the old sourced retrieval path, without fabricated details.
+ */
+function musicLevelAnswer(string $question, string $level='secondary'): ?string {
+    $reviewed=musicKnownAnswer($question);
+    if ($reviewed===null || !in_array($level,['basic','secondary','university'],true) ||
+        $level==='secondary' || musicBriefRequested($question)) return $reviewed;
+
+    $q=musicNormalize($question);
+    $gClef=preg_match('/\b(?:g[\s-]*kulcs|hegedu[\s-]*kulcs|violin[\s-]*kulcs)[a-z]*\b/u',$q)===1;
+    $fClef=preg_match('/\b(?:f[\s-]*kulcs|basszus[\s-]*kulcs)[a-z]*\b/u',$q)===1;
+    if ($gClef && $fClef) {
+        return $level==='basic'
+            ? 'A **G-kulcs** a második vonalon mutatja a **G′** hang helyét. '
+                . 'Az **F-kulcs** a negyedik vonalon mutatja a **kis f** helyét. '
+                . 'Azért kell a kulcsot elolvasni, mert ugyanazon a vonalon '
+                . 'a két kulcsban más hang állhat. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok és kottaolvasás._'
+            : 'A **G-kulcs** a 2. vonalhoz rendeli az **egyvonalas G′** hangot; '
+                . 'a **basszuskulcs** a 4. vonalhoz a **kis f** hangot. '
+                . 'A vonalrendszer hangjainak abszolút magasságát ezért '
+                . 'a kulcs és a hangjegy helye együtt határozza meg. '
+                . '**Példa:** a **C′** a G-kulcsban az alsó első segédvonalon, '
+                . 'az F-kulcsban a felső első segédvonalon szerepel. '
+                . 'A G-kulcs vonalai alulról **E′–G′–H′–D″–F″**, '
+                . 'az F-kulcs vonalai **nagy G–nagy H–kis d–kis f–kis a**. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok, '
+                . 'zenei kulcsok és kottaolvasás._';
+    }
+    if (preg_match('/\b(?:abszolut\s+hangnev[a-z]*|torzshangnev[a-z]*)\b/u',$q)===1) {
+        return $level==='basic'
+            ? 'A hangok magyar nevei: **C, D, E, F, G, A, H**. '
+                . 'Ezek az **abszolút hangnevek**. Ugyanaz a hangnév '
+                . 'mélyebben és magasabban is előfordulhat, ezért az '
+                . 'oktávot is jelöljük. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok és kottaolvasás._'
+            : 'Az abszolút hangnevek **hangmagassági osztályokat** jelölnek: '
+                . 'a magyar hét törzshangnév **C, D, E, F, G, A, H**. '
+                . 'Az adott hang konkrét fekvéséhez oktávjelölés is szükséges, '
+                . 'például **C′** és **C″** egy oktávra vannak egymástól. '
+                . 'A **relatív szolmizáció** a hangok egymáshoz és '
+                . 'a tonális központhoz való viszonyát segít kifejezni; '
+                . 'a dó áthelyezhető, az abszolút hangnév nem. '
+                . 'A **kereszt (♯)** és a **bé (♭)** módosítja az '
+                . 'adott törzshang magasságát. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok; '
+                . '2.2 Módosító jelek; 3.1 Relatív szolmizáció._';
+    }
+    if (preg_match('/\bszinkop[a-z]*\b/u',$q)===1 &&
+        preg_match('/\b(?:labdajatek|jatek|gyakorlat|foglalkozas|tanit|nevel|mozgas)[a-z]*\b/u',$q)!==1) {
+        return $level==='basic'
+            ? 'A **szinkópa** a ritmus hangsúlyainak eltolódása. '
+                . 'Jellegzetes gyakorlóritmusa a **ti–tá–ti**: '
+                . '**nyolcad–negyed–nyolcad**. '
+                . 'Mondd ki és tapsold el egyenletes lüktetés mellett! '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 1.2 Ritmusképletek._'
+            : 'A **szinkópa** a szabályos metrikai súlyrenddel szemben '
+                . 'létrejövő **hangsúlyeltolódás**. Gyakori mintája a '
+                . '**nyolcad–negyed–nyolcad (ti–tá–ti)**, összesen négy '
+                . 'nyolcadnyi időtartammal. A középső negyed átnyúlik '
+                . 'a lüktetési hangsúly határán, ezért az észlelt '
+                . 'hangsúly eltérhet a szabályos súlyrendtől. '
+                . 'Fontos: önmagában egy hangértéksor nem minden '
+                . 'metrikai elhelyezésben kelt azonos szinkópahatást. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 1.2 Ritmusképletek; '
+                . '1.3 Tempó, metrum és hangsúly._';
+    }
+    // Other reviewed facts are displayed unchanged, instead of generating
+    // unverified extra detail for every glossary entry.
+    return $reviewed;
+}

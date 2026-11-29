@@ -95,6 +95,7 @@ jobs:
           php -l php/api/creative-answers.php
           php scripts/test-php-creative-answers.php
           php scripts/test-php-music-answers.php
+          php scripts/test-php-tutor-quality-levels.php
           php -l php/api/tutor-visuals.php
           php scripts/test-php-tutor-visuals.php
           php -l php/api/tutor-image-generation.php

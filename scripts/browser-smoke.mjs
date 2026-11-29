@@ -586,11 +586,23 @@ try {
   if(!bounds || bounds.x < -1 || bounds.x+bounds.width>391 ||
       bounds.y< -1 || bounds.y+bounds.height>845) throw new Error('Tutor panel overflows mobile viewport');
   console.log('Mobile: assistant remains inside screen');
+  const levelSelector=page.getByRole('combobox',{name:'Tanársegéd magyarázatának szintje'});
+  if(await levelSelector.inputValue()!=='secondary')
+    throw new Error('Tutor must default to the existing reviewed secondary level');
+  await levelSelector.selectOption('basic');
+  if(await levelSelector.inputValue()!=='basic')
+    throw new Error('Student cannot choose primary-school wording');
   await checkAccessibility(page, 'mobil Tanársegéd');
 
   // A-23: all tutor image zooms must form real keyboard-operated dialogs.
   // A controlled chat fixture exercises both pre-approved diagrams and
   // page scans without requiring access to the live PHP/MySQL service.
+  const tutorPostedLevels=[];
+  page.on('request',request=>{
+    if(request.method()==='POST' && request.url().includes('route=chat')) {
+      try { tutorPostedLevels.push(request.postDataJSON()?.level); } catch { /* malformed test requests checked server-side */ }
+    }
+  });
   await page.route('**/api/index.php?route=chat', route => route.fulfill({
     status:200, contentType:'application/json',
     body:JSON.stringify({
@@ -639,6 +651,9 @@ try {
   await page.getByRole('button',{name:'Tanársegéd AI megnyitása'}).waitFor();
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Tanársegéd AI megnyitása');
   console.log('Tutor: Escape closes conversation and restores launcher focus');
+  if(!tutorPostedLevels.includes('basic'))
+    throw new Error('The student level choice was not sent with chat request');
+
   // A real click must navigate from an assistant answer to the EXACT existing
   // MusicXML example, not merely open the chapter's default exercise.
   await page.getByRole('button',{name:'Tanársegéd AI megnyitása'}).click();
@@ -655,6 +670,18 @@ try {
   if(await page.locator('.musicxml-engraved-score .vf-stavenote').count()!==5)
     throw new Error('Tutor-linked triton did not load its five playable MusicXML notes');
   await page.getByRole('button',{name:'Tanársegéd AI megnyitása'}).waitFor();
+  await page.getByRole('button',{name:'Tanársegéd AI megnyitása'}).click();
+  if(await levelSelector.inputValue()!=='basic')
+    throw new Error('Closing tutor cleared the selected learning level unexpectedly');
+  await levelSelector.selectOption('university');
+  await page.getByPlaceholder('Kérdezz a ritmusról, hangközökről...').fill('Mondj valamit az abszolút hangnevekről!');
+  const universityResponse=page.waitForResponse(response=>response.url().includes('route=chat') && response.request().method()==='POST');
+  await page.getByRole('button',{name:'Kérdés elküldése'}).click();
+  await universityResponse;
+  if(!tutorPostedLevels.includes('university'))
+    throw new Error('New learning level was not included in the second request');
+  await page.getByRole('button',{name:'Tanársegéd bezárása'}).click();
+  console.log('Tutor: all-level selector survives close/reopen and sends validated choices');
   console.log('Tutor: curated interactive link opened selected triton MusicXML, playable and keyboard-accessible');
 
 
