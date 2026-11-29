@@ -211,11 +211,11 @@ export const SolfegeScaleVisual:React.FC=()=>{
   <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
    <svg viewBox="0 0 760 214" className="w-full min-w-[560px]" role="img" aria-label={'MusicXML hangsor '+key.name+' hangnemben: '+notes.map(n=>n.label).join(', ')}>
     {showStaff&&[82,94,106,118,130].map(y=><line key={y} x1="20" x2="740" y1={y} y2={y} stroke="#20252f" strokeWidth="1.1"/>)}
-    {showStaff&&<text x="24" y="146" fontSize="83" fill="#141923" fontFamily="'Bravura','Leland','Noto Music','Apple Symbols',serif">𝄞</text>}
+    {showStaff&&<text x="30" y="142" fontSize="62" fill="#141923" fontFamily="'Bravura','Leland','Noto Music','Apple Symbols',serif">𝄞</text>}
     {showStaff&&(key.fifths>0?SHARP_Y.slice(0,key.fifths):FLAT_Y.slice(0,-key.fifths)).map((y,i)=>
-     <text key={i} x={83+i*13} y={y+8} fill="#111827" fontFamily="'Noto Music','Bravura','Apple Symbols',serif" fontSize="30" textAnchor="middle">{key.fifths>0?'♯':'♭'}</text>)}
+     <text key={i} x={88+i*14} y={y+8} fill="#111827" fontFamily="'Noto Music','Bravura','Apple Symbols',serif" fontSize="42" textAnchor="middle">{key.fifths>0?'♯':'♭'}</text>)}
     {notes.map((note,i)=>{
-     const x=185+i*68,y=pitchY(note.writtenStep,note.writtenOctave);
+     const x=205+i*68,y=pitchY(note.writtenStep,note.writtenOctave);
      const on=active===i;
      const color=on?'#d97706':'#111827';
      const down=y<=106;
