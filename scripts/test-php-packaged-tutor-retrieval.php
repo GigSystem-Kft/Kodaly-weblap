@@ -76,4 +76,29 @@ checkPackagedRetrieval(str_contains($meterAnswer, '6/8') &&
     'Real meter answer lacks the rhythm fact or the source attribution');
 checkPackagedRetrieval(rankLessons('5/7', $entries, 4) === [],
     'Unsupported signature must not map to a made-up meter');
+// C: real release index must retrieve precise concepts with no generic
+// "kulcs" confusion and prefer specific teaching chapters.
+foreach ([
+ ['query'=>'Mi a G-kulcs?','expected'=>'G-kulcs'],
+ ['query'=>'Mi a hegedűkulcs?','expected'=>'G-kulcs'],
+ ['query'=>'Mi az F-kulcs?','expected'=>'F-kulcs'],
+ ['query'=>'Mi a basszuskulcs?','expected'=>'F-kulcs'],
+] as $case) {
+    $conceptHits=rankLessons($case['query'],$entries,4);
+    checkPackagedRetrieval(count($conceptHits)>0,
+        'No real source found for '.$case['query']);
+    $topLabel=(string)($conceptHits[0]['label']??'');
+    checkPackagedRetrieval(str_contains($topLabel,$case['expected']) ||
+        ($case['expected']==='G-kulcs' && str_contains($topLabel,'Violin kulcs')) ||
+        ($case['expected']==='F-kulcs' && str_contains($topLabel,'basszuskulcs')),
+        'Wrong clef ranked first for '.$case['query'].': '.$topLabel);
+}
+$harmonyHits=rankLessons('Mit jelent a hármashangzat?',$entries,4);
+checkPackagedRetrieval(count($harmonyHits)>0 &&
+    str_contains((string)($harmonyHits[0]['label']??''),'5.3'),
+    'General 5.1/5.2 chapter incorrectly outranks the specific 5.3 chord lesson');
+$syncopationHits=rankLessons('Mi a szinkópa?',$entries,4);
+checkPackagedRetrieval(count($syncopationHits)>0 &&
+    stripos((string)($syncopationHits[0]['label']??''),'Szinkópa')!==false,
+    'Real syncopation explanation is not ranked in the first position');
 echo "A-07/A-08: all seven real teaching banks are searchable, complete lesson source present; 6/8 retrieval sourced.\n";
