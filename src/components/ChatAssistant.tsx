@@ -27,6 +27,7 @@ const splitPages = (text: string) => {
 };
 
 type AiMode = 'checking' | 'gemini' | 'fallback' | 'error';
+type TutorLearningLevel='basic'|'secondary'|'university';
 
 export const ChatAssistant: React.FC<{onOpenExercise:(exerciseId:string)=>void}> = ({onOpenExercise}) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -42,6 +43,8 @@ export const ChatAssistant: React.FC<{onOpenExercise:(exerciseId:string)=>void}>
   const [input, setInput] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [aiMode, setAiMode] = useState<AiMode>('checking');
+  // Session-only: no profile changes, analytics or remote persistence.
+  const [learningLevel,setLearningLevel]=useState<TutorLearningLevel>('secondary');
   const [knowledgeSummary, setKnowledgeSummary] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const zoomCloseButtonRef = useRef<HTMLButtonElement>(null);
@@ -118,7 +121,7 @@ export const ChatAssistant: React.FC<{onOpenExercise:(exerciseId:string)=>void}>
       const res = await apiFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMsg, previousTopic }),
+        body: JSON.stringify({ message: userMsg, previousTopic, level:learningLevel }),
         signal: AbortSignal.timeout(90000)
       });
       const data = await res.json();
@@ -215,6 +218,19 @@ export const ChatAssistant: React.FC<{onOpenExercise:(exerciseId:string)=>void}>
             </button>
           </div>
 
+          <div className="px-4 py-2 border-b border-slate-700/70 bg-slate-800/60 flex items-center gap-2 justify-between">
+            <label htmlFor="tutor-learning-level" className="text-xs font-medium text-slate-200">
+              Magyarázat szintje
+            </label>
+            <select id="tutor-learning-level" aria-label="Tanársegéd magyarázatának szintje"
+              value={learningLevel}
+              onChange={event=>setLearningLevel(event.target.value as TutorLearningLevel)}
+              className="max-w-[57%] rounded-lg border border-slate-500 bg-slate-900 px-2 py-1 text-xs text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
+              <option value="basic">Általános iskola</option>
+              <option value="secondary">Középiskola</option>
+              <option value="university">Egyetem</option>
+            </select>
+          </div>
           <KnowledgeCoveragePanel/>
           {/* Messages Scroll Thread */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
