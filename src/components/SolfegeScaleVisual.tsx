@@ -29,8 +29,14 @@ const CHROMATIC_FIFTHS_UP=[0,7,2,-3,4,-1,6,1,-4,3,-2,5] as const;
 const CHROMATIC_FIFTHS_DOWN=[0,7,2,-3,4,-1,-6,1,-4,3,-2,5] as const;
 const SHARP_ORDER=['F','C','G','D','A','E','B'];
 const FLAT_ORDER=['B','E','A','D','G','C','F'];
-const SHARP_Y=[82,100,76,94,112,88,106];
-const FLAT_Y=[106,88,112,94,118,100,124];
+// Music engraving outlines copied from the user's MuseScore Studio 4.7.7 Asz-dúr SVG example.
+// Vector glyphs avoid browser-dependent font ascent, baseline and glyph scaling.
+export const MUSESCORE_TREBLE_CLEF_PATH="M40.713,169.803 C40.713,191.649 57.263,220.446 101.948,220.446 C117.505,220.446 131.076,216.474 142.992,209.192 C160.866,196.614 165.5,174.768 165.5,153.915 C165.5,141.006 163.514,126.111 160.204,107.244 C159.211,100.624 157.225,90.694 155.239,77.785 C187.677,67.193 211.84,33.431 211.84,-0.662 C211.84,-50.643 176.423,-84.405 128.097,-84.405 C124.787,-104.265 121.477,-123.794 118.829,-142.33 C153.584,-179.071 177.747,-220.446 177.747,-273.075 C177.747,-303.196 168.479,-327.69 163.183,-339.606 C155.239,-356.487 145.64,-368.072 139.682,-368.072 C137.365,-368.072 127.104,-364.1 116.181,-351.191 C94.997,-326.035 89.039,-283.667 89.039,-255.863 C89.039,-237.989 90.694,-221.77 96.321,-184.698 C95.99,-184.367 78.778,-166.824 71.827,-161.197 C41.706,-133.393 0,-93.011 0,-26.811 C0,35.086 53.953,83.743 115.519,83.743 C125.118,83.743 134.055,82.75 141.668,81.426 C147.957,113.202 151.929,136.372 151.929,153.915 C151.929,188.339 134.055,206.544 100.624,206.544 C92.68,206.544 85.729,204.889 85.067,204.889 C84.736,204.558 84.074,204.227 84.074,203.896 C84.074,203.234 84.736,202.903 85.729,202.903 C101.286,200.255 116.843,187.015 116.843,165.831 C116.843,147.957 103.272,129.09 78.447,129.09 C55.277,129.09 40.713,147.957 40.713,169.803 M109.892,-272.082 C112.871,-285.322 128.097,-320.077 145.309,-320.077 C150.274,-320.077 158.218,-304.189 158.218,-281.019 C158.218,-246.595 132.731,-220.777 109.892,-198.269 C107.906,-211.509 106.251,-224.418 106.251,-238.32 C106.251,-250.567 107.244,-261.821 109.892,-272.082 M139.02,68.186 C132.4,69.51 126.111,70.172 119.822,70.172 C72.489,70.172 32.107,37.072 32.107,-12.909 C32.107,-53.291 60.573,-89.37 89.701,-114.526 C95.328,-119.491 100.624,-124.125 105.589,-129.09 C108.568,-111.216 110.885,-95.659 113.202,-82.088 C83.081,-73.151 62.559,-41.375 62.559,-10.261 C62.559,12.909 80.764,44.685 107.244,44.685 C109.892,44.685 112.871,43.361 112.871,40.382 C112.871,37.403 109.561,35.748 105.589,33.1 C92.68,25.156 85.398,16.55 85.398,0.331 C85.398,-19.86 100.624,-36.079 119.822,-40.713 L139.02,68.186 M186.022,6.951 C186.022,30.452 176.423,54.615 152.922,64.214 C145.971,24.494 137.034,-28.135 134.717,-42.699 C164.507,-42.699 186.022,-22.508 186.022,6.951";
+export const MUSESCORE_FLAT_PATH="M39.72,-51.305 C23.17,-51.305 13.571,-41.044 11.916,-39.058 L13.24,-145.309 C13.24,-147.957 11.254,-149.943 8.606,-149.943 L4.634,-149.943 C1.986,-149.943 0,-147.957 0,-145.309 L1.655,53.622 C1.655,56.27 3.641,58.256 6.289,58.256 C6.951,58.256 8.275,57.925 8.937,57.594 C37.403,43.361 67.193,16.219 67.193,-17.874 C67.193,-35.086 59.249,-51.305 39.72,-51.305 M10.923,42.037 L11.916,-22.508 C12.578,-25.487 17.543,-35.086 30.783,-35.086 C42.699,-35.086 43.692,-23.832 43.692,-16.881 C43.692,12.578 32.769,24.825 10.923,42.037";
+// In G clef, the central pitch of each accidental is aligned to its note line/space.
+export const TREBLE_FLAT_ANCHORS=[106,88,112,94,118,100,124] as const;
+export const TREBLE_SHARP_ANCHORS=[82,100,76,94,112,88,106] as const;
+
 const MIDI_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'];
 const mod=(x:number,n:number)=>((x%n)+n)%n;
 
@@ -211,9 +217,14 @@ export const SolfegeScaleVisual:React.FC=()=>{
   <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
    <svg viewBox="0 0 760 214" className="w-full min-w-[560px]" role="img" aria-label={'MusicXML hangsor '+key.name+' hangnemben: '+notes.map(n=>n.label).join(', ')}>
     {showStaff&&[82,94,106,118,130].map(y=><line key={y} x1="20" x2="740" y1={y} y2={y} stroke="#20252f" strokeWidth="1.1"/>)}
-    {showStaff&&<text x="30" y="142" fontSize="62" fill="#141923" fontFamily="'Bravura','Leland','Noto Music','Apple Symbols',serif">𝄞</text>}
-    {showStaff&&(key.fifths>0?SHARP_Y.slice(0,key.fifths):FLAT_Y.slice(0,-key.fifths)).map((y,i)=>
-     <text key={i} x={88+i*14} y={y+8} fill="#111827" fontFamily="'Noto Music','Bravura','Apple Symbols',serif" fontSize="42" textAnchor="middle">{key.fifths>0?'♯':'♭'}</text>)}
+    {showStaff&&<path d={MUSESCORE_TREBLE_CLEF_PATH} transform="translate(30 118) scale(0.116)" fill="#141923" aria-hidden="true" />}
+    {showStaff&&key.fifths<0&&TREBLE_FLAT_ANCHORS.slice(0,-key.fifths).map((y,i)=><path key={'flat-'+i}
+     d={MUSESCORE_FLAT_PATH} transform={`translate(${79+i*13.4} ${y}) scale(0.145)`} fill="#111827" aria-hidden="true" />)}
+    {showStaff&&key.fifths>0&&TREBLE_SHARP_ANCHORS.slice(0,key.fifths).map((y,i)=><g key={'sharp-'+i}
+     transform={`translate(${84+i*13.4} ${y})`} stroke="#111827" strokeLinecap="butt" fill="none" aria-hidden="true">
+     <path d="M-4 -18 L-6 18 M5 -20 L3 16" strokeWidth="1.75" />
+     <path d="M-10 -5 L10 -9 M-10 8 L10 4" strokeWidth="3.3" />
+    </g>)}
     {notes.map((note,i)=>{
      const x=205+i*68,y=pitchY(note.writtenStep,note.writtenOctave);
      const on=active===i;
