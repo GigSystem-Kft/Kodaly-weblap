@@ -54,9 +54,9 @@ export const COLLECTION_EXAMPLES:Record<CollectionLesson,readonly CollectionExam
   {id:'penta-hullam',title:'Hullámzó pentaton dallam',solfege:'szó–lá–szó–mi–ré–dó–mi',
    description:'Hullámzó dallam, csak dó, ré, mi, szó és lá hangokkal.',
    notes:['G4','A4','G4','E4','D4','C4','E4'],pitchCount:5},
-  {id:'penta-felelet',title:'Pentaton kérdés és felelet',solfege:'dó–ré–szó–mi–lá–szó–ré–dó',
+  {id:'penta-felelet',title:'Pentaton kérdés és felelet',solfege:'dó–ré–mi–szó–mi–lá–szó–ré–dó',
    description:'Saját rövid pentaton kérdés–felelet motívum.',
-   notes:['C4','D4','G4','E4','A4','G4','D4','C4'],pitchCount:5}
+   notes:['C4','D4','E4','G4','E4','A4','G4','D4','C4'],pitchCount:5}
  ]
 };
 export const collectionPitchCount=(notes:readonly string[])=>new Set(notes).size;
