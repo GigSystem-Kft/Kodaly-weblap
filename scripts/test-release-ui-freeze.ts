@@ -32,6 +32,6 @@ test('Lesson pages do not display the removed audio-example cards', () => {
 test('The Tutor AI remains in the application shell', () => {
   const app = read('src/App.tsx');
   const tutor = read('src/components/ChatAssistant.tsx');
-  assert.match(app, /<ChatAssistant\s*\/>/);
+  assert.match(app, /<ChatAssistant\s+onOpenExercise=\{openTutorExercise\}\s*\/>/);
   assert.match(tutor, /Tanársegéd AI/);
 });

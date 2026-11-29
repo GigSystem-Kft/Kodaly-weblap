@@ -4,8 +4,8 @@ import {playChromaticSequence,playWarmTriad,stopEarTrainingInterval} from '../ut
 
 type Mode='major'|'minor'|'triads';
 const DATA:Record<Mode,readonly NamedSound[]>={major:MAJOR_SCALES,minor:MINOR_SCALES,triads:[...TRIADS,...C_MAJOR_INVERSIONS]};
-export const TonalExamplesVisual:React.FC<{mode:Mode}>=({mode})=>{
- const [selected,setSelected]=useState(0);
+export const TonalExamplesVisual:React.FC<{mode:Mode;initialExampleName?:string}>=({mode,initialExampleName})=>{
+ const [selected,setSelected]=useState(()=>Math.max(0,DATA[mode].findIndex(x=>x.name===initialExampleName)));
  const [active,setActive]=useState(-1);
  const [playing,setPlaying]=useState(false);
  const [chordMode,setChordMode]=useState<'egyutt'|'egymasutan'>('egyutt');
@@ -15,7 +15,7 @@ export const TonalExamplesVisual:React.FC<{mode:Mode}>=({mode})=>{
  const stop=()=>{if(ticker.current!==null){clearInterval(ticker.current);ticker.current=null;}
    stopEarTrainingInterval();setActive(-1);setPlaying(false);};
  useEffect(()=>()=>{if(ticker.current!==null)clearInterval(ticker.current);stopEarTrainingInterval();},[]);
- useEffect(()=>{setSelected(0);setActive(-1);setPlaying(false);},[mode]);
+ useEffect(()=>{setSelected(Math.max(0,DATA[mode].findIndex(x=>x.name===initialExampleName)));setActive(-1);setPlaying(false);},[mode,initialExampleName]);
  const play=(index?:number)=>{
    stop();
    try {

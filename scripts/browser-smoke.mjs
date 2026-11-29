@@ -639,6 +639,24 @@ try {
   await page.getByRole('button',{name:'Tanársegéd AI megnyitása'}).waitFor();
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Tanársegéd AI megnyitása');
   console.log('Tutor: Escape closes conversation and restores launcher focus');
+  // A real click must navigate from an assistant answer to the EXACT existing
+  // MusicXML example, not merely open the chapter's default exercise.
+  await page.getByRole('button',{name:'Tanársegéd AI megnyitása'}).click();
+  await page.getByPlaceholder('Kérdezz a ritmusról, hangközökről...').fill('Mi a triton hangkészlet?');
+  await page.getByRole('button',{name:'Kérdés elküldése'}).click();
+  const tutorPractice=page.getByRole('button',{
+    name:'Triton – MusicXML-kotta – interaktív gyakorlat megnyitása'});
+  await tutorPractice.waitFor();
+  await tutorPractice.click();
+  await page.getByRole('button',{name:'Triton – három hang'}).waitFor();
+  if(await page.getByRole('button',{name:'Triton – három hang'}).getAttribute('aria-pressed')!=='true')
+    throw new Error('Tutor linked the wrong MusicXML example instead of selected triton');
+  await page.locator('.musicxml-engraved-score .vf-stavenote').first().waitFor({timeout:20000});
+  if(await page.locator('.musicxml-engraved-score .vf-stavenote').count()!==5)
+    throw new Error('Tutor-linked triton did not load its five playable MusicXML notes');
+  await page.getByRole('button',{name:'Tanársegéd AI megnyitása'}).waitFor();
+  console.log('Tutor: curated interactive link opened selected triton MusicXML, playable and keyboard-accessible');
+
 
   // A-21: a successful auth/login followed by a failed progress GET must
   // revoke the newly created session and keep guest work isolated.
