@@ -15,6 +15,8 @@ import { DEEP_PEDAGOGY_LESSONS } from './src/data/musicPedagogyDeep';
 import { ADVANCED_PEDAGOGY_UNITS } from './src/data/musicPedagogyAdvanced';
 import { CREATIVE_PRACTICES, CREATIVE_SOURCE } from './src/data/creativeEducation';
 import { MUSIC_HISTORY } from './src/data/musicHistory';
+import { MUSIC_HISTORY_MASTERCLASS } from './src/data/musicHistoryMasterclass';
+import { HISTORY_AUDIO_EXAMPLES } from './src/data/musicHistoryAudioAdvanced';
 import { HISTORY_WORKSHOPS } from './src/data/musicHistoryWorkshops';
 import { COMPOSER_BIOGRAPHIES, GUIDED_LISTENING } from './src/data/musicHistoryProfiles';
 import { HISTORY_NOTE_INSIGHTS, HISTORY_TEXTBOOK_LINKS, HISTORY_VISUALS, HISTORY_RESOURCES, HISTORY_NOTE_SOURCE } from './src/data/musicHistorySupplement';
@@ -228,6 +230,41 @@ function buildIndex(): KnowledgeChunk[] {
       period.name + ' / ' + period.period, summary, 'lesson'
     );
     if (chunk) entries.push(chunk);
+  }
+  // Detailed first-party teaching cases and independently composed audio
+  // models, explicitly distinguished from the user's historical source PDF.
+  for(const study of MUSIC_HISTORY_MASTERCLASS){
+    const period=MUSIC_HISTORY.find(p=>p.id===study.periodId);
+    if(!period)continue;
+    for(const [heading,body] of [
+      ['Részletes elemzés és forráskritika',
+        [study.thesis,...study.interpretation,study.sourceCriticism].join('\n\n')],
+      ['Tanórai zenehallgatás, differenciálás és ellenőrzés',
+        [study.classroom.objective,study.listening.instruction,
+         study.listening.comparison,...study.listening.questions,study.listening.answer,
+         ...study.classroom.phases.flatMap(x=>[x.heading,x.task,x.observe]),
+         ...study.classroom.differentiation,...study.classroom.evidence].join('\n\n')]
+    ]){
+      for(const piece of splitLongText(body,1200)){
+        const chunk=makeChunk(
+         'Zeneelméleti Műhely – saját zenetörténeti tananyagbővítés, A zene története jegyzet '
+           +study.sourcePages.join(', ')+'. PDF-oldala alapján',
+         '07. Zenetörténet / '+period.name+' / '+heading,
+         piece,'lesson');
+        if(chunk)entries.push(chunk);
+      }
+    }
+  }
+  for(const sound of HISTORY_AUDIO_EXAMPLES){
+    const period=MUSIC_HISTORY.find(p=>p.id===sound.periodId);
+    if(!period)continue;
+    const chunk=makeChunk(
+      'Zeneelméleti Műhely – saját hangzó zenei szemléltető modell',
+      '07. Zenetörténet / '+period.name+' / '+sound.title,
+      [sound.learningPoint,sound.listenFor,
+       'A hangmodell saját szerkesztésű, nem történeti hangfelvétel vagy eredeti mű részlete.'].join('\n'),
+      'lesson');
+    if(chunk)entries.push(chunk);
   }
   // A 16 oldalas saját jegyzet nyers szövege külön, oldalszámozott forrásból
   // érkezik; a jegyzet kritikus történeti állításait a következő, javított leckék
