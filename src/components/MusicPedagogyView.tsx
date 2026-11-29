@@ -39,7 +39,7 @@ export const MusicPedagogyView:React.FC<{onBack:()=>void;onQuiz:()=>void;onFlash
    </p>
    <p className="text-sm text-slate-700 mt-2">
     Ez önálló megfogalmazású módszertani feldolgozás; a pontos nyomtatott oldalszámokat
-    témánként közöljük. Az engedélyezett eredeti kötet szerveroldalon, az AI tudásbázisában külön kereshető.
+    témánként közöljük. Az egyetemi kötet az eredeti kiadói repozitóriumban megnyitható. A saját módszertani feldolgozásaink a Tanársegéd helyi keresőjében is szerepelnek; az eredeti kötet teljes indexének használata külön jogosultsági kérdés.
    </p>
    <a href={PEDAGOGY_SOURCE.originalUrl} target="_blank" rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 text-sm text-[#4a54e1] mt-3 hover:underline">
@@ -143,7 +143,7 @@ export const MusicPedagogyView:React.FC<{onBack:()=>void;onQuiz:()=>void;onFlash
          </div>
         </div>
         <p className="text-xs text-slate-600 mt-4">{advanced.researchConnection} A forgatókönyv saját készítésű tanítási példa, nem szó szerinti könyvrészlet.</p>
-        <a href={'https://publikacio.uni-eszterhazy.hu/5286/1/%C3%89nek_zene_tant%C3%A1rgypedag%C3%B3gia.pdf#page='+String(Number.parseInt(unit.page,10)+2)}
+        <a href={'https://publikacio.uni-eszterhazy.hu/5286/1/%C3%89nek_zene_tant%C3%A1rgypedag%C3%B3gia.pdf#page='+String(Number.parseInt(unit.page,10))}
           target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium text-indigo-700 hover:underline"
           aria-label={unit.title+' – eredeti egyetemi forrás megnyitása a kapcsolódó oldalon'}>
