@@ -285,57 +285,115 @@ function rankLessons(string $question, array $entries, int $limit=4): array {
     }
     return $result;
 }
+/**
+ * D phase – select understandable, source-grounded facts, not raw OCR pages.
+ * This is deterministic extraction, NOT generative paraphrasing: it can only
+ * explain what the indexed evidence itself supports. Keep original sources
+ * intact, and never send licensed books to an outside model.
+ */
+function tutorPedagogicalSentenceScore(string $sentence, array $tokens): ?int {
+    $sentence=trim($sentence);
+    if ($sentence==='' || preg_match('//u',$sentence)!==1) return null;
+    $length=mbSafeLength($sentence);
+    if ($length<16 || $length>420) return null;
+    // Unreliable transcription is not a teaching statement.
+    if (preg_match('/[\x{FFFD}\p{Co}œŒ˙™𝄞𝄢]/u',$sentence)===1) return null;
+    $wordCount=preg_match_all('/\p{L}{2,}/u',$sentence);
+    if ($wordCount===false || $wordCount<3) return null;
+    $terms=searchTerms($sentence);
+    $matched=0;
+    foreach ($tokens as $token) {
+        foreach ($terms as $term) {
+            if (tutorTermMatch($token,$term)) { $matched++; break; }
+        }
+    }
+    if ($matched===0 || (count($tokens)>1 && $matched/count($tokens)<0.6)) return null;
+    $score=$matched*12;
+    if ($matched===count($tokens)) $score+=12;
+    // Prefer a definition or a demonstrated musical relationship over a
+    // sentence that merely mentions the expression in passing.
+    if (preg_match('/\b(?:jelol\w*|azonosit\w*|nevez\w*|jelent\w*|szemleltet\w*|all\w*|eredmenyez\w*|tartalmaz\w*|kulonboz\w*|tagol\w*|elhelyez\w*|alkot\w*)\b/u',
+        implode(' ',$terms))===1) $score+=18;
+    if ($length>=45 && $length<=280) $score+=4;
+    if (preg_match('/[.!?]$/u',$sentence)===1) $score+=3;
+    if ($length>300 && preg_match('/[.!?]$/u',$sentence)!==1) $score-=12;
+    if (preg_match('/(?:\b(?:gyakorol|enekel|folytass|old|rajzol)\w*)/u',
+        implode(' ',$terms))===1) $score-=3;
+    return $score;
+}
+
 function lessonReply(array $hits, string $question, bool $short=false): string {
     $tokens=searchTerms($question);
-    $pieces=[];
-    foreach ($hits as $hit) {
-        $raw=(string)$hit['text'];
-        if(tutorIsTextbookSource((string)($hit['source']??'')))
-            $raw=tutorTextbookReadableText($raw);
-        if(trim($raw)==='') continue;
-        // Roman-numeral scale degrees such as VI. és VII. are not sentence ends.
-        $sentences=preg_split('/(?<=[.!?])\\s+(?=\\p{Lu})/u', preg_replace('/\\s+/u',' ',$raw) ?? $raw) ?: [$raw];
-        // Extract only the relevant explanation, not the beginning of unrelated pages.
-        $ranked=[];
-        foreach ($sentences as $index=>$sentence) {
-            $terms=searchTerms($sentence);
-            $matches=0;
-            foreach ($tokens as $token) {
-                foreach ($terms as $term) {
-                    if (tutorTermMatch($token,$term)) {
-                        $matches++; break;
-                    }
-                }
-            }
-            if ($matches>0) $ranked[]=['matches'=>$matches,'index'=>$index,'sentence'=>$sentence];
+    if (!$tokens) return 'Nem találtam eléggé releváns, rövid választ a helyi forrásokban.';
+    $candidates=[];
+    foreach ($hits as $hitIndex=>$hit) {
+        if (!is_array($hit) || !is_string($hit['text']??null) ||
+            !is_string($hit['source']??null) || !is_string($hit['label']??null)) continue;
+        $raw=$hit['text'];
+        if(tutorIsTextbookSource($hit['source'])) $raw=tutorTextbookReadableText($raw);
+        if (trim($raw)==='' || preg_match('//u',$raw)!==1) continue;
+        // A-20: stitched, unreviewed dictionary entries are not reliable prose.
+        $unreviewed=str_contains($hit['source'],'nem minden címszóban lektorált');
+        if ($unreviewed && mbSafeLength($raw)>320 && substr_count($raw,' – ')>=2) continue;
+        $body=preg_replace('/\s+/u',' ',$raw) ?? $raw;
+        // Sentence boundaries only; no blind character truncation, which used
+        // to end explanations midway through a musical term or a fact.
+        $sentences=preg_split('/(?<=[.!?])\s+(?=\p{Lu})/u',$body) ?: [$body];
+        $best=null;
+        foreach (array_slice($sentences,0,70) as $index=>$sentence) {
+            $sentence=trim($sentence);
+            $score=tutorPedagogicalSentenceScore($sentence,$tokens);
+            if ($score===null) continue;
+            $value=['sentence'=>$sentence,'score'=>$score,'sentenceIndex'=>$index];
+            if ($best===null || $value['score']>$best['score']) $best=$value;
         }
-        usort($ranked,static fn($a,$b)=>$b['matches']<=>$a['matches']);
-        if (!$ranked) continue;
-        $answer=trim($ranked[0]['sentence']);
-        // A-20: unreviewed historical glossary lines can contain adjacent
-        // dictionary headwords stitched together. They are evidence of the
-        // source's OCR/transcription limitations, NOT a coherent explanation.
-        // Prefer another hit; never present a chopped list of headwords as
-        // a finished teaching answer.
-        $isUnreviewedGlossary = str_contains((string)($hit['source'] ?? ''),
-            'nem minden címszóban lektorált');
-        if ($isUnreviewedGlossary && mbSafeLength($answer)>320 &&
-            substr_count($answer, ' – ')>=2) continue;
-        if (mbSafeLength($answer)>($short ? 200 : 320)) {
-            $answer=trim(mbSafeCut($answer,$short ? 200 : 320)) . '…';
-        }
-        // Distinguish teacher-uploaded documents from the built-in reviewed
-        // curriculum even if a teacher gives the upload an identical title.
-        // IDs remain private, but the student sees honest provenance.
-        $attribution=is_string($hit['sourceId'] ?? null)
-            ? 'Tanár által feltöltött forrás: ' : 'Forrás: ';
-        $pieces[]=$answer . "\n" . '_' . $attribution .
-            $hit['source'] . ' – ' . $hit['label'] . '_';
-        if ($short) break;
+        if ($best===null) continue;
+        $best['source']=$hit['source'];
+        $best['label']=$hit['label'];
+        $best['private']=is_string($hit['sourceId']??null);
+        $best['hitIndex']=$hitIndex;
+        // Trusted, approved chapters get a small tie-breaker, not precedence
+        // over more complete explanations found in a textbook.
+        if (($hit['source']??'')==='Zeneelméleti Műhely – Tananyag' &&
+            ($hit['contextApproved']??false)===true) $best['score']+=2;
+        $candidates[]=$best;
     }
-    return $pieces ? implode("\n\n",$pieces) :
-        'Nem találtam eléggé releváns, rövid választ a helyi forrásokban.';
+    usort($candidates,static fn($a,$b)=>($b['score']<=>$a['score']) ?:
+        ($a['hitIndex']<=>$b['hitIndex']));
+    $selected=[];$seenPages=[];$seenFacts=[];
+    foreach ($candidates as $candidate) {
+        $pageKey=$candidate['source']."\0".preg_replace(
+            '/\s*\/\s*\d+\.\s*r[eé]szlet$/u','',$candidate['label']);
+        $factTerms=searchTerms($candidate['sentence']);
+        $factKey=implode('|',$factTerms);
+        if (isset($seenPages[$pageKey]) || isset($seenFacts[$factKey])) continue;
+        // Avoid near-duplicate excerpts merely phrased differently.
+        $duplicate=false;
+        foreach ($selected as $prior) {
+            $a=searchTerms($prior['sentence']);
+            $b=$factTerms;
+            $common=count(array_intersect($a,$b));
+            if ($common>=4 && $common/max(1,min(count($a),count($b)))>=0.85) {
+                $duplicate=true;break;
+            }
+        }
+        if ($duplicate) continue;
+        $seenPages[$pageKey]=true;$seenFacts[$factKey]=true;
+        $selected[]=$candidate;
+        if (count($selected)>=($short?1:2)) break;
+    }
+    if (!$selected) return 'Nem találtam eléggé releváns, rövid választ a helyi forrásokban.';
+    $result=[];
+    foreach ($selected as $index=>$item) {
+        $heading=$index===0 ? '**Magyarázat a forrás alapján:**' :
+            '**Kapcsolódó tudnivaló egy másik forrásból:**';
+        $attribution=$item['private'] ? 'Tanár által feltöltött forrás: ' : 'Forrás: ';
+        $result[]=$heading."\n".$item['sentence']."\n_".
+            $attribution.$item['source'].' – '.$item['label'].'_';
+    }
+    return implode("\n\n",$result);
 }
+
 /** Unicode grapheme-aware answer previews; no intl/mbstring extension required. */
 function mbSafeLength(string $text): int {
     // A base letter plus its combining acute accent is one visible glyph,
