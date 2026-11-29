@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 
 /** A real MusicXML engraver: unlike the old custom SVG staff it draws MusicXML notation. */
-const OSMD_SCRIPT='https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.9.4/build/opensheetmusicdisplay.min.js';
+const OSMD_SCRIPT='/vendor/opensheetmusicdisplay.min.js';
 type OsmdInstance={
  load:(xml:string)=>Promise<unknown>;
  render:()=>void;
@@ -32,7 +32,7 @@ export function loadMusicXmlEngraver():Promise<OsmdConstructor>{
    script.removeEventListener('error',failure);
    script.remove();
    osmdLoader=undefined;
-   reject(new Error('A MusicXML kottarajzoló betöltése nem sikerült. Ellenőrizd az internetkapcsolatot.'));
+   reject(new Error('A MusicXML kottarajzoló betöltése nem sikerült. Ellenőrizd, hogy a frissítőcsomag vendor könyvtára is felkerült-e a szerverre.'));
   };
   const timeout=window.setTimeout(failure,20000);
   script.addEventListener('load',success,{once:true});
