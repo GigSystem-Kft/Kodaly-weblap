@@ -1418,7 +1418,7 @@ try {
     await earPage.getByLabel('Csak a még gyakorlandó szókártyák').uncheck();
     console.log('Flashcards: 14 new history concepts and focused practice visible');
 
-    await earPage.getByRole('button',{name:/03\. Párosító/}).click();
+    await earPage.getByRole('button',{name:/03\. Játék/}).click();
     await earPage.getByLabel('Párosító témaköre')
       .selectOption('Ének-zene tantárgy-pedagógia – óragyakorlat');
     await earPage.getByText('Téves próbák:').waitFor();
