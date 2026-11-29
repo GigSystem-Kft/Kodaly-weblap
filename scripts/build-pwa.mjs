@@ -160,6 +160,7 @@ const shell=[
   '/notation/ritmus/nyujtott.svg','/notation/ritmus/triola.svg',
   '/notation/hangok-kulcsok/kulcsok.svg','/notation/hangok-kulcsok/vonalkoz.svg',
   '/notation/szolm_hangsor.xml',
+  ...['biton','triton','tetraton','pentaton','bichord','trichord','pentachord','hexachord','emelkedopentaton','ereszkedopentaton','ugrasospentaton','hullamzopentaton','kerdespentaton'].map(name=>'/notation/hangkeszletek/'+name+'.xml'),
   ...new Set(viteAssets)
 ];
 for(const item of shell.filter(x=>x!=='/')) {

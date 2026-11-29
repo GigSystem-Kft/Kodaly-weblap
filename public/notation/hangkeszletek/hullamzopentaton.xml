@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <work><work-title>hullamzopentaton</work-title></work>
+  <identification><creator type="composer">Zeneelméleti Műhely – feltöltött MuseScore MusicXML tananyagrészlet</creator></identification>
+  <part-list><score-part id="P1"><part-name>Fuvola</part-name><score-instrument id="I1"><instrument-name>Fuvola</instrument-name></score-instrument></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><key><fifths>0</fifths><mode>none</mode></key><clef><sign>G</sign><line>2</line></clef></attributes>
+    <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem></note>
+    <note><pitch><step>A</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem></note>
+    <note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem></note>
+    <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem></note>
+    <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem></note>
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem></note>
+    <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type><stem>up</stem></note>
+    <barline location="right"><bar-style>light-heavy</bar-style></barline>
+  </measure></part>
+</score-partwise>

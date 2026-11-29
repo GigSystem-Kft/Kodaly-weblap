@@ -43,7 +43,7 @@ test('chapter 4 retains three distinct lesson sections, each with its own visual
 });
 test('note positions are shared with corrected treble staff for all examples',()=>{
  const visual=readFileSync('src/components/CollectionLessonVisual.tsx','utf8');
- assert.match(visual,/trebleStaffY\(note\)/);
+ assert.match(visual,/trebleStaffY\(note\.pitch\)/);
  assert.match(visual,/FIRST_LEDGER_LINE_Y/);
  assert.equal(trebleStaffY('C4'),FIRST_LEDGER_LINE_Y);
  assert.equal(trebleStaffY('E4'),99);
