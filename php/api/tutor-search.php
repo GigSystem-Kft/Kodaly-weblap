@@ -379,7 +379,7 @@ function lessonReply(array $hits, string $question, bool $short=false): string {
         if ($isActivity) continue;
         // A secondary quotation must explain the concept almost as
         // directly as the primary one, not merely repeat a query word.
-        if ($selected && $candidate['score'] < max(20, $selected[0]['score']*0.75)) continue;
+        if ($selected && $candidate['score'] < max(20, $selected[0]['score']*0.68)) continue;
         $pageKey=$candidate['source']."\0".preg_replace(
             '/\s*\/\s*\d+\.\s*r[eé]szlet$/u','',$candidate['label']);
         $factTerms=searchTerms($candidate['sentence']);
