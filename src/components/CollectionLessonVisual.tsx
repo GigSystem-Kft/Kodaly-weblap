@@ -1,9 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {COLLECTION_EXAMPLES,type CollectionLesson} from '../data/collectionLessonExamples';
 import {playChromaticSequence,stopEarTrainingInterval} from '../utils/audio';
-import {TREBLE_STAFF_LINES,FIRST_LEDGER_LINE_Y,trebleStaffY} from '../utils/trebleStaff';
 import {hungarianOctaveName} from '../utils/noteNotation';
-import {MUSESCORE_TREBLE_CLEF_PATH} from './SolfegeScaleVisual';
+import {EngravedMusicXmlScore} from './EngravedMusicXmlScore';
 
 const HELP:Record<CollectionLesson,string>={
  'ton-hangkeszlet':'A hangkészletet a dallamban előforduló különböző hangok adják. A biton, triton, tetraton és pentaton példák az itt megadott szolmizációs készleteket járják be.',
@@ -49,6 +48,7 @@ export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson}>=({less
  const [active,setActive]=useState(-1);
  const [playing,setPlaying]=useState(false);
  const [notes,setNotes]=useState<FixedNote[]>([]);
+ const [musicXml,setMusicXml]=useState('');
  const [loadError,setLoadError]=useState('');
  const clock=useRef<ReturnType<typeof setInterval>|null>(null);
  const example=examples[selected];
@@ -61,14 +61,14 @@ export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson}>=({less
  useEffect(()=>{stop();setSelected(0);},[lessonId]);
  useEffect(()=>{
   let cancelled=false;
-  stop();setNotes([]);setLoadError('');
+  stop();setNotes([]);setMusicXml('');setLoadError('');
   const file=COLLECTION_MUSICXML_FILES[example.id];
   if(!file){setLoadError('Hiányzik az ehhez a gyakorlathoz rendelt MusicXML.');return;}
   fetch('/notation/hangkeszletek/'+file)
    .then(response=>{if(!response.ok)throw new Error('Nem tölthető be a kotta: '+file);return response.text();})
    .then(xml=>{const parsed=parseCollectionMusicXml(xml);
     // The sound buttons and notation must both be driven from the SAME uploaded score.
-    if(!cancelled)setNotes(parsed);
+    if(!cancelled){setNotes(parsed);setMusicXml(xml);}
    })
    .catch(error=>{if(!cancelled)setLoadError(error instanceof Error?error.message:String(error));});
   return()=>{cancelled=true;};
@@ -95,7 +95,6 @@ export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson}>=({less
    },35);
   }catch(err){console.error('Hangkészlet lejátszási hiba:',err);stop();}
  };
- const width=Math.max(565,125+notes.length*57);
  return <section className="mt-7 rounded-2xl border border-indigo-200 bg-white p-5 md:p-7" aria-label="MusicXML hangkészlet gyakorlatok kottával és hanggal">
   <h4 className="font-serif-cormorant text-2xl font-semibold mb-2">Próbáld ki, hallgasd meg és kövesd a kottát!</h4>
   <p className="text-sm text-slate-700 mb-4">{HELP[lessonId]} Minden hang <strong>negyedértékben, 60 BPM</strong> mellett szólal meg, a megszólaló kottafej és hanggomb együtt emelkedik ki.</p>
@@ -111,26 +110,8 @@ export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson}>=({less
   {!loadError&&!notes.length&&<p role="status" className="text-slate-600 text-sm mb-3">MusicXML kotta betöltése…</p>}
   {!!notes.length&&<>
    <div className="overflow-x-auto border border-indigo-100 bg-indigo-50 rounded-xl p-2 mb-4">
-    <svg viewBox={`0 0 ${width} 175`} style={{minWidth:Math.min(width,530)}} className="w-full h-auto" role="img"
-      aria-label={`MusicXML violinkulcsos kotta, ${example.title}: ${noteNames.map(hungarianOctaveName).join(', ')}`}>
-      {TREBLE_STAFF_LINES.map(y=><line key={y} x1="30" y1={y} x2={width-20} y2={y} stroke="#64748b" strokeWidth="1.2"/>)}
-      <path d={MUSESCORE_TREBLE_CLEF_PATH} transform="translate(36 83) scale(0.116)" fill="#334155" aria-hidden="true"/>
-      {notes.map((note,index)=>{
-        const x=105+index*57,y=trebleStaffY(note.pitch);
-        const on=index===active;
-        const ink=on?'#b45309':'#4338ca';
-        const down=note.stem==='down';
-        return <g key={index} role="button" tabIndex={0} aria-label={hungarianOctaveName(note.pitch)+' hang meghallgatása'}
-         className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-700"
-         onClick={()=>play(index)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();play(index);}}}>
-         {note.pitch==='C4'&&<line x1={x-15} y1={FIRST_LEDGER_LINE_Y} x2={x+15} y2={FIRST_LEDGER_LINE_Y} stroke="#64748b" strokeWidth="1.4"/>}
-         <ellipse cx={x} cy={y} rx="8" ry="5.5" transform={`rotate(-18 ${x} ${y})`} fill={ink}/>
-         <line x1={down?x-7:x+7} y1={y} x2={down?x-7:x+7} y2={down?y+29:y-29} stroke={ink} strokeWidth="1.8"/>
-         <text x={x} y="145" textAnchor="middle" fontSize="12" fontWeight={on?'700':'400'} fill={on?'#92400e':'#312e81'}>{hungarianOctaveName(note.pitch)}</text>
-         {on&&<circle cx={x} cy={y} r="13" fill="none" stroke="#f59e0b" strokeWidth="2.5"/>}
-        </g>;
-      })}
-    </svg>
+    <EngravedMusicXmlScore xml={musicXml} notesCount={notes.length} activeIndex={active}
+     onNoteClick={index=>play(index)} title={example.title}/>
    </div>
    <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Dallamhangok egyéni meghallgatása">
     {notes.map((note,index)=><button type="button" key={index} onClick={()=>play(index)}
@@ -143,6 +124,6 @@ export const CollectionLessonVisual:React.FC<{lessonId:CollectionLesson}>=({less
    {playing&&<button type="button" onClick={stop} className="rounded-lg border border-slate-400 px-5 py-3 text-sm font-semibold">Leállítás</button>}
   </div>
   <p className="text-xs text-slate-600 mt-3" role="status">{active>=0?`Most szól: ${hungarianOctaveName(notes[active].pitch)}`:'Válassz mintát, és indítsd el a lejátszást.'}</p>
-  <p className="text-xs text-slate-500 mt-2">A hangzó példák saját, oktatási célú motívumok; a népdalcímek nem azonosítják az itt megszólaló dallamokat. A hangmagasságokat a fix MusicXML-fájlok határozzák meg; a C′ az első alsó pótvonalon áll.</p>
+  <p className="text-xs text-slate-500 mt-2">A hangzó példák saját, oktatási célú motívumok; a népdalcímek nem azonosítják az itt megszólaló dallamokat. A hangmagasságokat a fix MusicXML-fájlok határozzák meg; a kottát a MusicXML-kottarajzoló jeleníti meg, nem kézzel rajzolt SVG. A C′ az első alsó pótvonalon áll.</p>
  </section>;
 };
