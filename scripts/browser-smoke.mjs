@@ -7,6 +7,14 @@ const browser = await chromium.launch({headless:true});
 const root='http://127.0.0.1:4173/';
 const context=await browser.newContext({viewport:{width:1280,height:900}});
 const page=await context.newPage();
+page.on('pageerror', error => console.error('Browser runtime error:', error.stack || error.message));
+page.on('console', message => {
+  if(message.type()==='error') console.error('Browser console error:', message.text());
+});
+page.on('response', response => {
+  if(response.status()>=400 && new URL(response.url()).origin===new URL(root).origin)
+    console.error('Browser HTTP error:', response.status(), response.url());
+});
 const failures=[];
 async function checkAccessibility(page, label) {
   const results = await new AxeBuilder({ page })
