@@ -166,6 +166,10 @@ for(const item of shell.filter(x=>x!=='/')) {
 const hash=crypto.createHash('sha256');
 hash.update(html);
 for(const item of viteAssets) hash.update(fs.readFileSync(path.join(root,item.slice(1))));
+// Score artworks are precached: update the worker's version even if only
+// their SVG data changes and the bundled application code remains identical.
+for(const item of shell.filter(p=>p.startsWith('/notation/ritmus/')))
+  hash.update(fs.readFileSync(path.join(root,item.slice(1))));
 const version=hash.digest('hex').slice(0,16);
 const template=fs.readFileSync('scripts/pwa-sw.template.js','utf8');
 if(!template.includes('__PWA_CACHE_VERSION__') || !template.includes('__PWA_SHELL_JSON__')) {
