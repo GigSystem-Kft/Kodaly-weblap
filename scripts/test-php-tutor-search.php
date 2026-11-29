@@ -279,6 +279,22 @@ ensureTutorSearch(substr_count($duplicateAnswer,'Forrás:')===2 &&
     str_contains($duplicateAnswer,'Második tankönyv'),
     'D: near-identical source fragments are not repeated; complementary explanation retained');
 
+// D refinement: the indexed lesson uses "törzshangnevei", a noun phrase
+// related to the user's "abszolút hangnevekről" question.
+ensureTutorSearch(in_array('hangnev',searchTerms('Az abszolút hangok magyar törzshangnevei'),true),
+ 'D: Hungarian textbook noun compounds and possessive pitch names normalize to hangnev');
+$complementary=lessonReply([
+ ['source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
+  'label'=>'11. PDF-oldal',
+  'text'=>'ZENEI ÁBÉCÉ A Magyarországon használatos jelölés szerint a zenei hangokat relatív szolmizációval és abszolút hangnevekkel azonosítjuk.'],
+ ['source'=>'Zeneelméleti Műhely – Tananyag',
+  'label'=>'2.1 Abszolút hangok',
+  'text'=>'Az abszolút hangok magyar törzshangnevei: C, D, E, F, G, A, H.']
+],'Mondj valamit az abszolút hangnevekről!',false);
+ensureTutorSearch(str_contains($complementary,'C, D, E, F, G, A, H') &&
+  str_contains($complementary,'11. PDF-oldal') &&
+  !str_contains($complementary,'ZENEI ÁBÉCÉ A Magyarországon'),
+  'D: combine complementary source facts, strip uppercase OCR headings, keep citations');
 // A teacher upload can have the same title as a built-in bank. The student
 // must still see that it is an uploaded, not an official curriculum source.
 $teacherReply=lessonReply([[
