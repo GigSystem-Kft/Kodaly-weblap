@@ -84,6 +84,14 @@ test('Uploaded rhythm-formula MusicXML retains original pulse values and meter',
   }
 });
 
+test('Tutor AI whitelisted rhythm pictures follow the new inline source mapping',()=>{
+  const tutor=readFileSync('src/data/tutorVisuals.ts','utf8');
+  assert.match(tutor,/ritmus:\s*fromInline\('ritmus', 'ritmuskepsz', 0\)/);
+  assert.match(tutor,/szunetek:\s*fromInline\('szunetek', 'ritmus-alapok', 8\)/);
+  assert.doesNotMatch(tutor,/fromLesson\('ritmus', 'ritmuskepsz'/);
+  assert.doesNotMatch(tutor,/fromLesson\('szunetek', 'ritmuskepsz'/);
+});
+
 test('Offline PWA contains all 10 inline score images and refreshes on their change',()=>{
   const file=readFileSync('scripts/build-pwa.mjs','utf8');
   for(const imgs of Object.values(INLINE_RHYTHM_SCORES)){
