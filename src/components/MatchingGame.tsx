@@ -32,6 +32,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({ onCompleted, initial
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [feedback, setFeedback] = useState('');
+  const [mistakes,setMistakes]=useState(0);
 
   const initGame = () => {
     const categoryPairs = selectedCategory !== 'all'
@@ -58,6 +59,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({ onCompleted, initial
     setSelectedMatch(null);
     setIsCompleted(false);
     setFeedback('');
+    setMistakes(0);
   };
 
   useEffect(() => {
@@ -100,6 +102,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({ onCompleted, initial
     } else {
       // Incorrect: provide the same outcome without requiring audio.
       setFeedback('Ez a két elem nem tartozik össze. Próbáld újra!');
+      setMistakes(count=>count+1);
       playNote('C3', 300);
       // Immediately release the selection. A delayed timer could otherwise
       // erase a new selection made after restart or a rapid retry.
@@ -151,6 +154,8 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({ onCompleted, initial
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h3 className="text-2xl font-bold text-white mb-2">Gratulálok! Sikeres Párosítás!</h3>
+          <p className="text-indigo-200 font-semibold mb-3">{mistakes===0?'Hibátlan kör! 🎯':mistakes<=2?'Ügyes javítás! Minden pár a helyére került.':'Kitartó felfedező! Új körben csökkentheted a hibákat.'}</p>
+          <p className="text-slate-300 text-sm mb-3">Téves próbálkozások: {mistakes}</p>
           <p className="text-slate-300 mb-6">Minden párt sikeresen megtaláltál. A teljesítésedet rögzítjük. Minden új pár 5 gyakorlási XP-t ér, egy körben legfeljebb 50-et; a már megtanult párok ismétléséért nem jár új XP.</p>
           <button
             onClick={initGame}
@@ -164,6 +169,7 @@ export const MatchingGame: React.FC<MatchingGameProps> = ({ onCompleted, initial
           <div className="flex justify-between items-center mb-6">
             <span className="text-sm font-medium text-slate-700">
               Megtalált párok: <strong className="text-emerald-700">{matchedPairs.length}</strong> / {terms.length}
+              <span className="ml-3 text-slate-600">Téves próbák: <strong>{mistakes}</strong></span>
             </span>
             <button
               onClick={initGame}
