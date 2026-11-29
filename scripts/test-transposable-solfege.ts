@@ -44,7 +44,8 @@ test('enharmonic keys remain distinct on the circle',()=>{
  assert.equal(transposeSolfegeNotes(source,'circle',7)[0].label,'Cisz′');
  assert.equal(transposeSolfegeNotes(source,'circle',-5)[0].label,'Desz′');
  assert.equal(transposeSolfegeNotes(source,'circle',-7)[0].label,'Cesz′');
- assert.equal(transposeSolfegeNotes(source,'circle',5)[0].label,'Hisz');
+ assert.equal(transposeSolfegeNotes(source,'circle',5)[0].label,'H');
+ assert.equal(transposeSolfegeNotes(source,'circle',7)[6].label,'Hisz′');
  assert.equal(transposeSolfegeNotes(source,'circle',0)[0].label,'C′');
  assert.equal(transposeSolfegeNotes(source,'chromatic',-1)[0].label,'H');
  assert.equal(transposeSolfegeNotes(source,'chromatic',1)[0].label,'Cisz′');
