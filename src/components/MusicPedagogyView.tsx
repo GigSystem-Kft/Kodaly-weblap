@@ -3,6 +3,7 @@ import { SiteText } from '../siteContent';
 import React, { useMemo, useState } from 'react';
 import { PEDAGOGY_SOURCE, PEDAGOGY_UNITS } from '../data/musicPedagogy';
 import { DEEP_PEDAGOGY_LESSONS } from '../data/musicPedagogyDeep';
+import { ADVANCED_PEDAGOGY_UNITS } from '../data/musicPedagogyAdvanced';
 import { PEDAGOGY_WORKSHOPS } from '../data/hungarianDidacticWorkshops';
 import { ArrowLeft, BookOpen, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 
@@ -15,7 +16,7 @@ export const MusicPedagogyView:React.FC<{onBack:()=>void;onQuiz:()=>void;onFlash
  const results=useMemo(()=>{
   const words=normalized(query.trim()).split(/\s+/).filter(Boolean);
   return words.length ? PEDAGOGY_UNITS.filter(unit=>{
-   const haystack=normalized([unit.title,unit.goal,...unit.concepts,...unit.sections.flatMap(section=>[section.heading,section.text]),...(DEEP_PEDAGOGY_LESSONS.find(item=>item.unitId===unit.id)?.explanation ?? []),...unit.seminar,...unit.reflection].join(' '));
+   const haystack=normalized([unit.title,unit.goal,...unit.concepts,...unit.sections.flatMap(section=>[section.heading,section.text]),...(DEEP_PEDAGOGY_LESSONS.find(item=>item.unitId===unit.id)?.explanation ?? []),...(ADVANCED_PEDAGOGY_UNITS.find(item=>item.unitId===unit.id)?.interpretation ?? []),...(ADVANCED_PEDAGOGY_UNITS.find(item=>item.unitId===unit.id)?.classroom.steps.flatMap(step=>[step.phase,step.action,step.evidence]) ?? []),...unit.seminar,...unit.reflection].join(' '));
    return words.every(word=>haystack.includes(word));
   }) : PEDAGOGY_UNITS;
  },[query]);
@@ -27,8 +28,8 @@ export const MusicPedagogyView:React.FC<{onBack:()=>void;onQuiz:()=>void;onFlash
   <p className="text-base md:text-lg leading-relaxed max-w-3xl mb-6 text-slate-700">
     A tanító szakos hallgatók számára készített tantárgy-pedagógiai tanulóút: a zenei
     élmény szerepétől a Kodály-koncepción át a daltanításig, a készségfejlesztésig,
-    a műelemzésig és az óratervezésig. Minden egységhez szemináriumi gyakorlatok
-    és önellenőrző kérdések kapcsolódnak.
+    a műelemzésig és az óratervezésig. Minden egységhez részletes módszertani magyarázat, megfigyelhető célokra építő
+    mikrotanítás, differenciálási ötletek és önellenőrző kérdések kapcsolódnak.
   </p>
   <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 mb-8">
    <p className="font-bold text-sm flex items-center gap-2 mb-2"><BookOpen size={18}/> Szakirodalmi alap</p>
@@ -38,7 +39,7 @@ export const MusicPedagogyView:React.FC<{onBack:()=>void;onQuiz:()=>void;onFlash
    </p>
    <p className="text-sm text-slate-700 mt-2">
     Ez önálló megfogalmazású módszertani feldolgozás; a pontos nyomtatott oldalszámokat
-    témánként közöljük. Az engedélyezett eredeti kötet szerveroldalon, az AI tudásbázisában külön kereshető.
+    témánként közöljük. Az egyetemi kötet az eredeti kiadói repozitóriumban megnyitható. A saját módszertani feldolgozásaink a Tanársegéd helyi keresőjében is szerepelnek; az eredeti kötet teljes indexének használata külön jogosultsági kérdés.
    </p>
    <a href={PEDAGOGY_SOURCE.originalUrl} target="_blank" rel="noopener noreferrer"
       className="inline-flex items-center gap-1.5 text-sm text-[#4a54e1] mt-3 hover:underline">
@@ -65,6 +66,7 @@ export const MusicPedagogyView:React.FC<{onBack:()=>void;onQuiz:()=>void;onFlash
    {results.length===0 && <p className="text-slate-600">Nem találtam ilyen témakört. Próbálj rövidebb kifejezést.</p>}
    {results.map((unit)=>{
     const deep=DEEP_PEDAGOGY_LESSONS.find(item=>item.unitId===unit.id);
+    const advanced=ADVANCED_PEDAGOGY_UNITS.find(item=>item.unitId===unit.id);
     const isOpen=active===unit.id || Boolean(query.trim());
     return <article key={unit.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
       <button type="button" className="w-full text-left px-5 md:px-7 py-5 flex items-start justify-between gap-3 hover:bg-indigo-50/50"
@@ -106,6 +108,47 @@ export const MusicPedagogyView:React.FC<{onBack:()=>void;onQuiz:()=>void;onFlash
             (PDF {deep.figure.pdfPage}. oldal). Forrás: Líceum Kiadó.
           </figcaption>
         </figure>}
+       </section>}
+       {advanced && <section className="mb-7 rounded-2xl border border-sky-200 bg-sky-50/35 p-5 md:p-6" aria-label="Részletes módszertani esettanulmány">
+        <p className="text-xs font-semibold tracking-wider uppercase text-sky-800 mb-2">További részletes egyetemi feldolgozás</p>
+        <h3 className="font-serif-cormorant font-semibold text-2xl md:text-3xl mb-4">Módszertani magyarázat és alkalmazás</h3>
+        {advanced.interpretation.map((paragraph,i)=><p key={i} className="text-sm md:text-base leading-relaxed text-slate-700 mb-4">{paragraph}</p>)}
+        {advanced.visual && !missingImages.includes(advanced.visual.file) && <figure className="rounded-xl border border-sky-200 bg-white p-3 mb-5">
+         <img src={'/assets/pedagogy/'+advanced.visual.file}
+           alt={advanced.visual.alt} loading="lazy"
+           onError={()=>setMissingImages(prev=>[...prev,advanced.visual!.file])}
+           className="block w-full h-auto rounded-lg" />
+         <figcaption className="text-xs text-slate-600 mt-2">{advanced.visual.caption}</figcaption>
+        </figure>}
+        <div className="rounded-xl bg-white border border-sky-200 p-4 md:p-5">
+         <h4 className="font-semibold text-lg mb-2">Kipróbálható mikrotanítási forgatókönyv</h4>
+         <p className="text-sm text-slate-600 mb-3"><strong>Korosztály:</strong> {advanced.classroom.group} · <strong>Időkeret:</strong> {advanced.classroom.duration}</p>
+         <p className="text-sm md:text-base text-slate-700 mb-4"><strong>Megfigyelhető cél:</strong> {advanced.classroom.objective}</p>
+         <ol className="space-y-3">
+          {advanced.classroom.steps.map((step,i)=><li key={i} className="pl-4 border-l-2 border-indigo-300">
+           <h5 className="font-semibold text-sm text-indigo-900">{step.phase}</h5>
+           <p className="text-sm text-slate-700 mt-1">{step.action}</p>
+           <p className="text-xs text-slate-600 mt-1"><strong>Mit figyeljünk meg?</strong> {step.evidence}</p>
+          </li>)}
+         </ol>
+        </div>
+        <div className="grid md:grid-cols-2 gap-4 mt-4">
+         <div className="rounded-xl bg-white border border-sky-100 p-4">
+          <h4 className="font-semibold mb-2 text-sm">Differenciálás</h4>
+          <ul className="list-disc pl-5 text-sm text-slate-700 space-y-2">{advanced.classroom.differentiation.map((tip,i)=><li key={i}>{tip}</li>)}</ul>
+         </div>
+         <div className="rounded-xl bg-white border border-sky-100 p-4">
+          <h4 className="font-semibold mb-2 text-sm">Értékelés és bizonyíték</h4>
+          <ul className="list-disc pl-5 text-sm text-slate-700 space-y-2">{advanced.classroom.assessment.map((tip,i)=><li key={i}>{tip}</li>)}</ul>
+         </div>
+        </div>
+        <p className="text-xs text-slate-600 mt-4">{advanced.researchConnection} A forgatókönyv saját készítésű tanítási példa, nem szó szerinti könyvrészlet.</p>
+        <a href={'https://publikacio.uni-eszterhazy.hu/5286/1/%C3%89nek_zene_tant%C3%A1rgypedag%C3%B3gia.pdf#page='+String(Number.parseInt(unit.page,10))}
+          target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 mt-3 text-sm font-medium text-indigo-700 hover:underline"
+          aria-label={unit.title+' – eredeti egyetemi forrás megnyitása a kapcsolódó oldalon'}>
+          Eredeti jegyzet kapcsolódó oldalának megnyitása <ExternalLink size={14}/>
+        </a>
        </section>}
        {PEDAGOGY_WORKSHOPS.filter(item=>item.id===unit.id).map(workshop=><section key={workshop.id}
         className="mb-7 rounded-xl border border-indigo-200 bg-indigo-50/30 p-5">

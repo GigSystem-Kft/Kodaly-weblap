@@ -40,7 +40,7 @@ export const DEEP_PEDAGOGY_LESSONS: DeepPedagogyLesson[]=[
   'A jó óravázlat a tevékenységek időkerete mellett a tanulói cselekvéseket is tartalmazza: mikor figyelnek, mikor énekelnek, mikor tapasztalnak új elemet és mikor alkalmazzák önállóan. A zenemű teljes formáját, a dalok karakterét és az értékelés pedagógiai tapintatát az időbeosztás közben sem szabad elveszíteni.'
  ],lessonPlan:['Készíts elő hangszert, kottát, teret és jelzőeszközöket.','Vezess be rövid, pontos kezdő éneklést.','Helyezz el egy új ismeretet a már ismert hangzó anyagba.','Váltogasd a közös, páros és egyéni gyakorlást.','Zárj közös énekkel és rövid önértékeléssel.'],
  pitfalls:['Az óra puszta feladatlistává válik, zenei összefüggés nélkül.','Nincs előkészített kezdőhang vagy egyértelmű indítójel.'],
- figure:{file:'enekes-koszones.png',caption:'Énekes köszönés: eredeti kottakép a kézikönyvből',pdfPage:37,printPage:35}},
+ figure:{file:'enekes-koszones.png',caption:'Énekes köszönés: eredeti kottakép a kézikönyvből',pdfPage:35,printPage:35}},
  {unitId:'hangkepzes',
  explanation:[
   'A hangképzési gyakorlatok értéke nem a bonyolultságukban, hanem abban van, hogy röviden és kíméletesen felkészítik a gyermekhangot a közös éneklésre. A kényelmes hangterjedelem, az oldott testtartás és a természetes levegővétel megfigyelése fontosabb a hang erősségénél.',
@@ -71,7 +71,7 @@ export const DEEP_PEDAGOGY_LESSONS: DeepPedagogyLesson[]=[
   'A feladatok nehézsége szabályozható a ritmuskészlet, a tempó, az emlékezetben tartandó hossz és a mozgásos kíséret szerint. Egy összetett ritmusképletet célszerű előbb közösen megszólaltatni, majd csoportoknak vagy egyéneknek átadni. A hiba javítása előtt meg kell találni, hogy a mérő, az olvasás vagy a memória okozza-e az elakadást.'
  ],lessonPlan:['Mutass be három rövid, ismert képletből álló ritmussort.','Hangoztassátok mérőre tapssal.','Egy egységet takarj le, és kérd annak emlékezetből pótlását.','Kapcsold össze a sorokat folyamatos ritmuskígyóvá.','Kérj önálló ritmusváltozatot az ismert készletből.'],
  pitfalls:['A tempó minden körben nő, ezért a pontosság romlik.','A vizuális jelölés fontosabbá válik a hangzó ritmusnál.'],
- figure:{file:'ritmuskigyo.png',caption:'Ritmuskígyó: kottás módszertani példa a könyvből',pdfPage:87,printPage:85}},
+ figure:{file:'ritmuskigyo.png',caption:'Ritmuskígyó: kottás módszertani példa a könyvből',pdfPage:87,printPage:87}},
  {unitId:'dallamfej',
  explanation:[
   'A dallami készségfejlesztés a hangmagasságviszonyok folyamatos észlelésére épül. Az énekelt dallamvisszhang, a dallamhibák felismerése, a kézjelekkel követett hangmozgás és a belső hallási feladat eltérő összetevőket fejleszt. A tanító csak akkor növelje a hangterjedelmet, ha a kisebb hangkészlet biztonságossá vált.',
@@ -84,14 +84,14 @@ export const DEEP_PEDAGOGY_LESSONS: DeepPedagogyLesson[]=[
   'Dallamolvasásnál a kézjel és a szolmizáció a relatív hangmagassági viszonyok felidézését segíti. Az ötvonalas kotta bevezetését differenciálni kell; a hangok helye és az ismert dallam belső hangzása együtt váljon biztossá. Az írásbeli diktálás ne puszta memóriateszt legyen, hanem hallási értelmezést követő rögzítés.'
  ],lessonPlan:['Hangozzon el ritmusrészlet, amit a tanulók már ismernek.','Azonosítsák a kottaképen és olvassák ritmusnévvel.','Tartsák a mérőt és hangoztassák el újra.','Ábrázolják rövid jelöléssel vagy hiányos kotta kiegészítésével.','A lejegyzést visszahangoztatással ellenőrizzék.'],
  pitfalls:['A hangsúly teljesen a grafikus pontosságra kerül a hallás rovására.','Belső hallás nélkül kell ismeretlen dallamot ötvonalas kottáról olvasni.'],
- figure:{file:'ritmusolvasas.png',caption:'Ritmusolvasás, dallamolvasás: a könyv eredeti kottás szemléltető anyaga',pdfPage:101,printPage:99}},
+ figure:{file:'ritmusolvasas.png',caption:'Ritmusolvasás, dallamolvasás: a könyv eredeti kottás szemléltető anyaga',pdfPage:101,printPage:101}},
  {unitId:'alkotas',
  explanation:[
   'Az alkotó zenei tevékenységben a gyermek a tanult készlet elemeit nemcsak felismeri, hanem új sorrendben, új ritmusban vagy új dallamként használja. A ritmuskérdés–válasz, a rövid gyermekvers megzenésítése, a ritmuslánc és az adott hangkészletű dallamfolytatás fokozatos szabadságot ad. A kötöttség ebben az esetben nem az alkotás ellentéte, hanem segítő kerete.',
   'Közös improvizáció után érdemes az elkészült megoldást visszahallgatni vagy megismételni. Egy tanuló ritmusát a társa folytathatja, a csoport pedig dönthet két változat között. Az értékelés középpontjában az előzetes zenei szabályok követése, a felismerhető forma és a kreatív döntés állhat.'
  ],lessonPlan:['Adj meg rövid ritmikai vagy pentaton dallami hangkészletet.','Mutass be egy kérdés–válasz mintát.','Kérj tanulói saját folytatást egyetlen feltétellel.','Próbáljátok ki egymás ötleteit csoportban.','Az elkészült formát ismételjétek és értékeljétek közösen.'],
  pitfalls:['Túl sok szabály akadályozza az önálló döntést.','Az improvizációt kizárólag a tanári mintával való egyezés alapján értékeljük.'],
- figure:{file:'ritmusalkotas.png',caption:'Kreatív ritmikai feladatok: kottás példák a kötetből',pdfPage:114,printPage:112}},
+ figure:{file:'ritmusalkotas.png',caption:'Kreatív ritmikai feladatok: kottás példák a kötetből',pdfPage:114,printPage:114}},
  {unitId:'zenehallgatas',
  explanation:[
   'A zenehallgatás tanításához érdemes rövid, konkrét és egyértelmű megfigyelési szempontot kijelölni. A gyermek először például a hangszerek váltakozását követi, majd újabb meghallgatásnál a visszatérő témát vagy a dinamika változását. A szerző és a mű keletkezésének ismertetése önmagában nem helyettesíti a zenei figyelmet.',

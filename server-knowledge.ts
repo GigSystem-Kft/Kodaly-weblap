@@ -12,6 +12,7 @@ import { FOUNDATIONS_GUIDES } from './src/data/musicFoundationsGuide';
 import { CREATIVE_WORKSHOPS, PEDAGOGY_WORKSHOPS } from './src/data/hungarianDidacticWorkshops';
 import { PEDAGOGY_SOURCE, PEDAGOGY_UNITS } from './src/data/musicPedagogy';
 import { DEEP_PEDAGOGY_LESSONS } from './src/data/musicPedagogyDeep';
+import { ADVANCED_PEDAGOGY_UNITS } from './src/data/musicPedagogyAdvanced';
 import { CREATIVE_PRACTICES, CREATIVE_SOURCE } from './src/data/creativeEducation';
 import { MUSIC_HISTORY } from './src/data/musicHistory';
 import { HISTORY_WORKSHOPS } from './src/data/musicHistoryWorkshops';
@@ -304,6 +305,29 @@ function buildIndex(): KnowledgeChunk[] {
         piece,'lesson'
       );
       if (chunk) entries.push(chunk);
+    }
+  }
+  // New independently written teaching cases remain searchable locally.
+  // This is NOT a copy or export of the original Kelemen PDF.
+  for (const advanced of ADVANCED_PEDAGOGY_UNITS) {
+    const unit=PEDAGOGY_UNITS.find(x=>x.id===advanced.unitId);
+    if (!unit) continue;
+    const sections=[
+      ['Kibővített didaktikai értelmezés', advanced.interpretation.join('\n\n')],
+      ['Kipróbálható mikrotanítás', [
+        advanced.classroom.group,advanced.classroom.duration,advanced.classroom.objective,
+        ...advanced.classroom.steps.flatMap(step=>[step.phase,step.action,step.evidence]),
+        ...advanced.classroom.differentiation,...advanced.classroom.assessment
+      ].join('\n')]
+    ];
+    for (const [heading,text] of sections) {
+      for (const piece of splitLongText(text,1200)) {
+        const chunk=makeChunk(
+          'Zeneelméleti Műhely – saját tanárképzési módszertani példák, '+unit.page+' oldalhoz kapcsolódva',
+          '08. Ének-zene tantárgy-pedagógia / '+unit.title+' / '+heading,
+          piece,'lesson');
+        if (chunk) entries.push(chunk);
+      }
     }
   }
   const sources: { file: string; path: string }[] = [

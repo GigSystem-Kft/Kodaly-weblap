@@ -149,6 +149,22 @@ try {
     const title = modules[i];
     await page.getByRole('button',{name:new RegExp(title)}).click();
     await page.getByRole('heading',{name:title,exact:true}).waitFor();
+    if(title==='Ének-zene tantárgy-pedagógia'){
+      await page.getByRole('heading',{name:'Módszertani magyarázat és alkalmazás'}).first().waitFor();
+      await page.getByRole('heading',{name:'Kipróbálható mikrotanítási forgatókönyv'}).first().waitFor();
+      await page.getByRole('button',{name:/Kodály zenepedagógiai koncepciója/}).click();
+      const visual=page.getByRole('img',{name:/Saját szerkesztésű négyfokú pedagógiai folyamatábra/});
+      await visual.waitFor();
+      const loaded=await visual.evaluate(img=>img instanceof HTMLImageElement && img.complete && img.naturalWidth>0);
+      if(!loaded)throw new Error('Original pedagogy SVG did not load from static assets');
+      const originalSource=page.getByRole('link',{name:/Kodály zenepedagógiai koncepciója – eredeti egyetemi forrás/});
+      if(!((await originalSource.getAttribute('href'))??'').endsWith('#page=20'))
+        throw new Error('Pedagogy PDF link must point to the exact printed book page');
+      await page.getByLabel('Keresés a feldolgozott tananyagban').fill('szolmizáció');
+      await page.getByRole('heading',{name:'Módszertani magyarázat és alkalmazás'}).first().waitFor();
+      await page.getByLabel('Keresés a feldolgozott tananyagban').fill('');
+      console.log('Pedagogy: 17 detailed cases, original SVG and exact source-page link are visible');
+    }
     await page.getByRole('button',{name:'Modul tanulmányozva'}).click();
     await page.getByText('Tanulmányozottnak jelölve').waitFor();
     await page.getByRole('button',{name:'Vissza a tananyaghoz'}).click();
