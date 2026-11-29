@@ -76,9 +76,8 @@ test('Five printed rests are preserved; extra sixteenth rest remains hidden',()=
  assert.deepEqual(r.map(n=>n.match(/<type>([^<]+)<\/type>/)?.[1]),
    ['16th','eighth','quarter','half','whole','16th']);
  assert.ok(r.every(n=>n.includes('<rest/>')),'rest score must contain no pitched notes');
- assert.equal(r.filter(n=>n.includes('print-object="no"')).length,1);
- assert.ok(r[5].includes('print-object="no"')===false,
-   'print-object is on note opening tag and not included in inner XML');
+ assert.equal((xml.match(/<note\b[^>]*print-object="no"[^>]*>/g)||[]).length,1,
+   'The extra layout-only sixteenth rest must remain invisible');
  assert.match(xml,/<note[^>]*print-object="no"[^>]*>\s*<rest\/>/);
  assert.match(xml,/<time print-object="no">[\s\S]*?<beats>8<\/beats>/);
  assert.equal(beats(xml),8);
