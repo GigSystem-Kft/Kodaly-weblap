@@ -83,6 +83,16 @@ ensureTutorSearch(str_contains($readable,'szolmizációval') &&
     !str_contains($readable,'szol-') && !str_contains($readable,'œ') &&
     str_contains($readable,"A G-kulcs mutatja"),
     'OCR cleanup joins wrapped words, hides stave glyphs and retains factual prose');
+$contentsPage="TARTALOM\nZENEI ÁBÉCÉ  ".str_repeat('�',100)."  11\nHANGKÖZÖK  ".str_repeat('�',120)."  27\n";
+$contentsClean=tutorTextbookReadableText($contentsPage);
+ensureTutorSearch(str_contains($contentsClean,'ZENEI ÁBÉCÉ') &&
+    str_contains($contentsClean,'HANGKÖZÖK') &&
+    !str_contains($contentsClean,'��'),
+    'Corrupt grade-6 table of contents dot leaders do not overwhelm search excerpts');
+$privateUseLine="Dallampélda: G–A–H\n".str_repeat("\u{E050}",4)."\nÉnekelj tisztán!";
+ensureTutorSearch(!str_contains(tutorTextbookReadableText($privateUseLine),"\u{E050}") &&
+    str_contains(tutorTextbookReadableText($privateUseLine),'Énekelj tisztán!'),
+    'Private-use music-font glyphs stay out of prose answer excerpts');
 ensureTutorSearch(tutorTextbookReadableText('szolmizáció (dó–ré–mi)')==='szolmizáció (dó–ré–mi)',
     'OCR cleanup does not erase ordinary musical terminology');
 $ocrFixture=[['source'=>'Oktatási Hivatal – Énekeskönyv 6. osztály (OH-ENZ06TA)',
