@@ -29,6 +29,68 @@ function musicBriefRequested(string $question): bool {
 function musicKnownAnswer(string $question): ?string {
     $q = musicNormalize($question);
     $short = musicBriefRequested($question);
+    // Tested real learner questions. Each explanation is checked against the
+    // first-party 1.2 / 2.1 lesson. They require no external generative model
+    // and must not be replaced by irrelevant second OCR snippets.
+    $gClef=preg_match('/\b(?:g[\s-]*kulcs|hegedu[\s-]*kulcs|violin[\s-]*kulcs)[a-z]*\b/u',$q)===1;
+    $fClef=preg_match('/\b(?:f[\s-]*kulcs|basszus[\s-]*kulcs)[a-z]*\b/u',$q)===1;
+    if ($gClef && $fClef) {
+        return 'A **G-kulcs (violinkulcs)** a vonalrendszer **második vonalán** jelöli '
+            . 'az **egyvonalas G′** hangot. Az **F-kulcs (basszuskulcs)** a '
+            . '**negyedik vonalon** jelöli a **kis f** hangot. A kulcs határozza meg, '
+            . 'milyen hangmagasságokat jelentenek ugyanazok a vonalak és vonalközök. '
+            . 'A G-kulcsot gyakran a magasabb, az F-kulcsot a mélyebb fekvésű '
+            . 'szólamok lejegyzésére használjuk. **Példa:** az egyvonalas C′ '
+            . 'a G-kulcsban az alsó első segédvonalon, az F-kulcsban a felső '
+            . 'első segédvonalon található. '
+            . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok, '
+            . 'zenei kulcsok és kottaolvasás._';
+    }
+    if ($gClef || $fClef) {
+        return $gClef
+            ? 'A **G-kulcs (violinkulcs)** a kotta **második vonalán** jelöli az '
+                . '**egyvonalas G′** hangot. Az öt vonal hangjai alulról: '
+                . 'E′–G′–H′–D″–F″. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok és kottaolvasás._'
+            : 'Az **F-kulcs (basszuskulcs)** a kotta **negyedik vonalán** jelöli '
+                . 'a **kis f** hangot. Az öt vonal hangjai alulról: '
+                . 'nagy G–nagy H–kis d–kis f–kis a. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok és kottaolvasás._';
+    }
+    if (preg_match('/\b(?:abszolut\s+hangnev[a-z]*|torzshangnev[a-z]*)\b/u',$q)===1) {
+        return $short
+            ? 'Az **abszolút hangnevek** a zenei hangokat jelölik. A magyar '
+                . 'törzshangnevek: **C, D, E, F, G, A, H**. A konkrét '
+                . 'hangmagasságot az oktáv megadásával különböztetjük meg. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 2.1 Abszolút hangok és kottaolvasás._'
+            : 'Az **abszolút hangnevek** a zenei hangok hangmagassági '
+                . 'osztályait nevezik meg. A magyar törzshangnevek: '
+                . '**C, D, E, F, G, A, H**. A konkrét hangmagassághoz '
+                . 'az **oktávfekvés** is hozzátartozik: például '
+                . '**C′** és **C″** egy oktávra vannak egymástól. '
+                . 'A relatív szolmizációban a **dó** helye változhat '
+                . 'a hangnemmel, az abszolút hangnév viszont '
+                . 'az adott hang neve marad. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, '
+                . '2.1 Abszolút hangok, zenei kulcsok és kottaolvasás; '
+                . '3.1 Relatív szolmizáció és transzponálás._';
+    }
+    if (preg_match('/\bszinkop[a-z]*\b/u',$q)===1 &&
+        preg_match('/\b(?:labdajatek|jatek|gyakorlat|foglalkozas|tanit|nevel|mozgas)[a-z]*\b/u',$q)!==1) {
+        return $short
+            ? 'A **szinkópa** hangsúlyeltolódással járó ritmikai jelenség. '
+                . 'Gyakori ritmusképlete: **ti–tá–ti (nyolcad–negyed–nyolcad)**. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 1.2 Ritmusképletek._'
+            : 'A **szinkópa** olyan ritmikai jelenség, amelyben a hangsúly '
+                . 'a szabályos metrikai súlyrendhez képest eltolódik, '
+                . 'gyakran egy gyengébb helyre kerül. '
+                . 'Ismert gyakorlóképlete a **ti–tá–ti**, vagyis '
+                . '**nyolcad–negyed–nyolcad**. A középső, hosszabb '
+                . 'érték összekapcsolja a két rövidebbet; a hatást '
+                . 'a zenei környezet és a metrikai elhelyezés is meghatározza. '
+                . '_Forrás: Zeneelméleti Műhely – Tananyag, 1.2 Ritmusképletek._';
+    }
+
     // A-20: answer these whole-concept comparisons with reviewed teaching facts
     // rather than letting a generic "kvint" match swallow a comparison.
     if (preg_match('/\\b(tiszta|tiszta\\s+kvint[a-z]*)\\b/u', $q)
