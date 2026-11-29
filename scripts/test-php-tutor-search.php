@@ -54,6 +54,78 @@ $bookSearch=[
 ensureTutorSearch(count(rankLessons('mondj valamit az abszolút hangnevekről',$bookSearch))===1 &&
     str_contains(rankLessons('mondj valamit az abszolút hangnevekről',$bookSearch)[0]['label'],'11. PDF-oldal'),
     'find exact original textbook page for inflected Hungarian prompt');
+// C: curated concept aliases must retrieve the SAME musical fact without
+// conflating notation, interval, collection-size or chord terminology.
+ensureTutorSearch(searchTerms('Mi a G-kulcs?')===searchTerms('Mi a hegedűkulcs?')
+  && searchTerms('Mi a violinkulcs?')===searchTerms('Mi a G-kulcs?'),
+  'hegedűkulcs / violin kulcs / G-kulcs are equivalent');
+ensureTutorSearch(searchTerms('Mi az F-kulcs?')===searchTerms('Mi a basszuskulcs?'),
+  'basszuskulcs and F-kulcs are equivalent');
+ensureTutorSearch(searchTerms('Mi a triád?')===searchTerms('Mi a hármashangzat?'),
+  'triád and hármashangzat are equivalent');
+ensureTutorSearch(searchTerms('harmonikus moll')===searchTerms('összhangzatos moll')
+  && searchTerms('melodikus moll')===searchTerms('dallamos moll'),
+  'exact minor-scale variant aliases resolve consistently');
+ensureTutorSearch(searchTerms('Mi a G-kulcs?')!==searchTerms('Mi az F-kulcs?') &&
+  searchTerms('pentaton')!==searchTerms('pentachord') &&
+  searchTerms('triton')!==searchTerms('trichord') &&
+  searchTerms('harmonikus moll')!==searchTerms('dallamos moll'),
+  'unrelated but superficially similar theory concepts stay distinct');
+$clefEntries=[
+ ['source'=>'Hangkészlet','label'=>'G-kulcs – violinkulcs',
+  'text'=>'A violinkulcs a második vonalon az egyvonalas G hang helyét jelöli.'],
+ ['source'=>'Hangkészlet','label'=>'F-kulcs – basszuskulcs',
+  'text'=>'A basszuskulcs a negyedik vonalon a kis f hang helyét jelöli.'],
+ ['source'=>'Egyéb','label'=>'Általános kulcsok',
+  'text'=>'Egy kulcs segítségével több hangot lehet elnevezni.']
+];
+foreach (['G-kulcs','hegedűkulcs','violin kulcs'] as $term) {
+ $hits=rankLessons('Mi a '.$term.'?', $clefEntries);
+ ensureTutorSearch(count($hits)>0 &&
+    str_contains((string)$hits[0]['label'],'G-kulcs'),
+    'G clef concept is unambiguously ranked: '.$term);
+ ensureTutorSearch(rankLessons($term,[$clefEntries[1]])===[],
+    'G clef does not misidentify the F clef: '.$term);
+}
+foreach (['F-kulcs','basszuskulcs'] as $term) {
+ $hits=rankLessons('Mi a '.$term.'?', $clefEntries);
+ ensureTutorSearch(count($hits)>0 &&
+    str_contains((string)$hits[0]['label'],'F-kulcs'),
+    'F clef concept is unambiguously ranked: '.$term);
+ ensureTutorSearch(rankLessons($term,[$clefEntries[0]])===[],
+    'F clef does not misidentify the G clef: '.$term);
+}
+// Broad parent chapter label must not outrank a specific definition.
+$chapterEntries=[
+ ['source'=>'Zeneelméleti Műhely – Tananyag',
+  'label'=>'Dúr és moll hangsorok, hármashangzatok / 5.1 Dúr hangsorok',
+  'text'=>'A dúr hangsor hét hangja és előjegyzései.'],
+ ['source'=>'Zeneelméleti Műhely – Tananyag',
+  'label'=>'Dúr és moll hangsorok, hármashangzatok / 5.3 Hármashangzatok',
+  'text'=>'A hármashangzat két egymásra épített tercből áll.']
+];
+ensureTutorSearch(str_contains(rankLessons('Mit jelent a hármashangzat?',$chapterEntries,1)[0]['label'],'5.3'),
+  'specific 5.3 theory definition outranks broad parent chapter title');
+$relevance=[
+ ['source'=>'Jegyzet','label'=>'41. oldal',
+  'text'=>'A hangsorokat gyakoroljuk abszolút hangnevekkel.'],
+ ['source'=>'Énekeskönyv','label'=>'11. PDF-oldal',
+  'text'=>'A zenei hangokat relatív szolmizációval és abszolút hangnevekkel azonosítjuk.']
+];
+ensureTutorSearch(str_contains(rankLessons('Abszolút hangnevek',$relevance,1)[0]['label'],'11. PDF-oldal'),
+  'explanatory source outranks incidental keyword appearance');
+$chunks=[
+ ['source'=>'Tananyag','label'=>'Ritmus / Szinkópa',
+  'text'=>'A szinkópa hangsúlyeltolódást eredményez.'],
+ ['source'=>'Tananyag','label'=>'Ritmus / Szinkópa / 2. részlet',
+  'text'=>'Szinkópa: az ütem gyenge részére kerül a hangsúly.'],
+ ['source'=>'Szókártyák','label'=>'Szinkópa',
+  'text'=>'A szinkópa hangsúlyeltolódás.']
+];
+$diverse=rankLessons('Szinkópa',$chunks,2);
+ensureTutorSearch(count($diverse)===2 &&
+  $diverse[0]['source']!==$diverse[1]['source'],
+  'multiple chunks of same lesson do not crowd out a second cited source');
 // A/B: source audit must describe the LIVE PHP index, not only the build inventory.
 // Private teacher uploads must never impersonate a built-in textbook.
 $sourceCoverage=tutorTextbookCoverage([

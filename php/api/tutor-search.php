@@ -23,6 +23,18 @@ function searchTerms(string $value): array {
         $text
     );
     if (!is_string($text)) return [];
+    // Curated musical aliases only; similar concepts must remain distinct.
+    // In particular: triton != trichord, pentaton != pentachord,
+    // and G-clef != F-clef, even when both contain the word "kulcs".
+    foreach ([
+        '/(?<![a-z0-9])(?:g[\s-]*kulcs|hegedukulcs|violin[\s-]*kulcs)(?:okrol|ok|rol|ban|ben|bol|nak|hoz|hez|ot|ra|al)?(?![a-z0-9])/u' => ' violinkulcs ',
+        '/(?<![a-z0-9])(?:f[\s-]*kulcs|basszus[\s-]*kulcs)(?:okrol|ok|rol|ban|ben|bol|nak|hoz|hez|ot|ra|al)?(?![a-z0-9])/u' => ' basszuskulcs ',
+        '/(?<![a-z0-9])(?:harmashangzat|triad)(?:okrol|ok|rol|ban|ben|bol|nak|hoz|hez|ot|ra)?(?![a-z0-9])/u' => ' harmashangzat ',
+        '/(?<![a-z0-9])(?:osszhangzatos[\s-]+moll|harmonikus[\s-]+moll)(?![a-z0-9])/u' => ' harmonikusmoll ',
+        '/(?<![a-z0-9])(?:melodikus[\s-]+moll|dallamos[\s-]+moll)(?![a-z0-9])/u' => ' dallamosmoll ',
+    ] as $pattern=>$canonical) {
+        $text=preg_replace($pattern,$canonical,$text) ?? $text;
+    }
     // Keep concepts, not the grammar surrounding a question.
     $stop = ['hogy','milyen','ennek','annak','vagy','amit','ezek','azok','egy',
         'van','nem','kerlek','roviden','tomoren','lenyegretoro','mondanal',
@@ -185,45 +197,93 @@ function tutorTextbookCoverage(array $entries): array {
 function searchLessons(string $question, int $limit=4): array {
     return rankLessons($question, knowledgeEntries(), $limit);
 }
+/**
+ * Rank explanatory passages above incidental keyword mentions. This is a
+ * deterministic relevance heuristic, not a generated answer. The original
+ * text, its source identity and textbook page attribution are preserved.
+ */
+function tutorEvidenceSentenceScore(string $body,array $tokens): int {
+    if (!$tokens) return 0;
+    $text=preg_replace('/\s+/u',' ',$body) ?? $body;
+    $sentences=preg_split('/(?<=[.!?])\s+(?=\p{Lu})/u',$text) ?: [$text];
+    $best=0;
+    foreach (array_slice($sentences,0,45) as $sentence) {
+        $terms=searchTerms($sentence);
+        $match=0;
+        foreach ($tokens as $token) {
+            foreach ($terms as $word) {
+                if (tutorTermMatch($token,$word)) { $match++; break; }
+            }
+        }
+        if (!$match) continue;
+        $value=($match===count($tokens) ? 6 : 1);
+        if (preg_match('/\b(?:jelol\w*|azonosit\w*|nevez\w*|jelent\w*|szemleltet\w*|all\w*)\b/u',
+            implode(' ',searchTerms($sentence)))===1) $value+=3;
+        if (mbSafeLength($sentence)>400) $value-=2;
+        $best=max($best,$value);
+    }
+    return $best;
+}
 function rankLessons(string $question, array $entries, int $limit=4): array {
     $tokens=searchTerms($question);
-    if (!$tokens) return [];
+    if (!$tokens || $limit<1) return [];
     $hits=[];
     foreach ($entries as $entry) {
         if (!is_array($entry) || !isset($entry['text'],$entry['source'],$entry['label'])) continue;
-        $labelWords=searchTerms((string)$entry['label']);
+        $label=(string)$entry['label'];
+        $labelWords=searchTerms($label);
+        // Long course labels include a common parent chapter title. Score
+        // the most specific subchapter or entry separately.
+        $parts=explode(' / ',$label);
+        $leafWords=searchTerms((string)end($parts));
         $body=(string)$entry['text'];
-        if(tutorIsTextbookSource((string)($entry['source']??'')))
+        if (tutorIsTextbookSource((string)($entry['source']??'')))
             $body=tutorTextbookReadableText($body);
         $bodyWords=searchTerms($body);
-        $labelSet=array_fill_keys($labelWords,true);
-        $bodySet=array_fill_keys($bodyWords,true);
-        $matched=0; $labelMatched=0;
+        $matched=0; $labelMatched=0; $leafMatched=0;
         foreach($tokens as $token) {
-            $isMatch=false;
+            $inLabel=false;
             foreach ($labelWords as $word) {
-                if (tutorTermMatch($token,$word)) {
-                    $labelMatched++; $isMatch=true; break;
-                }
+                if (tutorTermMatch($token,$word)) {$labelMatched++;$inLabel=true;break;}
             }
-            if (!$isMatch) foreach($bodyWords as $word) {
-                if (tutorTermMatch($token,$word)) {
-                    $isMatch=true; break;
-                }
+            foreach ($leafWords as $word) {
+                if (tutorTermMatch($token,$word)) {$leafMatched++;break;}
             }
-            if ($isMatch) $matched++;
+            $inBody=false;
+            foreach ($bodyWords as $word) {
+                if (tutorTermMatch($token,$word)) {$inBody=true;break;}
+            }
+            if ($inLabel || $inBody) $matched++;
         }
         if ($matched===0) continue;
-        // One concrete concept is enough. Multi-concept questions need broad coverage.
+        // An answer to a multi-concept question must cover its concepts,
+        // not match only a generic word.
         if (count($tokens)>1 && $matched/count($tokens)<0.6) continue;
-        $score=$matched*3 + $labelMatched*7;
+        $score=$matched*6 + $labelMatched*3 + $leafMatched*6;
+        if ($leafMatched===count($tokens)) $score+=8;
         if (($entry['source']??'')==='Zeneelméleti Műhely – Tananyag') $score+=2;
-        // Penalize long source passages that only incidentally mention a term.
-        if ($labelMatched===0 && strlen((string)$entry['text'])>1600) $score-=2;
-        $hits[]=['score'=>$score,'entry'=>$entry];
+        $score+=tutorEvidenceSentenceScore($body,$tokens);
+        if ($labelMatched===0 && mbSafeLength($body)>1600) $score-=3;
+        $hits[]=['score'=>$score,'entry'=>$entry,'position'=>count($hits)];
     }
-    usort($hits,static fn($a,$b)=>$b['score'] <=> $a['score']);
-    return array_slice(array_map(static fn($v)=>$v['entry'],$hits),0,$limit);
+    usort($hits,static fn($a,$b)=>($b['score']<=>$a['score']) ?: ($a['position']<=>$b['position']));
+    // Do not fill all three answer slots with numbered chunks from the
+    // same lesson when other relevant sources are available.
+    $result=[];$seen=[];$leftovers=[];
+    foreach ($hits as $hit) {
+        $entry=$hit['entry'];
+        $section=preg_replace('/ \/ \d+\. r[eé]szlet$/u','',(string)$entry['label']) ?? (string)$entry['label'];
+        $key=(string)($entry['sourceId']??$entry['source'])."\0".$section;
+        if (isset($seen[$key])) {$leftovers[]=$entry;continue;}
+        $seen[$key]=true;
+        $result[]=$entry;
+        if (count($result)>=$limit) return $result;
+    }
+    foreach($leftovers as $entry) {
+        $result[]=$entry;
+        if (count($result)>=$limit) break;
+    }
+    return $result;
 }
 function lessonReply(array $hits, string $question, bool $short=false): string {
     $tokens=searchTerms($question);
