@@ -8,6 +8,7 @@ import { FOUNDATIONS_GUIDES } from '../src/data/musicFoundationsGuide';
 import { CREATIVE_WORKSHOPS, PEDAGOGY_WORKSHOPS } from '../src/data/hungarianDidacticWorkshops';
 import { PEDAGOGY_SOURCE, PEDAGOGY_UNITS } from '../src/data/musicPedagogy';
 import { DEEP_PEDAGOGY_LESSONS } from '../src/data/musicPedagogyDeep';
+import { ADVANCED_PEDAGOGY_UNITS } from '../src/data/musicPedagogyAdvanced';
 import { CREATIVE_SOURCE, CREATIVE_PRACTICES } from '../src/data/creativeEducation';
 import { MUSIC_HISTORY } from '../src/data/musicHistory';
 import { HISTORY_WORKSHOPS } from '../src/data/musicHistoryWorkshops';
@@ -256,6 +257,27 @@ for (const deep of DEEP_PEDAGOGY_LESSONS) {
     text: [...deep.explanation, 'Tanítási folyamat: '+deep.lessonPlan.join(' '),
       'Elkerülendő hibák: '+deep.pitfalls.join(' '),
       'Forrás: '+PEDAGOGY_SOURCE.originalUrl].join('\\n\\n')
+  });
+}
+// Pedagogical case studies are first-party original didactic examples;
+ // they are indexed locally, but are NOT licensed original book excerpts
+ // and are not marked contextApproved for automatic Gemini forwarding.
+for (const advanced of ADVANCED_PEDAGOGY_UNITS) {
+  const unit=PEDAGOGY_UNITS.find(x=>x.id===advanced.unitId);
+  if (!unit) continue;
+  const text=[
+    ...advanced.interpretation,
+    'Iskolafok és időkeret: '+advanced.classroom.group+', '+advanced.classroom.duration,
+    'Fejlesztési cél: '+advanced.classroom.objective,
+    ...advanced.classroom.steps.map(s=>s.phase+': '+s.action+' Megfigyelhető: '+s.evidence),
+    'Differenciálás: '+advanced.classroom.differentiation.join(' '),
+    'Értékelés: '+advanced.classroom.assessment.join(' '),
+    'Kapcsolódás: '+advanced.researchConnection
+  ].join('\n\n');
+  entries.push({
+    source:'Zeneelméleti Műhely – önálló pedagógiai mintatanítás, Kelemen Judit (2019), '+unit.page+' oldal alapján',
+    label:'08. Ének-zene tantárgy-pedagógia / '+unit.title+' / Tanórai esettanulmány',
+    text
   });
 }
 const root = resolve('server-data');
