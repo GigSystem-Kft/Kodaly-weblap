@@ -37,7 +37,7 @@ export const HistoryEarGame:React.FC=()=>{
  const [correct,setCorrect]=useState(0);
  const answeredRef=useRef(false);
  const [supported,setSupported]=useState(true);
- const current=round[index];
+ const current=round[Math.min(index,round.length-1)];
  const period=MUSIC_HISTORY.find(p=>p.id===current.periodId);
  const classUnit=MUSIC_HISTORY_MASTERCLASS.find(p=>p.periodId===current.periodId);
  const choices=HISTORY_EAR_CHOICES[current.periodId];
