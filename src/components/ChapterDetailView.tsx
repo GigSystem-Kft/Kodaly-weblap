@@ -8,6 +8,7 @@ import { getFoundationsSubchapterGuide } from '../data/musicFoundationsSubchapte
 import { ImageLightbox } from './ImageLightbox';
 import { InteractiveMusicVisual } from './InteractiveMusicVisual';
 import { RhythmFiguresVisual } from './RhythmFiguresVisual';
+import { SzinkopaInteractiveLesson } from './SzinkopaInteractiveLesson';
 import { MeterExamplesVisual } from './MeterExamplesVisual';
 import { ChromaticScaleVisual } from './ChromaticScaleVisual';
 import { SolfegeScaleVisual } from './SolfegeScaleVisual';
@@ -241,8 +242,10 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
             </section>}
 
             {chapter.id === 'ritmus'
-              ? (currentSub.id === 'ritmuskepsz'
-                ? <RhythmFiguresVisual key={currentSub.id}/>
+              ? (currentSub.id === 'ritmus-szinkopa'
+                ? <SzinkopaInteractiveLesson key={currentSub.id} onOpenQuiz={() => onOpenQuiz(chapter.id)}/>
+                : currentSub.id === 'ritmuskepsz'
+                  ? <RhythmFiguresVisual key={currentSub.id}/>
                 : currentSub.id === 'ritmus-alapok'
                   ? <InteractiveMusicVisual key={currentSub.id} chapterId={chapter.id}/>
                   : currentSub.id === 'tempo-utem'
