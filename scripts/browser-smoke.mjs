@@ -128,6 +128,13 @@ try {
   await page.getByText(/Egyenletes nyolcadok – lejátszás indítva/).waitFor();
   await page.getByRole('button',{name:'Leállítás'}).click();
   await page.getByRole('button',{name:'Titkos ritmus lejátszása'}).click();
+  const blindPlaybackStatus=page.locator('#szinkopa-hallgasd [role="status"]');
+  await blindPlaybackStatus.getByText('Hangzó feladat – lejátszás indítva', {exact:false}).waitFor();
+  await page.getByRole('button',{name:'Újrahallgatom'}).click();
+  const replayMessage=(await blindPlaybackStatus.textContent())||'';
+  if(!replayMessage.startsWith('Hangzó feladat –') ||
+     replayMessage.includes('Szinkópa') || replayMessage.includes('Egyenletes nyolcadok'))
+    throw new Error('Blind ear exercise exposes its answer through audio status');
   if(await page.locator('input[name^="szinkopa-quiz-"]').count()!==12)
     throw new Error('1.2a knowledge check does not contain four three-choice questions');
   await checkAccessibility(page, 'szinkópa mintafejezet');
