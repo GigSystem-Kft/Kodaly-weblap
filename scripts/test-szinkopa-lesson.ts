@@ -43,6 +43,8 @@ test('mindkét MusicXML kotta érvényes kétnegyedes időértékű példát tar
       match => match[1] + match[2]
     );
     assert.deepEqual(renderedPitches, SZINKOPA_MUSIC_EXAMPLES[id].map(note => note.pitch));
+    // The ear test must distinguish durations and attacks, not a recognisable melody.
+    assert.ok(renderedPitches.every(pitch => pitch === 'G4'), 'Hallásfeladat: azonos hangmagasság szükséges');
     assert.equal(values.reduce((a,b) => a+b, 0), 960);
   }
 });
