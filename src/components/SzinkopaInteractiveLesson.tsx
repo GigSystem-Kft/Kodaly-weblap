@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { EngravedMusicXmlScore } from './EngravedMusicXmlScore';
 import { playNote, playRhythmFigure, stopRhythmPlayback } from '../utils/audio';
-import { rhythmFigurePattern } from '../utils/rhythmFigures';
-import { SZINKOPA_LESSON, szinkopaScoreMusicXml } from '../data/szinkopaLesson';
+import { SZINKOPA_LESSON, SZINKOPA_MUSIC_EXAMPLES, szinkopaScoreMusicXml } from '../data/szinkopaLesson';
 
 type PatternId = 'egyenletes-nyolcadok' | 'szinkopa';
 type QuizAnswers = Record<number, number>;
-const patterns: readonly {id: PatternId; label: string; caption: string; notesCount: number}[] = [
-  { id: 'egyenletes-nyolcadok', label: 'Egyenletes nyolcadok', caption: 'ti–ti ti–ti · ½ + ½ + ½ + ½', notesCount: 4 },
-  { id: 'szinkopa', label: 'Szinkópa', caption: 'ti–TÁ–ti · ½ + 1 + ½', notesCount: 3 }
+const patterns: readonly {id: PatternId; label: string; caption: string}[] = [
+  { id: 'egyenletes-nyolcadok', label: 'Egyenletes nyolcadok', caption: 'ti–ti ti–ti · ½ + ½ + ½ + ½' },
+  { id: 'szinkopa', label: 'Szinkópa', caption: 'ti–TÁ–ti · ½ + 1 + ½' }
 ];
 
 const cardClass = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-6';
@@ -36,7 +35,7 @@ export const SzinkopaInteractiveLesson: React.FC<{onOpenQuiz: () => void}> = ({o
   const play = (id: PatternId, concealed = false) => {
     stop();
     try {
-      const pitches = id === 'szinkopa' ? ['G4','A4','G4'] : ['G4','G4','G4','G4'];
+      const pitches = SZINKOPA_MUSIC_EXAMPLES[id].map(note => note.pitch);
       const playback = playRhythmFigure(id, bpm, metronome, pitches);
       playbackRef.current = playback.stop;
       // A blind listening round must never reveal the answer in visible or screen-reader status.
@@ -155,11 +154,12 @@ export const SzinkopaInteractiveLesson: React.FC<{onOpenQuiz: () => void}> = ({o
             <EngravedMusicXmlScore
               xml={szinkopaScoreMusicXml(item.id)}
               title={item.label + ', 2/4'}
-              notesCount={item.notesCount}
+              notesCount={SZINKOPA_MUSIC_EXAMPLES[item.id].length}
               activeIndex={activeNotes[item.id] ?? -1}
               onNoteClick={index=>{
                 setActiveNotes(previous=>({...previous,[item.id]:index}));
-                playNote(item.id==='szinkopa' && index===1?'A4':'G4',Math.round((index===1 && item.id==='szinkopa'?1:0.5)*60000/bpm));
+                const note = SZINKOPA_MUSIC_EXAMPLES[item.id][index];
+                if (note) playNote(note.pitch, Math.round((note.duration / 480) * 60000 / bpm));
               }} />
           </div>
           <p className="text-xs text-slate-600 mt-1">A kottafejekre kattintva vagy Enterrel egyenként is meghallgathatod a hangokat.</p>
