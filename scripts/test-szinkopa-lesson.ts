@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rhythmFigurePattern } from '../src/utils/rhythmFigures';
 import { MUSIC_CHAPTERS } from '../src/data/musicData';
-import { SZINKOPA_LESSON, szinkopaScoreMusicXml } from '../src/data/szinkopaLesson';
+import { SZINKOPA_LESSON, SZINKOPA_MUSIC_EXAMPLES, szinkopaScoreMusicXml } from '../src/data/szinkopaLesson';
 
 test('a szinkópa és az egyenletes nyolcadok ugyanazt a kétnegyedes mérőt töltik ki', () => {
   const steady = rhythmFigurePattern('egyenletes-nyolcadok', 60);
@@ -37,6 +37,12 @@ test('mindkét MusicXML kotta érvényes kétnegyedes időértékű példát tar
     const values = Array.from(xml.matchAll(/<duration>(\d+)<\/duration>/g), m => Number(m[1]));
     assert.equal(values.length, count);
     assert.deepEqual(values, durations);
+    assert.deepEqual(values, SZINKOPA_MUSIC_EXAMPLES[id].map(note => note.duration));
+    const renderedPitches = Array.from(
+      xml.matchAll(/<pitch><step>([A-G])<\/step><octave>([0-9])<\/octave><\/pitch>/g),
+      match => match[1] + match[2]
+    );
+    assert.deepEqual(renderedPitches, SZINKOPA_MUSIC_EXAMPLES[id].map(note => note.pitch));
     assert.equal(values.reduce((a,b) => a+b, 0), 960);
   }
 });
