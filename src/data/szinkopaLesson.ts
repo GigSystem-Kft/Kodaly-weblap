@@ -75,7 +75,7 @@ export const SZINKOPA_MUSIC_EXAMPLES = {
   ],
   'szinkopa': [
     {pitch:'G4',duration:240,type:'eighth'},
-    {pitch:'A4',duration:480,type:'quarter'},
+    {pitch:'G4',duration:480,type:'quarter'},
     {pitch:'G4',duration:240,type:'eighth'}
   ]
 } as const;
