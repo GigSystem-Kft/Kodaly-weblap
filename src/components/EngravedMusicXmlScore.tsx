@@ -81,7 +81,9 @@ export const EngravedMusicXmlScore:React.FC<{
     if(!alive)return;
     const svg=host.querySelector('svg');
     if(!svg)throw new Error('A MusicXML renderelése nem hozott létre SVG-kottát.');
-    svg.setAttribute('role','img');
+    // A hangjegyek önálló, billentyűzettel vezérelhető gombok: az SVG nem lehet
+    // role="img", mert a kép-szerep elrejti a belső interaktív elemeket.
+    svg.setAttribute('role','group');
     svg.setAttribute('aria-label',title+' – MusicXML kottakép');
     const noteGroups=Array.from(host.querySelectorAll('.vf-stavenote'));
     if(noteGroups.length!==notesCount)throw new Error('A kottakép és a hangok száma eltér ('+noteGroups.length+' / '+notesCount+').');
