@@ -7,7 +7,7 @@ import {FOUNDATIONS_SUBCHAPTER_IDS,getFoundationsSubchapterGuide} from '../src/d
 test('1.5 is merged into 1.3 without losing teaching content',()=>{
  const chapter=MUSIC_CHAPTERS.find(c=>c.id==='ritmus');
  assert.ok(chapter);
- assert.deepEqual(chapter.subchapters.map(s=>s.id),['ritmus-alapok','ritmuskepsz','tempo-utem']);
+ assert.deepEqual(chapter.subchapters.map(s=>s.id),['ritmus-alapok','ritmuskepsz','ritmus-szinkopa','tempo-utem']);
  assert.ok(!FOUNDATIONS_SUBCHAPTER_IDS.includes('metrum-hangsuly'));
  const merged=chapter.subchapters.find(s=>s.id==='tempo-utem')!;
  const lesson=merged.content.join(' ');
