@@ -33,13 +33,15 @@ export const SzinkopaInteractiveLesson: React.FC<{onOpenQuiz: () => void}> = ({o
   };
   useEffect(() => () => stopRhythmPlayback(), []);
 
-  const play = (id: PatternId) => {
+  const play = (id: PatternId, concealed = false) => {
     stop();
     try {
       const pitches = id === 'szinkopa' ? ['G4','A4','G4'] : ['G4','G4','G4','G4'];
       const playback = playRhythmFigure(id, bpm, metronome, pitches);
       playbackRef.current = playback.stop;
-      setAudioStatus((id === 'szinkopa' ? 'Szinkópa' : 'Egyenletes nyolcadok') + ' – lejátszás indítva (' + bpm + ' BPM).');
+      // A blind listening round must never reveal the answer in visible or screen-reader status.
+      const subject = concealed ? 'Hangzó feladat' : (id === 'szinkopa' ? 'Szinkópa' : 'Egyenletes nyolcadok');
+      setAudioStatus(subject + ' – lejátszás indítva (' + bpm + ' BPM).');
     } catch (error) {
       setAudioStatus(error instanceof Error ? error.message : 'A hang lejátszása nem sikerült.');
     }
@@ -55,7 +57,7 @@ export const SzinkopaInteractiveLesson: React.FC<{onOpenQuiz: () => void}> = ({o
     setEarTarget(target);
     setEarAnswered(false);
     setEarFeedback('Hallgasd meg, majd válaszolj!');
-    play(target);
+    play(target, true);
   };
   const answerEar = (choice: PatternId) => {
     if (!earTarget || earAnswered) return;
@@ -188,7 +190,7 @@ export const SzinkopaInteractiveLesson: React.FC<{onOpenQuiz: () => void}> = ({o
         <p className="text-sm text-slate-700 mb-3">Az egyenletes nyolcadokat vagy a szinkópát hallod? Próbálkozz több körben!</p>
         <div className="flex flex-wrap gap-2 mb-3">
           <button type="button" className={buttonClass} onClick={nextEar}>{earTarget?'Új hangzó feladat':'Titkos ritmus lejátszása'}</button>
-          {earTarget && <button type="button" className={outlineClass} onClick={()=>play(earTarget)}>Újrahallgatom</button>}
+          {earTarget && <button type="button" className={outlineClass} onClick={()=>play(earTarget, true)}>Újrahallgatom</button>}
         </div>
         <div className="flex flex-wrap gap-2">
           {patterns.map(p=><button type="button" key={p.id} className={outlineClass}
