@@ -636,6 +636,41 @@ try {
   const mobileFeedback = (await touch.getByRole('status').textContent())?.trim();
   if (!/^Helyes párosítás! 1 \/ \d+ pár megtalálva\.$/.test(mobileFeedback??''))
     throw new Error('Mobile matching touch did not register a correct pair: '+mobileFeedback);
+  // Mobile-specific release gate for the new native rhythm lesson.
+  await touch.getByRole('button',{name:/01\. Tananyag/}).tap();
+  await touch.getByRole('button',{name:'Kurzus indítása'}).tap();
+  await touch.getByRole('button',{name:/1\.2a A szinkópa/}).tap();
+  const mobileLesson=touch.locator('article[aria-label="Interaktív szinkópa mintafejezet"]');
+  await mobileLesson.getByRole('heading',{name:'2. Hallgasd meg, érezd a különbséget!'}).waitFor();
+  await mobileLesson.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobileLesson.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('Mobile Szinkópa is missing one or more OSMD scores');
+  const mobileBounds=await mobileLesson.boundingBox();
+  if(!mobileBounds || mobileBounds.x< -1 || mobileBounds.x+mobileBounds.width>392)
+    throw new Error('Mobile Szinkópa main content overflows viewport');
+  await mobileLesson.getByRole('button',{name:'Meghallgatom'}).last().tap();
+  await mobileLesson.getByText(/Szinkópa – lejátszás indítva/).waitFor();
+  await mobileLesson.getByRole('button',{name:'Titkos ritmus lejátszása'}).tap();
+  await mobileLesson.getByRole('button',{name:'Újrahallgatom'}).tap();
+  const blindOnMobile=await mobileLesson.locator('#szinkopa-hallgasd [role="status"]').textContent();
+  if(!blindOnMobile?.startsWith('Hangzó feladat –') ||
+     blindOnMobile.includes('Szinkópa') || blindOnMobile.includes('Egyenletes nyolcadok'))
+    throw new Error('Mobile blind rhythm reveals its answer');
+  await mobileLesson.getByRole('button',{name:'Egyenletes nyolcadok',exact:true}).tap();
+  await mobileLesson.getByText(/Halláspróba: \d+ helyes \/ 1 próbálkozás/).waitFor();
+  await mobileLesson.getByRole('button',{name:/Mit jelent a szinkópa/}).tap();
+  await mobileLesson.getByRole('button',{name:/Gyengébb metrikai helyen induló/}).waitFor();
+  await mobileLesson.getByRole('button',{name:'Következő'}).tap();
+  await mobileLesson.getByRole('button',{name:/Mi a magyar iskolai szinkópaképlet/}).waitFor();
+  await mobileLesson.getByRole('button',{name:'Nyújtott ritmus',exact:true}).tap();
+  await mobileLesson.getByRole('button',{name:'1½ + ½',exact:true}).tap();
+  await mobileLesson.getByText(/Helyes pár!/).waitFor();
+  for(const [index,value] of [[0,1],[1,0],[2,1],[3,1]])
+    await mobileLesson.locator('input[name="szinkopa-quiz-'+index+'"][value="'+value+'"]').check();
+  await mobileLesson.getByRole('button',{name:'Válaszok ellenőrzése'}).tap();
+  await mobileLesson.getByText('Eredmény: 4 / 4 helyes.').waitFor();
+  await checkAccessibility(touch, 'mobil szinkópa mintafejezet');
+  console.log('Mobile: Szinkópa notation, blind ear training, cards, matching and full self-check passed');
   await touchContext.close();
   console.log('Mobile: textbook menu and matching game respond to touch');
 
