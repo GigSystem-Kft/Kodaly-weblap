@@ -36,7 +36,8 @@ export const SzinkopaInteractiveLesson: React.FC<{onOpenQuiz: () => void}> = ({o
   const play = (id: PatternId) => {
     stop();
     try {
-      const playback = playRhythmFigure(id, bpm, metronome);
+      const pitches = id === 'szinkopa' ? ['G4','A4','G4'] : ['G4','G4','G4','G4'];
+      const playback = playRhythmFigure(id, bpm, metronome, pitches);
       playbackRef.current = playback.stop;
       setAudioStatus((id === 'szinkopa' ? 'Szinkópa' : 'Egyenletes nyolcadok') + ' – lejátszás indítva (' + bpm + ' BPM).');
     } catch (error) {
