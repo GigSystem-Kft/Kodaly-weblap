@@ -1,5 +1,5 @@
 /** Önálló, ismétlés nélküli ritmusképletek: kettő vagy egy negyed hosszúságban. */
-export type RhythmFigureId = 'nyujtott' | 'eles' | 'szinkopa' | 'triola';
+export type RhythmFigureId = 'nyujtott' | 'eles' | 'szinkopa' | 'triola' | 'egyenletes-nyolcadok';
 export type RhythmEvent = { startBeats: number; durationBeats: number; label: string };
 export type RhythmFigure = { id: RhythmFigureId; title: string; mnemonic: string; explanation: string; base: readonly RhythmEvent[]; lengthBeats: number };
 
@@ -16,7 +16,11 @@ export const RHYTHM_FIGURES: readonly RhythmFigure[] = [
 
 export function rhythmFigurePattern(id: RhythmFigureId, bpm=60) {
   if(!Number.isFinite(bpm) || bpm<=0 || bpm>240) throw new Error('Érvénytelen tempó.');
-  const figure=RHYTHM_FIGURES.find(f=>f.id===id);
+  // The comparison exercise shares the exact same Web Audio scheduling as the syncopation.
+  const figure=id==='egyenletes-nyolcadok'
+    ? { id, title:'Egyenletes nyolcadok', mnemonic:'TI–TI TI–TI', explanation:'Négy egyenlő nyolcad, két negyed alatt.', lengthBeats:2,
+        base:[0,0.5,1,1.5].map(startBeats=>({startBeats,durationBeats:0.5,label:'TI'})) }
+    : RHYTHM_FIGURES.find(f=>f.id===id);
   if(!figure)throw new Error('Ismeretlen ritmusképlet.');
   const beatSeconds=60/bpm;
   const events: RhythmEvent[]=figure.base.map(event=>({...event}));
