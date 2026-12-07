@@ -64,6 +64,15 @@ export const MUSIC_CHAPTERS: Chapter[] = [
         ]
       },
       {
+        id: 'ritmus-szinkopa',
+        title: '1.2a A szinkópa – interaktív mintafejezet',
+        summary: 'Hallásos felismerés, MusicXML-kotta, ritmusgyakorlatok és pedagógiai alkalmazás egy tanulási folyamatban.',
+        content: [
+          'Előismeret: egyenletes mérő, negyed és nyolcad hangértékek. Először hallgasd meg a két ritmust, és csak utána nézd meg a különbséget a kottában!',
+          'A szinkópa iskolai alapképlete a nyolcad–negyed–nyolcad. A gyengébb időhelyen induló középső hang átnyúlik a következő mérőütésre. A részletes, hatlépéses interaktív foglalkozás alább következik.'
+        ]
+      },
+      {
         id: 'tempo-utem',
         title: '1.3 Tempó, metrum, hangsúly és ütemmutatók',
         summary: 'A korábbi 1.3 és 1.5 teljes, összevont tananyaga: tempó, mérőlüktetés, súlyos/súlytalan ütések és egyszerű/összetett ütemek.',
