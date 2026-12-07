@@ -65,16 +65,29 @@ export const SZINKOPA_LESSON = {
   ]
 } as const;
 
+/** Egyetlen hiteles hanglista: kottakép, teljes lejátszás, kottafej-kattintás. */
+export const SZINKOPA_MUSIC_EXAMPLES = {
+  'egyenletes-nyolcadok': [
+    {pitch:'G4',duration:240,type:'eighth'},
+    {pitch:'G4',duration:240,type:'eighth'},
+    {pitch:'G4',duration:240,type:'eighth'},
+    {pitch:'G4',duration:240,type:'eighth'}
+  ],
+  'szinkopa': [
+    {pitch:'G4',duration:240,type:'eighth'},
+    {pitch:'A4',duration:480,type:'quarter'},
+    {pitch:'G4',duration:240,type:'eighth'}
+  ]
+} as const;
+
 /** Valódi, kétnegyedes MusicXML a közös OSMD-renderelő számára, illusztrációként. */
-export function szinkopaScoreMusicXml(id: 'egyenletes-nyolcadok' | 'szinkopa'): string {
-  const notes = id === 'szinkopa'
-    ? [{step:'G',duration:240,type:'eighth'},{step:'A',duration:480,type:'quarter'},{step:'G',duration:240,type:'eighth'}]
-    : Array.from({length:4},()=>({step:'G',duration:240,type:'eighth'}));
+export function szinkopaScoreMusicXml(id: keyof typeof SZINKOPA_MUSIC_EXAMPLES): string {
+  const notes = SZINKOPA_MUSIC_EXAMPLES[id];
   const rendered = notes.map((note,index) => {
     const beam = id === 'egyenletes-nyolcadok'
       ? '<beam number="1">' + (index%2===0?'begin':'end') + '</beam>'
       : '';
-    return '<note><pitch><step>'+note.step+'</step><octave>4</octave></pitch>'
+    return '<note><pitch><step>'+note.pitch.slice(0,-1)+'</step><octave>'+note.pitch.slice(-1)+'</octave></pitch>'
       +'<duration>'+note.duration+'</duration><type>'+note.type+'</type><stem>up</stem>'+beam+'</note>';
   }).join('');
   return '<?xml version="1.0" encoding="utf-8"?>'
