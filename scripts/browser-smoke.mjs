@@ -116,6 +116,23 @@ try {
     throw new Error('1.2 still has bottom illustration gallery');
   if (await page.getByRole('button',{name:'Válasz elrejtése'}).count()!==0)
     throw new Error('Self-check answer leaked to another subchapter');
+  // New native 1.2a lesson: the existing React navigation, MusicXML and
+  // Web Audio must work without navigating to a separate HTML page.
+  await page.getByRole('button',{name:/1\.2a A szinkópa/}).click();
+  await page.getByRole('heading',{name:'1.2a A szinkópa – interaktív mintafejezet',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'2. Hallgasd meg, érezd a különbséget!'}).waitFor();
+  await page.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await page.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2a did not render both MusicXML comparison scores');
+  await page.getByRole('button',{name:'Meghallgatom'}).first().click();
+  await page.getByText(/Egyenletes nyolcadok – lejátszás indítva/).waitFor();
+  await page.getByRole('button',{name:'Leállítás'}).click();
+  await page.getByRole('button',{name:'Titkos ritmus lejátszása'}).click();
+  if(await page.locator('input[name^="szinkopa-quiz-"]').count()!==12)
+    throw new Error('1.2a knowledge check does not contain four three-choice questions');
+  await checkAccessibility(page, 'szinkópa mintafejezet');
+  console.log('1.2a: native lesson, both MusicXML scores, audio controls and knowledge check passed');
+
   await page.getByRole('button',{name:/1\.1 /}).first().click();
   await page.getByRole('heading',{name:'1.1 Ritmus, ritmusértékek, szünetek',exact:true}).waitFor();
   for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek']) {
