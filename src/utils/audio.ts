@@ -237,7 +237,7 @@ export function playRhythmPlayback(divisions: RhythmSubdivision, bpm=60, withMet
 
 
 /** Ritmusképlet: négynegyedes, pontos időzítésű hangok és opcionális mérőütések. */
-export function playRhythmFigure(id: RhythmFigureId, bpm=60, withMetronome=true): {durationMs:number;stop:()=>void} {
+export function playRhythmFigure(id: RhythmFigureId, bpm=60, withMetronome=true, noteNames?: readonly string[]): {durationMs:number;stop:()=>void} {
   stopRhythmPlayback();
   const pattern=rhythmFigurePattern(id,bpm);
   const ctx=getAudioContext();
@@ -263,9 +263,12 @@ export function playRhythmFigure(id: RhythmFigureId, bpm=60, withMetronome=true)
     osc.onended=()=>{osc.disconnect();gain.disconnect();};
     oscillators.push(osc); gains.push(gain);
   };
-  for(const event of pattern.events){
+  for(const [index,event] of pattern.events.entries()){
+    const noteName=noteNames?.[index] ?? 'C4';
+    const frequency=noteFrequencyHz(noteName);
+    if(frequency===undefined)throw new Error('Ismeretlen hang a ritmuspéldában: '+noteName);
     tone(start+event.startBeats*pattern.beatSeconds,
-      event.durationBeats*pattern.beatSeconds,261.63,0.22);
+      event.durationBeats*pattern.beatSeconds,frequency,0.22);
   }
   if(withMetronome){
     for(const beat of pattern.beats){
