@@ -660,7 +660,7 @@ try {
   await mobileLesson.getByText(/Halláspróba: \d+ helyes \/ 1 próbálkozás/).waitFor();
   await mobileLesson.getByRole('button',{name:/Mit jelent a szinkópa/}).tap();
   await mobileLesson.getByRole('button',{name:/Gyengébb metrikai helyen induló/}).waitFor();
-  await mobileLesson.getByRole('button',{name:'Következő'}).tap();
+  await mobileLesson.getByRole('button',{name:'Következő',exact:true}).tap();
   await mobileLesson.getByRole('button',{name:/Mi a magyar iskolai szinkópaképlet/}).waitFor();
   await mobileLesson.getByRole('button',{name:'Nyújtott ritmus',exact:true}).tap();
   await mobileLesson.getByRole('button',{name:'1½ + ½',exact:true}).tap();
