@@ -140,6 +140,28 @@ try {
   await checkAccessibility(page, 'szinkópa mintafejezet');
   console.log('1.2a: native lesson, both MusicXML scores, audio controls and knowledge check passed');
 
+  // The second lesson must use the SAME React template, score engine and audio scheduler.
+  await page.getByRole('button',{name:/1\.2b A nyújtott és az éles ritmus/}).click();
+  await page.getByRole('heading',{name:'1.2b A nyújtott és az éles ritmus – interaktív tananyag',exact:true}).waitFor();
+  const dottedLesson=page.locator('article[aria-label="Interaktív nyújtott és éles ritmus mintafejezet"]');
+  await dottedLesson.getByRole('heading',{name:'2. Hallgasd meg, érezd a különbséget!'}).waitFor();
+  await dottedLesson.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await dottedLesson.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2b needs two OSMD MusicXML scores with dotted quarters');
+  if(await dottedLesson.locator('.vf-stavenote').count()!==4)
+    throw new Error('1.2b must contain exactly two score noteheads in each pattern');
+  await dottedLesson.getByRole('button',{name:'Meghallgatom'}).first().click();
+  await dottedLesson.getByText(/Nyújtott ritmus – lejátszás indítva/).waitFor();
+  await dottedLesson.getByRole('button',{name:'Titkos ritmus lejátszása'}).click();
+  await dottedLesson.getByRole('button',{name:'Újrahallgatom'}).click();
+  const hidden=(await dottedLesson.locator('#nyujtott-eles-hallgasd [role="status"]').textContent())||'';
+  if(!hidden.startsWith('Hangzó feladat –') || hidden.includes('Nyújtott ritmus') || hidden.includes('Éles ritmus'))
+    throw new Error('1.2b hidden listening answers are disclosed');
+  if(await dottedLesson.locator('input[name^="nyujtott-eles-quiz-"]').count()!==12)
+    throw new Error('1.2b knowledge check needs four questions with three options');
+  await checkAccessibility(page,'nyújtott és éles ritmus mintafejezet');
+  console.log('1.2b: shared rhythm template, dotted MusicXML, playback, listening and quiz passed');
+
   await page.getByRole('button',{name:/1\.1 /}).first().click();
   await page.getByRole('heading',{name:'1.1 Ritmus, ritmusértékek, szünetek',exact:true}).waitFor();
   for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek']) {
@@ -671,6 +693,25 @@ try {
   await mobileLesson.getByText('Eredmény: 4 / 4 helyes.').waitFor();
   await checkAccessibility(touch, 'mobil szinkópa mintafejezet');
   console.log('Mobile: Szinkópa notation, blind ear training, cards, matching and full self-check passed');
+  await touch.getByRole('button',{name:/1\.2b A nyújtott és az éles ritmus/}).tap();
+  const mobileDotted=touch.locator('article[aria-label="Interaktív nyújtott és éles ritmus mintafejezet"]');
+  await mobileDotted.getByRole('heading',{name:'3. Értsd meg a ritmust!'}).waitFor();
+  await mobileDotted.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobileDotted.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2b mobile dotted rhythms do not render');
+  await mobileDotted.getByRole('button',{name:'Meghallgatom'}).last().tap();
+  await mobileDotted.getByText(/Éles ritmus – lejátszás indítva/).waitFor();
+  await mobileDotted.getByRole('button',{name:'Titkos ritmus lejátszása'}).tap();
+  await mobileDotted.getByRole('button',{name:'Újrahallgatom'}).tap();
+  const earStatus=await mobileDotted.locator('#nyujtott-eles-hallgasd [role="status"]').textContent();
+  if(!earStatus?.startsWith('Hangzó feladat –') || earStatus.includes('Nyújtott ritmus') || earStatus.includes('Éles ritmus'))
+    throw new Error('1.2b mobile ear exercise exposed the answer');
+  for(const [index,value] of [[0,1],[1,1],[2,0],[3,1]])
+    await mobileDotted.locator('input[name="nyujtott-eles-quiz-'+index+'"][value="'+value+'"]').check();
+  await mobileDotted.getByRole('button',{name:'Válaszok ellenőrzése'}).tap();
+  await mobileDotted.getByText('Eredmény: 4 / 4 helyes.').waitFor();
+  await checkAccessibility(touch,'mobil nyújtott és éles ritmus');
+  console.log('Mobile: 1.2b dotted-rhythm score, audio, blind listening and self-check passed');
   await touchContext.close();
   console.log('Mobile: textbook menu and matching game respond to touch');
 
