@@ -93,7 +93,7 @@ export const TRIOLA_LESSON: RhythmLessonDefinition = {
     'Előkészítés: ismert dallam vagy ritmusmotívum, egyenletes negyed-mérő járással és tapssal.',
     'Megfigyelés: ugyanannyi mérőütés alatt két, majd három egyenlő hang felismerése hallással.',
     'Ritmuskiemelés: kettes és hármas szótagolás váltogatása (ti–ti és TRI–O–LA) állandó tempó mellett.',
-    'Tudatosítás: egy negyeden belül 2:2 és 3:2 összevetése; a triolacsoport fölötti 3-as kottajel értelmezése.',
+    'Tudatosítás: egy negyeden belül a kettős (2) és a 3:2 arányú hármas osztás összevetése; a triolacsoport fölötti 3-as kottajel értelmezése.',
     'Alkalmazás: visszatapsolás, kétnegyedes kottapéldák, majd rövid dallammotívumban triolák felismerése.',
     'Ellenőrzés és differenciálás: titkos hangzó összevetés, lassú tempójú gyakorlat, haladóknál saját ritmussor alkotása.'
   ],
