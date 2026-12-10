@@ -43,17 +43,26 @@ export function rhythmScoreMusicXml(notes: readonly RhythmScoreNote[]): string {
     i++;
   }
 
-  const simpleEighths=notes.length===4 && notes.every(n=>n.duration===240 && n.type==='eighth' && !n.dotted && !n.triplet);
+  // Azonos negyeden belüli szomszédos nyolcadokat gerendázzuk, vegyes ritmusokban is.
+  const pairedEighths=new Map<number,'begin'|'end'>();
+  let onset=0;
+  for(let i=0;i<notes.length;i++){
+    const current=notes[i];
+    const next=notes[i+1];
+    if(onset%480===0 && current.duration===240 && current.type==='eighth' && !current.triplet
+       && next?.duration===240 && next.type==='eighth' && !next.triplet){
+      pairedEighths.set(i,'begin');
+      pairedEighths.set(i+1,'end');
+    }
+    onset+=current.duration;
+  }
   const rendered=notes.map((note,index)=>{
     const pitch=PITCH_RE.exec(note.pitch);
     if(!pitch)throw new Error('Ismeretlen hangmagasság: '+note.pitch);
     const accidental=pitch[2]?'<alter>'+(pitch[2]==='#'?'1':'-1')+'</alter>':'';
     const position=tripletPosition.get(index);
-    const beam=position!==undefined
-      ? '<beam number="1">'+(['begin','continue','end'][position])+'</beam>'
-      : simpleEighths
-        ? '<beam number="1">'+(index%2===0?'begin':'end')+'</beam>'
-        : '';
+    const beamValue=position!==undefined?(['begin','continue','end'][position]):pairedEighths.get(index);
+    const beam=beamValue?'<beam number="1">'+beamValue+'</beam>':'';
     const timeModification=position!==undefined
       ? '<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes><normal-type>eighth</normal-type></time-modification>'
       : '';
