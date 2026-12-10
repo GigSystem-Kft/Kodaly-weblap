@@ -9,6 +9,7 @@ import { ImageLightbox } from './ImageLightbox';
 import { InteractiveMusicVisual } from './InteractiveMusicVisual';
 import { RhythmFiguresVisual } from './RhythmFiguresVisual';
 import { SzinkopaInteractiveLesson } from './SzinkopaInteractiveLesson';
+import { NyujtottElesInteractiveLesson } from './NyujtottElesInteractiveLesson';
 import { MeterExamplesVisual } from './MeterExamplesVisual';
 import { ChromaticScaleVisual } from './ChromaticScaleVisual';
 import { SolfegeScaleVisual } from './SolfegeScaleVisual';
