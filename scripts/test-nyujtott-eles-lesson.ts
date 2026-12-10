@@ -56,6 +56,19 @@ test('a 1.2b önálló alfejezet a meglévő tananyag és mentés megváltoztat�
   assert.ok(NYUJOTT_ELES_LESSON.sources.every(source=>source.url.startsWith('https://')));
 });
 
+test('a tempó változtatása nem módosíthatja a nyolcadhelyeken történő hangindításokat',()=>{
+  for(const bpm of [50,60,90,120]){
+    for(const id of ['nyujtott','eles'] as const){
+      const pattern=rhythmFigurePattern(id,bpm);
+      assert.equal(pattern.totalSeconds,2*60/bpm);
+      assert.equal(pattern.beats.length,2);
+      assert.equal(pattern.events.length,2);
+      const playedEnd=pattern.events[1].startBeats+pattern.events[1].durationBeats;
+      assert.equal(playedEnd,2);
+    }
+  }
+});
+
 test('hibás időértékű vagy pontozású kotta nem készülhet',()=>{
   assert.throws(()=>rhythmScoreMusicXml([{pitch:'G4',duration:480,type:'quarter'}]));
   assert.throws(()=>rhythmScoreMusicXml([
