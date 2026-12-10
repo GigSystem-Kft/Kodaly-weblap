@@ -21,7 +21,7 @@ export type RhythmLessonDefinition = {
   listeningInstructions: string;
   patterns: readonly [RhythmLessonPattern, RhythmLessonPattern];
   theory: string;
-  formulas: readonly { label: string; sum: string; cells: readonly [string,string,string,string] }[];
+  formulas: readonly { label: string; sum: string; cells: readonly string[]; beatLabels?: readonly string[] }[];
   explanation: string;
   cards: readonly {front:string;back:string}[];
   matches: readonly {id:string;name:string;value:string}[];
@@ -197,15 +197,19 @@ export const RhythmLessonTemplate: React.FC<{
       <h4 id={sectionId('understand-heading')} className="text-xl font-bold mb-3">3. Értsd meg a ritmust!</h4>
       <p className="mb-3">{lesson.theory}</p>
       <div className="grid grid-cols-1 gap-3">
-        {lesson.formulas.map(formula=><div key={formula.label} className="rounded-xl border border-indigo-200 p-3">
-          <h5 className="text-sm font-bold text-indigo-900 mb-2">{formula.label}</h5>
-          <div className="rounded-lg bg-indigo-50 p-3 text-center font-bold text-lg mb-3">{formula.sum}</div>
-          <div className="grid grid-cols-4 gap-1 text-center text-xs sm:text-sm" aria-label={formula.label+' négy nyolcadhelye'}>
-            {['1','és','2','és'].map((beat,index)=><div key={index} className={'rounded-md py-3 font-semibold border '+(index===1||index===2?'bg-amber-100 border-amber-400':'bg-slate-50 border-slate-200')}>
-              {beat}<span className="block text-xs mt-1">{formula.cells[index]}</span>
-            </div>)}
-          </div>
-        </div>)}
+        {lesson.formulas.map(formula=>{
+          const beats=formula.beatLabels??['1','és','2','és'];
+          return <div key={formula.label} className="rounded-xl border border-indigo-200 p-3">
+            <h5 className="text-sm font-bold text-indigo-900 mb-2">{formula.label}</h5>
+            <div className="rounded-lg bg-indigo-50 p-3 text-center font-bold text-lg mb-3">{formula.sum}</div>
+            <div className={'grid gap-1 text-center text-xs sm:text-sm '+(beats.length===6?'grid-cols-3 sm:grid-cols-6':'grid-cols-4')}
+              aria-label={formula.label+' időbeli osztásai'}>
+              {beats.map((beat,index)=><div key={index} className={'rounded-md py-3 font-semibold border '+(index===0||index===(beats.length===6?3:2)?'bg-amber-100 border-amber-400':'bg-slate-50 border-slate-200')}>
+                {beat}<span className="block text-xs mt-1">{formula.cells[index]}</span>
+              </div>)}
+            </div>
+          </div>;
+        })}
       </div>
       <p className="text-sm leading-relaxed text-slate-700 mt-4">{lesson.explanation}</p>
     </section>
