@@ -40,7 +40,7 @@ test('a 1.2b önálló alfejezet a meglévő tananyag és mentés megváltoztat�
   const rhythm=MUSIC_CHAPTERS.find(c=>c.id==='ritmus');
   assert.ok(rhythm);
   assert.deepEqual(rhythm.subchapters.map(sub=>sub.id),
-    ['ritmus-alapok','ritmuskepsz','ritmus-szinkopa','ritmus-nyujtott-eles','ritmus-triola','tempo-utem']);
+    ['ritmus-alapok','ritmuskepsz','ritmus-szinkopa','ritmus-nyujtott-eles','ritmus-triola','ritmus-muhely','tempo-utem']);
   assert.equal(NYUJOTT_ELES_LESSON.id,'ritmus-nyujtott-eles');
   assert.equal(NYUJOTT_ELES_LESSON.goals.length,3);
   assert.ok(NYUJOTT_ELES_LESSON.cards.length>=4);
