@@ -185,6 +185,42 @@ try {
   await checkAccessibility(page,'triola mintafejezet');
   console.log('1.2c: true 3:2 MusicXML triplets, audio, cards and blind ear test passed');
 
+  // 1.2d: A secret dictation must not expose the solution until checked.
+  await page.getByRole('button',{name:/1\.2d Ritmusdiktálás és önálló ritmusalkotás/}).click();
+  const workshop=page.locator('article[aria-label="Interaktív ritmusdiktálás és ritmusalkotás műhely"]');
+  await workshop.getByRole('heading',{name:'Ritmusdiktálás és saját ritmusalkotás'}).waitFor();
+  await workshop.getByRole('button',{name:'Titkos ritmus meghallgatása'}).click();
+  await workshop.getByText(/Hangzó diktálás – lejátszás indítva/).waitFor();
+  if(await workshop.getByText(/A helyes ritmus:/).count()!==0)
+    throw new Error('1.2d dictation reveals target before answer');
+  const palette=workshop.locator('section[aria-label="Ritmuskártyák és kotta"]');
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await palette.locator('.vf-stavenote').count()!==2)
+    throw new Error('1.2d notation of two quarters failed');
+  await workshop.getByRole('button',{name:'Lejegyzés ellenőrzése'}).click();
+  await workshop.getByText(/A helyes ritmus:/).waitFor();
+  if(await workshop.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2d dictation did not reveal the correct score after checking');
+  await workshop.getByRole('button',{name:'Saját ritmus alkotása'}).click();
+  await palette.getByRole('button',{name:/ti · nyolcad/}).click();
+  await palette.getByRole('button',{name:/ti · nyolcad/}).click();
+  await palette.getByRole('button',{name:/TRI–O–LA · triola/}).click();
+  await palette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await palette.locator('.vf-stavenote').count()!==5)
+    throw new Error('1.2d composition must render two eighths followed by a triplet');
+  await workshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).click();
+  await workshop.getByText(/Saját ritmus – lejátszás indítva/).waitFor();
+  const downloadWait=page.waitForEvent('download');
+  await workshop.getByRole('button',{name:'MusicXML letöltése'}).click();
+  const musicDownload=await downloadWait;
+  if(musicDownload.suggestedFilename()!=='sajat-ritmus-2-4.musicxml')
+    throw new Error('1.2d download must be standard MusicXML');
+  await checkAccessibility(page,'ritmusdiktálás és alkotás');
+  console.log('1.2d: hidden dictation, checked answer, custom rhythm, real MusicXML and export passed');
+
+
 
   await page.getByRole('button',{name:/1\.1 /}).first().click();
   await page.getByRole('heading',{name:'1.1 Ritmus, ritmusértékek, szünetek',exact:true}).waitFor();
@@ -760,6 +796,25 @@ try {
   await mobileTriola.getByText('Eredmény: 4 / 4 helyes.').waitFor();
   await checkAccessibility(touch,'mobil triola mintafejezet');
   console.log('Mobile: 1.2c triplet notation, audio, listening, 4/4 quiz and accessibility passed');
+
+  await touch.getByRole('button',{name:/1\.2d Ritmusdiktálás és önálló ritmusalkotás/}).tap();
+  const mobileWorkshop=touch.locator('article[aria-label="Interaktív ritmusdiktálás és ritmusalkotás műhely"]');
+  await mobileWorkshop.getByRole('heading',{name:'Ritmusdiktálás és saját ritmusalkotás'}).waitFor();
+  await mobileWorkshop.getByRole('button',{name:'Saját ritmus alkotása'}).tap();
+  const mobilePalette=mobileWorkshop.locator('section[aria-label="Ritmuskártyák és kotta"]');
+  await mobilePalette.getByRole('button',{name:/TRI–O–LA · triola/}).tap();
+  await mobilePalette.getByRole('button',{name:/TÁ · negyed/}).tap();
+  await mobilePalette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobilePalette.locator('.vf-stavenote').count()!==4)
+    throw new Error('1.2d mobile composition must show triplet and quarter');
+  await mobileWorkshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).tap();
+  await mobileWorkshop.getByText(/Saját ritmus – lejátszás indítva/).waitFor();
+  const workshopBounds=await mobileWorkshop.boundingBox();
+  if(!workshopBounds||workshopBounds.x< -1||workshopBounds.x+workshopBounds.width>392)
+    throw new Error('1.2d mobile workshop is wider than viewport');
+  await checkAccessibility(touch,'mobil ritmusdiktálás és alkotás');
+  console.log('Mobile: 1.2d custom rhythm, correct MusicXML and touch controls passed');
+
 
   await touchContext.close();
   console.log('Mobile: textbook menu and matching game respond to touch');
