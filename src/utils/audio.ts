@@ -236,15 +236,32 @@ export function playRhythmPlayback(divisions: RhythmSubdivision, bpm=60, withMet
 }
 
 
-/** Ritmusképlet: négynegyedes, pontos időzítésű hangok és opcionális mérőütések. */
-export function playRhythmFigure(id: RhythmFigureId, bpm=60, withMetronome=true, noteNames?: readonly string[]): {durationMs:number;stop:()=>void} {
+type ScheduledRhythmNote = {startBeats:number;durationBeats:number;pitch:string};
+
+/** Közös Web Audio óra: a kész ritmusképletek és a szabadon alkotott motívumok ugyanígy szólnak. */
+function playScheduledRhythm(notes: readonly ScheduledRhythmNote[], totalBeats: number,
+  bpm=60,withMetronome=true): {durationMs:number;stop:()=>void} {
+  if(!Number.isFinite(bpm)||bpm<=0||bpm>240)throw new Error('Érvénytelen tempó.');
+  if(!Number.isInteger(totalBeats)||totalBeats<=0)throw new Error('Érvénytelen mérőhossz.');
+  for(const note of notes){
+    if(!Number.isFinite(note.startBeats)||!Number.isFinite(note.durationBeats)||
+       note.startBeats<0||note.durationBeats<=0||
+       note.startBeats+note.durationBeats>totalBeats+1e-8)
+      throw new Error('Érvénytelen hangindítás vagy időérték.');
+  }
+  // Ne álljon le az előző hang csak azért, mert az újban nem érvényes hangnév szerepel.
+  const pitches=notes.map(note=>{
+    const freq=noteFrequencyHz(note.pitch);
+    if(freq===undefined)throw new Error('Ismeretlen hang a ritmuspéldában: '+note.pitch);
+    return freq;
+  });
   stopRhythmPlayback();
-  const pattern=rhythmFigurePattern(id,bpm);
+  const beatSeconds=60/bpm;
   const ctx=getAudioContext();
   const start=ctx.currentTime+0.04;
-  const oscillators: OscillatorNode[]=[];
-  const gains: GainNode[]=[];
-  const tone=(at:number, duration:number, frequency:number, amplitude:number, click=false)=>{
+  const oscillators:OscillatorNode[]=[];
+  const gains:GainNode[]=[];
+  const tone=(at:number,duration:number,frequency:number,amplitude:number,click=false)=>{
     const osc=ctx.createOscillator();
     const gain=ctx.createGain();
     osc.type=click?'sine':'triangle';
@@ -256,29 +273,48 @@ export function playRhythmFigure(id: RhythmFigureId, bpm=60, withMetronome=true,
     gain.gain.linearRampToValueAtTime(amplitude,at+attack);
     if(!click)gain.gain.setValueAtTime(amplitude,at+duration-release);
     gain.gain.exponentialRampToValueAtTime(0.0001,at+duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(at);
-    osc.stop(at+duration+0.005);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start(at);osc.stop(at+duration+0.005);
     osc.onended=()=>{osc.disconnect();gain.disconnect();};
-    oscillators.push(osc); gains.push(gain);
+    oscillators.push(osc);gains.push(gain);
   };
-  for(const [index,event] of pattern.events.entries()){
-    const noteName=noteNames?.[index] ?? 'C4';
-    const frequency=noteFrequencyHz(noteName);
-    if(frequency===undefined)throw new Error('Ismeretlen hang a ritmuspéldában: '+noteName);
-    tone(start+event.startBeats*pattern.beatSeconds,
-      event.durationBeats*pattern.beatSeconds,frequency,0.22);
-  }
+  notes.forEach((note,index)=>tone(
+    start+note.startBeats*beatSeconds,note.durationBeats*beatSeconds,pitches[index],0.22
+  ));
   if(withMetronome){
-    for(const beat of pattern.beats){
-      tone(start+beat.startSeconds,0.052,beat.accent?1380:920,beat.accent?0.12:0.075,true);
-    }
+    for(let beat=0;beat<totalBeats;beat++)
+      tone(start+beat*beatSeconds,0.052,beat===0?1380:920,beat===0?0.12:0.075,true);
   }
   const playback={oscillators,gains};
   rhythmSound=playback;
-  return {durationMs:pattern.totalSeconds*1000,
+  return {durationMs:totalBeats*beatSeconds*1000,
     stop:()=>{if(rhythmSound===playback)stopRhythmPlayback();}};
+}
+
+/** Beépített ritmusképletek lejátszása; az egynegyedes triola is változatlan. */
+export function playRhythmFigure(id: RhythmFigureId,bpm=60,withMetronome=true,
+  noteNames?: readonly string[]): {durationMs:number;stop:()=>void} {
+  const pattern=rhythmFigurePattern(id,bpm);
+  if(noteNames && noteNames.length!==pattern.events.length)
+    throw new Error('A kotta hangjainak száma nem egyezik a ritmussal.');
+  return playScheduledRhythm(pattern.events.map((event,index)=>({
+    startBeats:event.startBeats,durationBeats:event.durationBeats,pitch:noteNames?.[index]??'C4'
+  })),pattern.figure.lengthBeats,bpm,withMetronome);
+}
+
+/** Saját alkotás és diktálás: 480 időegység = egy negyed, 960 = egy teljes 2/4. */
+export function playRhythmSequence(notes:readonly {pitch:string;duration:number}[],bpm=60,
+  withMetronome=true): {durationMs:number;stop:()=>void} {
+  const total=notes.reduce((sum,n)=>sum+n.duration,0);
+  if(total!==960||notes.some(n=>!Number.isInteger(n.duration)||n.duration<=0))
+    throw new Error('A saját ritmusnak pontosan két negyed hosszúnak kell lennie.');
+  let at=0;
+  const scheduled=notes.map(note=>{
+    const event={startBeats:at/480,durationBeats:note.duration/480,pitch:note.pitch};
+    at+=note.duration;
+    return event;
+  });
+  return playScheduledRhythm(scheduled,2,bpm,withMetronome);
 }
 
 /** Egységes, lágy hangszínű negyedek: az egyvonalas C-től a kétvonalas C-ig. */
