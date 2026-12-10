@@ -73,6 +73,15 @@ export const MUSIC_CHAPTERS: Chapter[] = [
         ]
       },
       {
+        id: 'ritmus-nyujtott-eles',
+        title: '1.2b A nyújtott és az éles ritmus – interaktív tananyag',
+        summary: 'Pontozott negyed és nyolcad, hallásos összehasonlítás, MusicXML-kotta és ének-zene módszertani gyakorlatok.',
+        content: [
+          'Előismeret: nyolcad, negyed, pontozás és egyenletes 2/4-es mérő. A két képlet ugyanakkora, két negyed hosszúságú.',
+          'A nyújtott ritmus: TÁM–ti = pontozott negyed + nyolcad. Az éles ritmus: ti–TÁM = nyolcad + pontozott negyed. Az interaktív gyakorlatok lent találhatók.'
+        ]
+      },
+      {
         id: 'tempo-utem',
         title: '1.3 Tempó, metrum, hangsúly és ütemmutatók',
         summary: 'A korábbi 1.3 és 1.5 teljes, összevont tananyaga: tempó, mérőlüktetés, súlyos/súlytalan ütések és egyszerű/összetett ütemek.',
