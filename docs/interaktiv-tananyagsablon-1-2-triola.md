@@ -24,7 +24,7 @@ Mindkét ritmuspélda **azonos G4 hangon** szólal meg: a hallgatónak a kettes 
 1. Célok, előismeret
 2. Hallásos felismerés, összehasonlító kotta, Web Audio lejátszás, BPM és mérőütés
 3. Kettős és hármas osztás tudatosítása (négy vagy hat nyolcadhely)
-4. Halláspróba, szókártyák, párosító, négylemes önellenőrzés
+4. Halláspróba, szókártyák, párosító, négykérdéses önellenőrzés
 5. Ének-zene tantárgy-pedagógiai óratervezés, differenciálás
 6. Források és másolható kérdések az oldal meglévő AI Tanársegédjéhez
 
