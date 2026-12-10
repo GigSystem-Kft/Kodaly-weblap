@@ -70,6 +70,18 @@ test('a diktálás helyes hangértéksort értékel, és a hiányos vagy eltér�
   assert.equal(checkRhythmDictation(['quarter','quarter'],sync),false);
 });
 
+test('vegyes ritmusban a szomszédos nyolcadok gerendázása azonos negyeden belül marad',()=>{
+  const mixed=rhythmScoreMusicXml(buildRhythmDraft(['eighth','eighth','triplet']).notes);
+  assert.equal((mixed.match(/<beam number="1">begin<\/beam>/g)||[]).length,2);
+  assert.equal((mixed.match(/<beam number="1">continue<\/beam>/g)||[]).length,1);
+  assert.equal((mixed.match(/<beam number="1">end<\/beam>/g)||[]).length,2);
+  const two=rhythmScoreMusicXml(buildRhythmDraft(['quarter','eighth','eighth']).notes);
+  assert.equal((two.match(/<beam number="1">begin<\/beam>/g)||[]).length,1);
+  assert.equal((two.match(/<beam number="1">end<\/beam>/g)||[]).length,1);
+  const sync=rhythmScoreMusicXml(buildRhythmDraft(['eighth','quarter','eighth']).notes);
+  assert.equal((sync.match(/<beam number="1">/g)||[]).length,0);
+});
+
 test('új feladat választható közvetlen ismétlés nélkül',()=>{
   const first=nextRhythmDictation(null,0);
   assert.equal(first.id,RHYTHM_DICTATIONS[0].id);
