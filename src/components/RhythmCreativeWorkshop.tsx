@@ -176,7 +176,7 @@ export const RhythmCreativeWorkshop: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {RHYTHM_TILES.map(tile=><button type="button" key={tile.id}
           className="rounded-xl border border-slate-300 bg-slate-50 hover:bg-indigo-50 text-slate-900 text-left p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-800"
-          onClick={()=>add(tile.id)} disabled={draft.complete||dictationChecked}>
+          onClick={()=>add(tile.id)} disabled={draft.complete||(mode==='dictation'&&dictationChecked)}>
           <span className="font-bold text-sm block">{tile.label}</span>
           <span className="text-xs text-slate-600 mt-1 block">{tile.caption}</span>
         </button>)}
@@ -189,8 +189,8 @@ export const RhythmCreativeWorkshop: React.FC = () => {
             : currentIds.map((id,index)=><span key={index} className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium">{index+1}. {tileText(id)}</span>)}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={secondary} onClick={removeLast} disabled={!currentIds.length||dictationChecked}>Utolsó törlése</button>
-          <button type="button" className={secondary} onClick={clear} disabled={!currentIds.length||dictationChecked}>Ütem törlése</button>
+          <button type="button" className={secondary} onClick={removeLast} disabled={!currentIds.length||(mode==='dictation'&&dictationChecked)}>Utolsó törlése</button>
+          <button type="button" className={secondary} onClick={clear} disabled={!currentIds.length||(mode==='dictation'&&dictationChecked)}>Ütem törlése</button>
         </div>
       </div>
       {draft.complete
