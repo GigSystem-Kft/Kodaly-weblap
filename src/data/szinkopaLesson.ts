@@ -1,3 +1,5 @@
+import { rhythmScoreMusicXml } from '../utils/rhythmScoreMusicXml';
+
 /** Újrafelhasználható, magyar nyelvű interaktív leckesablon első példája. */
 export const SZINKOPA_LESSON = {
   id: 'ritmus-szinkopa',
@@ -80,23 +82,7 @@ export const SZINKOPA_MUSIC_EXAMPLES = {
   ]
 } as const;
 
-/** Valódi, kétnegyedes MusicXML a közös OSMD-renderelő számára, illusztrációként. */
+/** Kompatibilis belépési pont; a két ritmusfejezet ugyanazt a MusicXML-motort használja. */
 export function szinkopaScoreMusicXml(id: keyof typeof SZINKOPA_MUSIC_EXAMPLES): string {
-  const notes = SZINKOPA_MUSIC_EXAMPLES[id];
-  const rendered = notes.map((note,index) => {
-    const beam = id === 'egyenletes-nyolcadok'
-      ? '<beam number="1">' + (index%2===0?'begin':'end') + '</beam>'
-      : '';
-    return '<note><pitch><step>'+note.pitch.slice(0,-1)+'</step><octave>'+note.pitch.slice(-1)+'</octave></pitch>'
-      +'<duration>'+note.duration+'</duration><type>'+note.type+'</type><stem>up</stem>'+beam+'</note>';
-  }).join('');
-  return '<?xml version="1.0" encoding="utf-8"?>'
-    +'<score-partwise version="4.0"><work><work-title>Ritmusképlet</work-title></work>'
-    +'<movement-title>Ritmusképlet</movement-title>'
-    +'<part-list><score-part id="P1"><part-name>Ritmus</part-name></score-part></part-list>'
-    +'<part id="P1"><measure number="1">'
-    +'<attributes><divisions>480</divisions><key><fifths>0</fifths></key>'
-    +'<time><beats>2</beats><beat-type>4</beat-type></time>'
-    +'<clef><sign>G</sign><line>2</line></clef></attributes>'
-    +rendered+'</measure></part></score-partwise>';
+  return rhythmScoreMusicXml(SZINKOPA_MUSIC_EXAMPLES[id]);
 }
