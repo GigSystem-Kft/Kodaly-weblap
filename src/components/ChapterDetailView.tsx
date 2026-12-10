@@ -251,6 +251,8 @@ export const ChapterDetailView: React.FC<ChapterDetailViewProps> = ({
                   ? <NyujtottElesInteractiveLesson key={currentSub.id} onOpenQuiz={() => onOpenQuiz(chapter.id)}/>
                 : currentSub.id === 'ritmus-triola'
                   ? <TriolaInteractiveLesson key={currentSub.id} onOpenQuiz={() => onOpenQuiz(chapter.id)}/>
+                : currentSub.id === 'ritmus-muhely'
+                  ? <RhythmCreativeWorkshop key={currentSub.id}/>
                 : currentSub.id === 'ritmuskepsz'
                   ? <RhythmFiguresVisual key={currentSub.id}/>
                 : currentSub.id === 'ritmus-alapok'
