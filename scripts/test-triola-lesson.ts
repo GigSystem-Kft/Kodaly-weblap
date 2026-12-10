@@ -73,7 +73,7 @@ test('a harmadik interaktív fejezet a meglévő tananyag után szerepel és saj
   const rhythm=MUSIC_CHAPTERS.find(c=>c.id==='ritmus');
   assert.ok(rhythm);
   assert.deepEqual(rhythm.subchapters.map(sub=>sub.id),
-    ['ritmus-alapok','ritmuskepsz','ritmus-szinkopa','ritmus-nyujtott-eles','ritmus-triola','tempo-utem']);
+    ['ritmus-alapok','ritmuskepsz','ritmus-szinkopa','ritmus-nyujtott-eles','ritmus-triola','ritmus-muhely','tempo-utem']);
   assert.equal(TRIOLA_LESSON.id,'ritmus-triola');
   assert.deepEqual(TRIOLA_LESSON.patterns.map(p=>p.id),['egyenletes-nyolcadok','triola-ket-negyed']);
   assert.equal(TRIOLA_LESSON.goals.length,3);
