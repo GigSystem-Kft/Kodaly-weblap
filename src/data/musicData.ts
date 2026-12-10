@@ -82,6 +82,15 @@ export const MUSIC_CHAPTERS: Chapter[] = [
         ]
       },
       {
+        id: 'ritmus-triola',
+        title: '1.2c A triola – interaktív tananyag',
+        summary: 'Kettős és hármas osztás összehasonlítása, MusicXML triolajelölés, hallásfelismerés és módszertani feladatok.',
+        content: [
+          'Előismeret: nyolcad, negyed, egyenletes mérő, 2/4-es ütem. Először a kettős (2) és hármas (3) hangindítást hasonlítsd össze ugyanazon mérő alatt!',
+          'A nyolcadtriola három egyenlő hang a két közönséges nyolcad idejében. A 2/4-es példában két, egyenként egy negyed hosszú triolacsoport szerepel; a kottán mindegyik fölött 3-as jelzés látható.'
+        ]
+      },
+      {
         id: 'tempo-utem',
         title: '1.3 Tempó, metrum, hangsúly és ütemmutatók',
         summary: 'A korábbi 1.3 és 1.5 teljes, összevont tananyaga: tempó, mérőlüktetés, súlyos/súlytalan ütések és egyszerű/összetett ütemek.',
