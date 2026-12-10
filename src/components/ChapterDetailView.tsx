@@ -10,6 +10,7 @@ import { InteractiveMusicVisual } from './InteractiveMusicVisual';
 import { RhythmFiguresVisual } from './RhythmFiguresVisual';
 import { SzinkopaInteractiveLesson } from './SzinkopaInteractiveLesson';
 import { NyujtottElesInteractiveLesson } from './NyujtottElesInteractiveLesson';
+import { TriolaInteractiveLesson } from './TriolaInteractiveLesson';
 import { MeterExamplesVisual } from './MeterExamplesVisual';
 import { ChromaticScaleVisual } from './ChromaticScaleVisual';
 import { SolfegeScaleVisual } from './SolfegeScaleVisual';
