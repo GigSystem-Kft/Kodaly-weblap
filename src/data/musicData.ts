@@ -91,6 +91,15 @@ export const MUSIC_CHAPTERS: Chapter[] = [
         ]
       },
       {
+        id: 'ritmus-muhely',
+        title: '1.2d Ritmusdiktálás és önálló ritmusalkotás',
+        summary: 'Hallás utáni 2/4-es ritmuslejegyzés, hangértékkártyák, saját motívumok, MusicXML-kotta és export.',
+        content: [
+          'Előismeret: negyed, nyolcad, pontozott negyed, nyolcadtriola és az egyenletes kétnegyedes mérő. A feladat a már elsajátított ritmusképleteket alkalmazza.',
+          'Két üzemmód közül választhatsz: titkos hangzó motívumok lejegyzése és saját ritmus összeállítása. A rendszer ellenőrzi az ütemhosszt, a triolák helyét, és MusicXML kottát készít.'
+        ]
+      },
+      {
         id: 'tempo-utem',
         title: '1.3 Tempó, metrum, hangsúly és ütemmutatók',
         summary: 'A korábbi 1.3 és 1.5 teljes, összevont tananyaga: tempó, mérőlüktetés, súlyos/súlytalan ütések és egyszerű/összetett ütemek.',
