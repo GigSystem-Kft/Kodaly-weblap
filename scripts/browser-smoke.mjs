@@ -162,6 +162,30 @@ try {
   await checkAccessibility(page,'nyújtott és éles ritmus mintafejezet');
   console.log('1.2b: shared rhythm template, dotted MusicXML, playback, listening and quiz passed');
 
+  // Third lesson extends the shared score engine to real 3:2 tuplet notation.
+  await page.getByRole('button',{name:/1\.2c A triola/}).click();
+  await page.getByRole('heading',{name:'1.2c A triola – interaktív tananyag',exact:true}).waitFor();
+  const triolaLesson=page.locator('article[aria-label="Interaktív triola mintafejezet"]');
+  await triolaLesson.getByRole('heading',{name:'3. Értsd meg a ritmust!'}).waitFor();
+  await triolaLesson.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await triolaLesson.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2c needs two actual OSMD MusicXML scores');
+  if(await triolaLesson.locator('.vf-stavenote').count()!==10)
+    throw new Error('1.2c score must contain four eighths versus six triplet eighths');
+  await triolaLesson.getByRole('button',{name:'Meghallgatom'}).last().click();
+  await triolaLesson.getByText(/Hármas osztás – két triola – lejátszás indítva/).waitFor();
+  await triolaLesson.getByRole('button',{name:'Titkos ritmus lejátszása'}).click();
+  await triolaLesson.getByRole('button',{name:'Újrahallgatom'}).click();
+  const blindTriola=(await triolaLesson.locator('#triola-hallgasd [role="status"]').textContent())||'';
+  if(!blindTriola.startsWith('Hangzó feladat –') ||
+     blindTriola.includes('Hármas osztás') || blindTriola.includes('Kettős osztás'))
+    throw new Error('1.2c ear training discloses the triplet answer');
+  if(await triolaLesson.locator('input[name^="triola-quiz-"]').count()!==12)
+    throw new Error('1.2c knowledge check must have four three-choice questions');
+  await checkAccessibility(page,'triola mintafejezet');
+  console.log('1.2c: true 3:2 MusicXML triplets, audio, cards and blind ear test passed');
+
+
   await page.getByRole('button',{name:/1\.1 /}).first().click();
   await page.getByRole('heading',{name:'1.1 Ritmus, ritmusértékek, szünetek',exact:true}).waitFor();
   for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek']) {
@@ -712,6 +736,31 @@ try {
   await mobileDotted.getByText('Eredmény: 4 / 4 helyes.').waitFor();
   await checkAccessibility(touch,'mobil nyújtott és éles ritmus');
   console.log('Mobile: 1.2b dotted-rhythm score, audio, blind listening and self-check passed');
+
+  await touch.getByRole('button',{name:/1\.2c A triola/}).tap();
+  const mobileTriola=touch.locator('article[aria-label="Interaktív triola mintafejezet"]');
+  await mobileTriola.getByRole('heading',{name:'3. Értsd meg a ritmust!'}).waitFor();
+  await mobileTriola.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobileTriola.locator('.musicxml-engraved-score svg').count()!==2 ||
+     await mobileTriola.locator('.vf-stavenote').count()!==10)
+    throw new Error('1.2c mobile MusicXML did not show 4 versus 6 notes');
+  const boundsTriola=await mobileTriola.boundingBox();
+  if(!boundsTriola || boundsTriola.x < -1 || boundsTriola.x+boundsTriola.width>392)
+    throw new Error('1.2c mobile layout exceeds viewport');
+  await mobileTriola.getByRole('button',{name:'Meghallgatom'}).last().tap();
+  await mobileTriola.getByText(/Hármas osztás – két triola – lejátszás indítva/).waitFor();
+  await mobileTriola.getByRole('button',{name:'Titkos ritmus lejátszása'}).tap();
+  await mobileTriola.getByRole('button',{name:'Újrahallgatom'}).tap();
+  const triolaStatus=(await mobileTriola.locator('#triola-hallgasd [role="status"]').textContent())||'';
+  if(!triolaStatus.startsWith('Hangzó feladat –') || triolaStatus.includes('Hármas osztás') || triolaStatus.includes('Kettős osztás'))
+    throw new Error('1.2c mobile blind test reveals its answer');
+  for(const [index,value] of [[0,1],[1,2],[2,0],[3,1]])
+    await mobileTriola.locator('input[name="triola-quiz-'+index+'"][value="'+value+'"]').check();
+  await mobileTriola.getByRole('button',{name:'Válaszok ellenőrzése'}).tap();
+  await mobileTriola.getByText('Eredmény: 4 / 4 helyes.').waitFor();
+  await checkAccessibility(touch,'mobil triola mintafejezet');
+  console.log('Mobile: 1.2c triplet notation, audio, listening, 4/4 quiz and accessibility passed');
+
   await touchContext.close();
   console.log('Mobile: textbook menu and matching game respond to touch');
 
