@@ -93,10 +93,10 @@ export const MUSIC_CHAPTERS: Chapter[] = [
       {
         id: 'ritmus-muhely',
         title: '1.2d Ritmusdiktálás és önálló ritmusalkotás',
-        summary: 'Hallás utáni 2/4-es ritmuslejegyzés, hangértékkártyák, saját motívumok, MusicXML-kotta és export.',
+        summary: 'Fokozatos, 1–4 ütemes ritmusdiktálás és önálló ritmusalkotás szünetekkel, triolával, kottaképpel és MusicXML-exporttal.',
         content: [
           'Előismeret: negyed, nyolcad, pontozott negyed, nyolcadtriola és az egyenletes kétnegyedes mérő. A feladat a már elsajátított ritmusképleteket alkalmazza.',
-          'Két üzemmód közül választhatsz: titkos hangzó motívumok lejegyzése és saját ritmus összeállítása. A rendszer ellenőrzi az ütemhosszt, a triolák helyét, és MusicXML kottát készít.'
+          'Két üzemmód közül választhatsz: hangzó motívumok lejegyzése és saját ritmus összeállítása. Alap szinten egy, középen két, haladó szinten négy darab 2/4-es ütemet kapsz; a szünetek valódi csendek. A rendszer ellenőrzi az ütemhatárokat, a triolák helyét és MusicXML-kottát készít.'
         ]
       },
       {
