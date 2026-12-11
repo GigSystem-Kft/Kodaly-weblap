@@ -224,6 +224,7 @@ export const RhythmCreativeWorkshop: React.FC = () => {
             <h5 className="font-semibold text-sm mb-1">A saját lejegyzésed</h5>
             <EngravedMusicXmlScore xml={rhythmScoreMusicXml(draft.notes,bars)} title="Saját 2/4-es ritmus"
               notesCount={draft.notes.length} activeIndex={-1}
+              silentIndices={draft.notes.flatMap((note,index)=>note.rest?[index]:[])}
               onNoteClick={index=>{
                 const note=draft.notes[index];
                 if(note&&!note.rest)playNote(note.pitch,Math.round((note.duration/480)*60000/bpm));
@@ -244,6 +245,7 @@ export const RhythmCreativeWorkshop: React.FC = () => {
             <div className="overflow-x-auto bg-white rounded-lg p-2" aria-label="A diktálás helyes kottaképe">
               <EngravedMusicXmlScore xml={rhythmScoreMusicXml(targetDraft.notes,bars)} title="A diktálás helyes megoldása"
                 notesCount={targetDraft.notes.length} activeIndex={-1}
+                silentIndices={targetDraft.notes.flatMap((note,index)=>note.rest?[index]:[])}
                 onNoteClick={index=>{
                   const note=targetDraft.notes[index];
                   if(note&&!note.rest)playNote(note.pitch,Math.round((note.duration/480)*60000/bpm));
