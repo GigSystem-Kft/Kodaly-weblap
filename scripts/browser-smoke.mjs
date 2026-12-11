@@ -116,6 +116,135 @@ try {
     throw new Error('1.2 still has bottom illustration gallery');
   if (await page.getByRole('button',{name:'Válasz elrejtése'}).count()!==0)
     throw new Error('Self-check answer leaked to another subchapter');
+  // New native 1.2a lesson: the existing React navigation, MusicXML and
+  // Web Audio must work without navigating to a separate HTML page.
+  await page.getByRole('button',{name:/1\.2a A szinkópa/}).click();
+  await page.getByRole('heading',{name:'1.2a A szinkópa – interaktív mintafejezet',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'2. Hallgasd meg, érezd a különbséget!'}).waitFor();
+  await page.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await page.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2a did not render both MusicXML comparison scores');
+  await page.getByRole('button',{name:'Meghallgatom'}).first().click();
+  await page.getByText(/Egyenletes nyolcadok – lejátszás indítva/).waitFor();
+  await page.getByRole('button',{name:'Leállítás'}).click();
+  await page.getByRole('button',{name:'Titkos ritmus lejátszása'}).click();
+  const blindPlaybackStatus=page.locator('#szinkopa-hallgasd [role="status"]');
+  await blindPlaybackStatus.getByText('Hangzó feladat – lejátszás indítva', {exact:false}).waitFor();
+  await page.getByRole('button',{name:'Újrahallgatom'}).click();
+  const replayMessage=(await blindPlaybackStatus.textContent())||'';
+  if(!replayMessage.startsWith('Hangzó feladat –') ||
+     replayMessage.includes('Szinkópa') || replayMessage.includes('Egyenletes nyolcadok'))
+    throw new Error('Blind ear exercise exposes its answer through audio status');
+  if(await page.locator('input[name^="szinkopa-quiz-"]').count()!==12)
+    throw new Error('1.2a knowledge check does not contain four three-choice questions');
+  await checkAccessibility(page, 'szinkópa mintafejezet');
+  console.log('1.2a: native lesson, both MusicXML scores, audio controls and knowledge check passed');
+
+  // The second lesson must use the SAME React template, score engine and audio scheduler.
+  await page.getByRole('button',{name:/1\.2b A nyújtott és az éles ritmus/}).click();
+  await page.getByRole('heading',{name:'1.2b A nyújtott és az éles ritmus – interaktív tananyag',exact:true}).waitFor();
+  const dottedLesson=page.locator('article[aria-label="Interaktív nyújtott és éles ritmus mintafejezet"]');
+  await dottedLesson.getByRole('heading',{name:'2. Hallgasd meg, érezd a különbséget!'}).waitFor();
+  await dottedLesson.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await dottedLesson.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2b needs two OSMD MusicXML scores with dotted quarters');
+  if(await dottedLesson.locator('.vf-stavenote').count()!==4)
+    throw new Error('1.2b must contain exactly two score noteheads in each pattern');
+  await dottedLesson.getByRole('button',{name:'Meghallgatom'}).first().click();
+  await dottedLesson.getByText(/Nyújtott ritmus – lejátszás indítva/).waitFor();
+  await dottedLesson.getByRole('button',{name:'Titkos ritmus lejátszása'}).click();
+  await dottedLesson.getByRole('button',{name:'Újrahallgatom'}).click();
+  const hidden=(await dottedLesson.locator('#nyujtott-eles-hallgasd [role="status"]').textContent())||'';
+  if(!hidden.startsWith('Hangzó feladat –') || hidden.includes('Nyújtott ritmus') || hidden.includes('Éles ritmus'))
+    throw new Error('1.2b hidden listening answers are disclosed');
+  if(await dottedLesson.locator('input[name^="nyujtott-eles-quiz-"]').count()!==12)
+    throw new Error('1.2b knowledge check needs four questions with three options');
+  await checkAccessibility(page,'nyújtott és éles ritmus mintafejezet');
+  console.log('1.2b: shared rhythm template, dotted MusicXML, playback, listening and quiz passed');
+
+  // Third lesson extends the shared score engine to real 3:2 tuplet notation.
+  await page.getByRole('button',{name:/1\.2c A triola/}).click();
+  await page.getByRole('heading',{name:'1.2c A triola – interaktív tananyag',exact:true}).waitFor();
+  const triolaLesson=page.locator('article[aria-label="Interaktív triola mintafejezet"]');
+  await triolaLesson.getByRole('heading',{name:'3. Értsd meg a ritmust!'}).waitFor();
+  await triolaLesson.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await triolaLesson.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2c needs two actual OSMD MusicXML scores');
+  if(await triolaLesson.locator('.vf-stavenote').count()!==10)
+    throw new Error('1.2c score must contain four eighths versus six triplet eighths');
+  await triolaLesson.getByRole('button',{name:'Meghallgatom'}).last().click();
+  await triolaLesson.getByText(/Hármas osztás – két triola – lejátszás indítva/).waitFor();
+  await triolaLesson.getByRole('button',{name:'Titkos ritmus lejátszása'}).click();
+  await triolaLesson.getByRole('button',{name:'Újrahallgatom'}).click();
+  const blindTriola=(await triolaLesson.locator('#triola-hallgasd [role="status"]').textContent())||'';
+  if(!blindTriola.startsWith('Hangzó feladat –') ||
+     blindTriola.includes('Hármas osztás') || blindTriola.includes('Kettős osztás'))
+    throw new Error('1.2c ear training discloses the triplet answer');
+  if(await triolaLesson.locator('input[name^="triola-quiz-"]').count()!==12)
+    throw new Error('1.2c knowledge check must have four three-choice questions');
+  await checkAccessibility(page,'triola mintafejezet');
+  console.log('1.2c: true 3:2 MusicXML triplets, audio, cards and blind ear test passed');
+
+  // 1.2d: A secret dictation must not expose the solution until checked.
+  await page.getByRole('button',{name:/1\.2d Ritmusdiktálás és önálló ritmusalkotás/}).click();
+  const workshop=page.locator('article[aria-label="Interaktív ritmusdiktálás és ritmusalkotás műhely"]');
+  await workshop.getByRole('heading',{name:'Ritmusdiktálás és saját ritmusalkotás'}).waitFor();
+  await workshop.getByRole('button',{name:'Titkos ritmus meghallgatása'}).click();
+  await workshop.getByText(/Hangzó diktálás – lejátszás indítva/).waitFor();
+  if(await workshop.getByText(/A helyes ritmus:/).count()!==0)
+    throw new Error('1.2d dictation reveals target before answer');
+  const palette=workshop.locator('section[aria-label="Ritmuskártyák és kotta"]');
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await palette.locator('.vf-stavenote').count()!==2)
+    throw new Error('1.2d notation of two quarters failed');
+  await workshop.getByRole('button',{name:'Lejegyzés ellenőrzése'}).click();
+  await workshop.getByText(/A helyes ritmus:/).waitFor();
+  if(await workshop.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2d dictation did not reveal the correct score after checking');
+  await workshop.getByRole('button',{name:'Saját ritmus alkotása'}).click();
+  const levelSelect=workshop.getByRole('combobox',{name:'Ritmusműhely nehézségi szintje'});
+  await levelSelect.selectOption('kozep');
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.getByRole('button',{name:/Negyedszünet/}).click();
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await palette.locator('.vf-stavenote').count()!==4)
+    throw new Error('1.2d two-bar score must contain three notes and one quarter rest');
+  if(await palette.locator('[aria-label*="szünet – nincs hang"]').count()!==1)
+    throw new Error('1.2d rest must be accessible and non-playable');
+  await workshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).click();
+  await workshop.getByText(/Saját ritmus – lejátszás indítva/).waitFor();
+  const downloadWait=page.waitForEvent('download');
+  await workshop.getByRole('button',{name:'MusicXML letöltése'}).click();
+  const musicDownload=await downloadWait;
+  if(musicDownload.suggestedFilename()!=='sajat-ritmus-2-4-2-utem.musicxml')
+    throw new Error('1.2d export must include the two-bar score');
+
+  // Advanced: four different bars, true triplets, rests and dotted rhythm.
+  await levelSelect.selectOption('halado');
+  for(const name of [
+    /TRI–O–LA · triola/, /TÁ · negyed/,
+    /Negyedszünet/, /TÁ · negyed/,
+    /TÁM · pontozott negyed/, /ti · nyolcad/,
+    /TÁ · negyed/, /TRI–O–LA · triola/
+  ])await palette.getByRole('button',{name}).click();
+  await palette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await palette.locator('.vf-stavenote').count()!==12)
+    throw new Error('1.2d four-bar rhythm must contain two triplets and a rest');
+  await workshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).click();
+  const fourBarDownload=page.waitForEvent('download');
+  await workshop.getByRole('button',{name:'MusicXML letöltése'}).click();
+  if((await fourBarDownload).suggestedFilename()!=='sajat-ritmus-2-4-4-utem.musicxml')
+    throw new Error('1.2d four-bar export filename mismatch');
+
+  await checkAccessibility(page,'ritmusdiktálás és alkotás');
+  console.log('1.2d: hidden dictation, checked answer, custom rhythm, real MusicXML and export passed');
+
+
+
   await page.getByRole('button',{name:/1\.1 /}).first().click();
   await page.getByRole('heading',{name:'1.1 Ritmus, ritmusértékek, szünetek',exact:true}).waitFor();
   for(const name of ['egesz','fel','negyed','nyolcad','tizenhatod','szunetek']) {
@@ -612,6 +741,109 @@ try {
   const mobileFeedback = (await touch.getByRole('status').textContent())?.trim();
   if (!/^Helyes párosítás! 1 \/ \d+ pár megtalálva\.$/.test(mobileFeedback??''))
     throw new Error('Mobile matching touch did not register a correct pair: '+mobileFeedback);
+  // Mobile-specific release gate for the new native rhythm lesson.
+  await touch.getByRole('button',{name:/01\. Tananyag/}).tap();
+  await touch.getByRole('button',{name:'Kurzus indítása'}).tap();
+  await touch.getByRole('button',{name:/1\.2a A szinkópa/}).tap();
+  const mobileLesson=touch.locator('article[aria-label="Interaktív szinkópa mintafejezet"]');
+  await mobileLesson.getByRole('heading',{name:'2. Hallgasd meg, érezd a különbséget!'}).waitFor();
+  await mobileLesson.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobileLesson.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('Mobile Szinkópa is missing one or more OSMD scores');
+  const mobileBounds=await mobileLesson.boundingBox();
+  if(!mobileBounds || mobileBounds.x< -1 || mobileBounds.x+mobileBounds.width>392)
+    throw new Error('Mobile Szinkópa main content overflows viewport');
+  await mobileLesson.getByRole('button',{name:'Meghallgatom'}).last().tap();
+  await mobileLesson.getByText(/Szinkópa – lejátszás indítva/).waitFor();
+  await mobileLesson.getByRole('button',{name:'Titkos ritmus lejátszása'}).tap();
+  await mobileLesson.getByRole('button',{name:'Újrahallgatom'}).tap();
+  const blindOnMobile=await mobileLesson.locator('#szinkopa-hallgasd [role="status"]').textContent();
+  if(!blindOnMobile?.startsWith('Hangzó feladat –') ||
+     blindOnMobile.includes('Szinkópa') || blindOnMobile.includes('Egyenletes nyolcadok'))
+    throw new Error('Mobile blind rhythm reveals its answer');
+  await mobileLesson.getByRole('button',{name:'Egyenletes nyolcadok',exact:true}).tap();
+  await mobileLesson.getByText(/Halláspróba: \d+ helyes \/ 1 próbálkozás/).waitFor();
+  await mobileLesson.getByRole('button',{name:/Mit jelent a szinkópa/}).tap();
+  await mobileLesson.getByRole('button',{name:/Gyengébb metrikai helyen induló/}).waitFor();
+  await mobileLesson.getByRole('button',{name:'Következő',exact:true}).tap();
+  await mobileLesson.getByRole('button',{name:/Mi a magyar iskolai szinkópaképlet/}).waitFor();
+  await mobileLesson.getByRole('button',{name:'Nyújtott ritmus',exact:true}).tap();
+  await mobileLesson.getByRole('button',{name:'1½ + ½',exact:true}).tap();
+  await mobileLesson.getByText(/Helyes pár!/).waitFor();
+  for(const [index,value] of [[0,1],[1,0],[2,1],[3,1]])
+    await mobileLesson.locator('input[name="szinkopa-quiz-'+index+'"][value="'+value+'"]').check();
+  await mobileLesson.getByRole('button',{name:'Válaszok ellenőrzése'}).tap();
+  await mobileLesson.getByText('Eredmény: 4 / 4 helyes.').waitFor();
+  await checkAccessibility(touch, 'mobil szinkópa mintafejezet');
+  console.log('Mobile: Szinkópa notation, blind ear training, cards, matching and full self-check passed');
+  await touch.getByRole('button',{name:/1\.2b A nyújtott és az éles ritmus/}).tap();
+  const mobileDotted=touch.locator('article[aria-label="Interaktív nyújtott és éles ritmus mintafejezet"]');
+  await mobileDotted.getByRole('heading',{name:'3. Értsd meg a ritmust!'}).waitFor();
+  await mobileDotted.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobileDotted.locator('.musicxml-engraved-score svg').count()!==2)
+    throw new Error('1.2b mobile dotted rhythms do not render');
+  await mobileDotted.getByRole('button',{name:'Meghallgatom'}).last().tap();
+  await mobileDotted.getByText(/Éles ritmus – lejátszás indítva/).waitFor();
+  await mobileDotted.getByRole('button',{name:'Titkos ritmus lejátszása'}).tap();
+  await mobileDotted.getByRole('button',{name:'Újrahallgatom'}).tap();
+  const earStatus=await mobileDotted.locator('#nyujtott-eles-hallgasd [role="status"]').textContent();
+  if(!earStatus?.startsWith('Hangzó feladat –') || earStatus.includes('Nyújtott ritmus') || earStatus.includes('Éles ritmus'))
+    throw new Error('1.2b mobile ear exercise exposed the answer');
+  for(const [index,value] of [[0,1],[1,1],[2,0],[3,1]])
+    await mobileDotted.locator('input[name="nyujtott-eles-quiz-'+index+'"][value="'+value+'"]').check();
+  await mobileDotted.getByRole('button',{name:'Válaszok ellenőrzése'}).tap();
+  await mobileDotted.getByText('Eredmény: 4 / 4 helyes.').waitFor();
+  await checkAccessibility(touch,'mobil nyújtott és éles ritmus');
+  console.log('Mobile: 1.2b dotted-rhythm score, audio, blind listening and self-check passed');
+
+  await touch.getByRole('button',{name:/1\.2c A triola/}).tap();
+  const mobileTriola=touch.locator('article[aria-label="Interaktív triola mintafejezet"]');
+  await mobileTriola.getByRole('heading',{name:'3. Értsd meg a ritmust!'}).waitFor();
+  await mobileTriola.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobileTriola.locator('.musicxml-engraved-score svg').count()!==2 ||
+     await mobileTriola.locator('.vf-stavenote').count()!==10)
+    throw new Error('1.2c mobile MusicXML did not show 4 versus 6 notes');
+  const boundsTriola=await mobileTriola.boundingBox();
+  if(!boundsTriola || boundsTriola.x < -1 || boundsTriola.x+boundsTriola.width>392)
+    throw new Error('1.2c mobile layout exceeds viewport');
+  await mobileTriola.getByRole('button',{name:'Meghallgatom'}).last().tap();
+  await mobileTriola.getByText(/Hármas osztás – két triola – lejátszás indítva/).waitFor();
+  await mobileTriola.getByRole('button',{name:'Titkos ritmus lejátszása'}).tap();
+  await mobileTriola.getByRole('button',{name:'Újrahallgatom'}).tap();
+  const triolaStatus=(await mobileTriola.locator('#triola-hallgasd [role="status"]').textContent())||'';
+  if(!triolaStatus.startsWith('Hangzó feladat –') || triolaStatus.includes('Hármas osztás') || triolaStatus.includes('Kettős osztás'))
+    throw new Error('1.2c mobile blind test reveals its answer');
+  for(const [index,value] of [[0,1],[1,2],[2,0],[3,1]])
+    await mobileTriola.locator('input[name="triola-quiz-'+index+'"][value="'+value+'"]').check();
+  await mobileTriola.getByRole('button',{name:'Válaszok ellenőrzése'}).tap();
+  await mobileTriola.getByText('Eredmény: 4 / 4 helyes.').waitFor();
+  await checkAccessibility(touch,'mobil triola mintafejezet');
+  console.log('Mobile: 1.2c triplet notation, audio, listening, 4/4 quiz and accessibility passed');
+
+  await touch.getByRole('button',{name:/1\.2d Ritmusdiktálás és önálló ritmusalkotás/}).tap();
+  const mobileWorkshop=touch.locator('article[aria-label="Interaktív ritmusdiktálás és ritmusalkotás műhely"]');
+  await mobileWorkshop.getByRole('heading',{name:'Ritmusdiktálás és saját ritmusalkotás'}).waitFor();
+  await mobileWorkshop.getByRole('button',{name:'Saját ritmus alkotása'}).tap();
+  await mobileWorkshop.getByRole('combobox',{name:'Ritmusműhely nehézségi szintje'}).selectOption('kozep');
+  const mobilePalette=mobileWorkshop.locator('section[aria-label="Ritmuskártyák és kotta"]');
+  await mobilePalette.getByRole('button',{name:/Negyedszünet/}).tap();
+  await mobilePalette.getByRole('button',{name:/TÁ · negyed/}).tap();
+  await mobilePalette.getByRole('button',{name:/TÁ · negyed/}).tap();
+  await mobilePalette.getByRole('button',{name:/TÁ · negyed/}).tap();
+  await mobilePalette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await mobilePalette.locator('.vf-stavenote').count()!==4)
+    throw new Error('1.2d mobile two-bar score must show quarter rest and three notes');
+  if(await mobilePalette.locator('[aria-label*="szünet – nincs hang"]').count()!==1)
+    throw new Error('1.2d mobile screen reader must identify the silent rest');
+  await mobileWorkshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).tap();
+  await mobileWorkshop.getByText(/Saját ritmus – lejátszás indítva/).waitFor();
+  const workshopBounds=await mobileWorkshop.boundingBox();
+  if(!workshopBounds||workshopBounds.x< -1||workshopBounds.x+workshopBounds.width>392)
+    throw new Error('1.2d mobile workshop is wider than viewport');
+  await checkAccessibility(touch,'mobil ritmusdiktálás és alkotás');
+  console.log('Mobile: 1.2d custom rhythm, correct MusicXML and touch controls passed');
+
+
   await touchContext.close();
   console.log('Mobile: textbook menu and matching game respond to touch');
 

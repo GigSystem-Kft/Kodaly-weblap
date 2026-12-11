@@ -64,6 +64,42 @@ export const MUSIC_CHAPTERS: Chapter[] = [
         ]
       },
       {
+        id: 'ritmus-szinkopa',
+        title: '1.2a A szinkópa – interaktív mintafejezet',
+        summary: 'Hallásos felismerés, MusicXML-kotta, ritmusgyakorlatok és pedagógiai alkalmazás egy tanulási folyamatban.',
+        content: [
+          'Előismeret: egyenletes mérő, negyed és nyolcad hangértékek. Először hallgasd meg a két ritmust, és csak utána nézd meg a különbséget a kottában!',
+          'A szinkópa iskolai alapképlete a nyolcad–negyed–nyolcad. A gyengébb időhelyen induló középső hang átnyúlik a következő mérőütésre. A részletes, hatlépéses interaktív foglalkozás alább következik.'
+        ]
+      },
+      {
+        id: 'ritmus-nyujtott-eles',
+        title: '1.2b A nyújtott és az éles ritmus – interaktív tananyag',
+        summary: 'Pontozott negyed és nyolcad, hallásos összehasonlítás, MusicXML-kotta és ének-zene módszertani gyakorlatok.',
+        content: [
+          'Előismeret: nyolcad, negyed, pontozás és egyenletes 2/4-es mérő. A két képlet ugyanakkora, két negyed hosszúságú.',
+          'A nyújtott ritmus: TÁM–ti = pontozott negyed + nyolcad. Az éles ritmus: ti–TÁM = nyolcad + pontozott negyed. Az interaktív gyakorlatok lent találhatók.'
+        ]
+      },
+      {
+        id: 'ritmus-triola',
+        title: '1.2c A triola – interaktív tananyag',
+        summary: 'Kettős és hármas osztás összehasonlítása, MusicXML triolajelölés, hallásfelismerés és módszertani feladatok.',
+        content: [
+          'Előismeret: nyolcad, negyed, egyenletes mérő, 2/4-es ütem. Először a kettős (2) és hármas (3) hangindítást hasonlítsd össze ugyanazon mérő alatt!',
+          'A nyolcadtriola három egyenlő hang a két közönséges nyolcad idejében. A 2/4-es példában két, egyenként egy negyed hosszú triolacsoport szerepel; a kottán mindegyik fölött 3-as jelzés látható.'
+        ]
+      },
+      {
+        id: 'ritmus-muhely',
+        title: '1.2d Ritmusdiktálás és önálló ritmusalkotás',
+        summary: 'Fokozatos, 1–4 ütemes ritmusdiktálás és önálló ritmusalkotás szünetekkel, triolával, kottaképpel és MusicXML-exporttal.',
+        content: [
+          'Előismeret: negyed, nyolcad, pontozott negyed, nyolcadtriola és az egyenletes kétnegyedes mérő. A feladat a már elsajátított ritmusképleteket alkalmazza.',
+          'Két üzemmód közül választhatsz: hangzó motívumok lejegyzése és saját ritmus összeállítása. Alap szinten egy, középen két, haladó szinten négy darab 2/4-es ütemet kapsz; a szünetek valódi csendek. A rendszer ellenőrzi az ütemhatárokat, a triolák helyét és MusicXML-kottát készít.'
+        ]
+      },
+      {
         id: 'tempo-utem',
         title: '1.3 Tempó, metrum, hangsúly és ütemmutatók',
         summary: 'A korábbi 1.3 és 1.5 teljes, összevont tananyaga: tempó, mérőlüktetés, súlyos/súlytalan ütések és egyszerű/összetett ütemek.',

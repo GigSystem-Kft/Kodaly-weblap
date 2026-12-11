@@ -51,11 +51,14 @@ export function loadMusicXmlEngraver():Promise<OsmdConstructor>{
 export const EngravedMusicXmlScore:React.FC<{
  xml:string;notesCount:number;activeIndex:number;
  onNoteClick:(index:number)=>void;title:string;
-}>=({xml,notesCount,activeIndex,onNoteClick,title})=>{
+ silentIndices?:readonly number[];
+}>=({xml,notesCount,activeIndex,onNoteClick,title,silentIndices=[]})=>{
  const hostRef=useRef<HTMLDivElement>(null);
  const [error,setError]=useState('');
  const [ready,setReady]=useState(false);
  const noteElementsRef=useRef<Element[]>([]);
+ const silentKey=silentIndices.join(',');
+ const silentSet=new Set(silentIndices);
  const onNoteClickRef=useRef(onNoteClick);
  onNoteClickRef.current=onNoteClick;
  useEffect(()=>{
@@ -81,21 +84,28 @@ export const EngravedMusicXmlScore:React.FC<{
     if(!alive)return;
     const svg=host.querySelector('svg');
     if(!svg)throw new Error('A MusicXML renderelése nem hozott létre SVG-kottát.');
-    svg.setAttribute('role','img');
+    // A hangjegyek önálló, billentyűzettel vezérelhető gombok: az SVG nem lehet
+    // role="img", mert a kép-szerep elrejti a belső interaktív elemeket.
+    svg.setAttribute('role','group');
     svg.setAttribute('aria-label',title+' – MusicXML kottakép');
     const noteGroups=Array.from(host.querySelectorAll('.vf-stavenote'));
     if(noteGroups.length!==notesCount)throw new Error('A kottakép és a hangok száma eltér ('+noteGroups.length+' / '+notesCount+').');
     for(let i=0;i<noteGroups.length;i++){
      const group=noteGroups[i];
-     group.setAttribute('role','button');
-     group.setAttribute('tabindex','0');
-     group.setAttribute('aria-label',(i+1)+'. kottafej meghallgatása');
-     group.classList.add('musicxml-clickable-note');
-     group.addEventListener('click',()=>onNoteClickRef.current(i));
-     group.addEventListener('keydown',event=>{
-      const key=(event as KeyboardEvent).key;
-      if(key==='Enter'||key===' '){event.preventDefault();onNoteClickRef.current(i);}
-     });
+     if(silentSet.has(i)){
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label',(i+1)+'. szünet – nincs hang');
+     }else{
+      group.setAttribute('role','button');
+      group.setAttribute('tabindex','0');
+      group.setAttribute('aria-label',(i+1)+'. kottafej meghallgatása');
+      group.classList.add('musicxml-clickable-note');
+      group.addEventListener('click',()=>onNoteClickRef.current(i));
+      group.addEventListener('keydown',event=>{
+       const key=(event as KeyboardEvent).key;
+       if(key==='Enter'||key===' '){event.preventDefault();onNoteClickRef.current(i);}
+      });
+     }
     }
     noteElementsRef.current=noteGroups;
     setReady(true);
@@ -104,7 +114,7 @@ export const EngravedMusicXmlScore:React.FC<{
    }
   })();
   return()=>{alive=false;noteElementsRef.current=[];host.replaceChildren();};
- },[xml,notesCount,title]);
+ },[xml,notesCount,title,silentKey]);
  useEffect(()=>{
   for(let i=0;i<noteElementsRef.current.length;i++){
    noteElementsRef.current[i].classList.toggle('musicxml-note-active',i===activeIndex);
