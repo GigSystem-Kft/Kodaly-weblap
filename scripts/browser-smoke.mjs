@@ -204,19 +204,42 @@ try {
   if(await workshop.locator('.musicxml-engraved-score svg').count()!==2)
     throw new Error('1.2d dictation did not reveal the correct score after checking');
   await workshop.getByRole('button',{name:'Saját ritmus alkotása'}).click();
-  await palette.getByRole('button',{name:/ti · nyolcad/}).click();
-  await palette.getByRole('button',{name:/ti · nyolcad/}).click();
-  await palette.getByRole('button',{name:/TRI–O–LA · triola/}).click();
+  const levelSelect=workshop.getByRole('combobox',{name:'Ritmusműhely nehézségi szintje'});
+  await levelSelect.selectOption('kozep');
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
+  await palette.getByRole('button',{name:/Negyedszünet/}).click();
+  await palette.getByRole('button',{name:/TÁ · negyed/}).click();
   await palette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
-  if(await palette.locator('.vf-stavenote').count()!==5)
-    throw new Error('1.2d composition must render two eighths followed by a triplet');
+  if(await palette.locator('.vf-stavenote').count()!==4)
+    throw new Error('1.2d two-bar score must contain three notes and one quarter rest');
+  if(await palette.locator('[aria-label*="szünet – nincs hang"]').count()!==1)
+    throw new Error('1.2d rest must be accessible and non-playable');
   await workshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).click();
   await workshop.getByText(/Saját ritmus – lejátszás indítva/).waitFor();
   const downloadWait=page.waitForEvent('download');
   await workshop.getByRole('button',{name:'MusicXML letöltése'}).click();
   const musicDownload=await downloadWait;
-  if(musicDownload.suggestedFilename()!=='sajat-ritmus-2-4.musicxml')
-    throw new Error('1.2d download must be standard MusicXML');
+  if(musicDownload.suggestedFilename()!=='sajat-ritmus-2-4-2-utem.musicxml')
+    throw new Error('1.2d export must include the two-bar score');
+
+  // Advanced: four different bars, true triplets, rests and dotted rhythm.
+  await levelSelect.selectOption('halado');
+  for(const name of [
+    /TRI–O–LA · triola/, /TÁ · negyed/,
+    /Negyedszünet/, /TÁ · negyed/,
+    /TÁM · pontozott negyed/, /ti · nyolcad/,
+    /TÁ · negyed/, /TRI–O–LA · triola/
+  ])await palette.getByRole('button',{name}).click();
+  await palette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
+  if(await palette.locator('.vf-stavenote').count()!==12)
+    throw new Error('1.2d four-bar rhythm must contain two triplets and a rest');
+  await workshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).click();
+  const fourBarDownload=page.waitForEvent('download');
+  await workshop.getByRole('button',{name:'MusicXML letöltése'}).click();
+  if((await fourBarDownload).suggestedFilename()!=='sajat-ritmus-2-4-4-utem.musicxml')
+    throw new Error('1.2d four-bar export filename mismatch');
+
   await checkAccessibility(page,'ritmusdiktálás és alkotás');
   console.log('1.2d: hidden dictation, checked answer, custom rhythm, real MusicXML and export passed');
 
@@ -801,12 +824,17 @@ try {
   const mobileWorkshop=touch.locator('article[aria-label="Interaktív ritmusdiktálás és ritmusalkotás műhely"]');
   await mobileWorkshop.getByRole('heading',{name:'Ritmusdiktálás és saját ritmusalkotás'}).waitFor();
   await mobileWorkshop.getByRole('button',{name:'Saját ritmus alkotása'}).tap();
+  await mobileWorkshop.getByRole('combobox',{name:'Ritmusműhely nehézségi szintje'}).selectOption('kozep');
   const mobilePalette=mobileWorkshop.locator('section[aria-label="Ritmuskártyák és kotta"]');
-  await mobilePalette.getByRole('button',{name:/TRI–O–LA · triola/}).tap();
+  await mobilePalette.getByRole('button',{name:/Negyedszünet/}).tap();
+  await mobilePalette.getByRole('button',{name:/TÁ · negyed/}).tap();
+  await mobilePalette.getByRole('button',{name:/TÁ · negyed/}).tap();
   await mobilePalette.getByRole('button',{name:/TÁ · negyed/}).tap();
   await mobilePalette.locator('.musicxml-engraved-score svg').first().waitFor({timeout:20000});
   if(await mobilePalette.locator('.vf-stavenote').count()!==4)
-    throw new Error('1.2d mobile composition must show triplet and quarter');
+    throw new Error('1.2d mobile two-bar score must show quarter rest and three notes');
+  if(await mobilePalette.locator('[aria-label*="szünet – nincs hang"]').count()!==1)
+    throw new Error('1.2d mobile screen reader must identify the silent rest');
   await mobileWorkshop.getByRole('button',{name:'Saját ritmus meghallgatása'}).tap();
   await mobileWorkshop.getByText(/Saját ritmus – lejátszás indítva/).waitFor();
   const workshopBounds=await mobileWorkshop.boundingBox();
