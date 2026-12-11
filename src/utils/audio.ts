@@ -283,7 +283,7 @@ function playScheduledRhythm(notes: readonly ScheduledRhythmNote[], totalBeats: 
   ));
   if(withMetronome){
     for(let beat=0;beat<totalBeats;beat++)
-      tone(start+beat*beatSeconds,0.052,beat===0?1380:920,beat===0?0.12:0.075,true);
+      tone(start+beat*beatSeconds,0.052,beat%2===0?1380:920,beat%2===0?0.12:0.075,true);
   }
   const playback={oscillators,gains};
   rhythmSound=playback;
@@ -302,19 +302,22 @@ export function playRhythmFigure(id: RhythmFigureId,bpm=60,withMetronome=true,
   })),pattern.figure.lengthBeats,bpm,withMetronome);
 }
 
-/** Saját alkotás és diktálás: 480 időegység = egy negyed, 960 = egy teljes 2/4. */
-export function playRhythmSequence(notes:readonly {pitch:string;duration:number}[],bpm=60,
-  withMetronome=true): {durationMs:number;stop:()=>void} {
+/** Ritmusdiktálás és alkotás 1, 2 vagy 4 ütemben; a szünetek valódi csendek. */
+export function playRhythmSequence(notes:readonly {pitch:string;duration:number;rest?:boolean}[],
+  bpm=60,withMetronome=true,bars:1|2|4=1):{durationMs:number;stop:()=>void} {
+  if(bars!==1&&bars!==2&&bars!==4)throw new Error('Érvénytelen ütemszám.');
   const total=notes.reduce((sum,n)=>sum+n.duration,0);
-  if(total!==960||notes.some(n=>!Number.isInteger(n.duration)||n.duration<=0))
-    throw new Error('A saját ritmusnak pontosan két negyed hosszúnak kell lennie.');
+  if(total!==960*bars||notes.some(n=>!Number.isInteger(n.duration)||n.duration<=0))
+    throw new Error('A ritmusnak pontosan '+bars+' kétnegyedes ütemből kell állnia.');
   let at=0;
-  const scheduled=notes.map(note=>{
-    const event={startBeats:at/480,durationBeats:note.duration/480,pitch:note.pitch};
+  const scheduled:ScheduledRhythmNote[]=[];
+  for(const note of notes){
+    if(at%960+note.duration>960)throw new Error('Ütemhatáron átnyúló hang vagy szünet.');
+    if(!note.rest)
+      scheduled.push({startBeats:at/480,durationBeats:note.duration/480,pitch:note.pitch});
     at+=note.duration;
-    return event;
-  });
-  return playScheduledRhythm(scheduled,2,bpm,withMetronome);
+  }
+  return playScheduledRhythm(scheduled,2*bars,bpm,withMetronome);
 }
 
 /** Egységes, lágy hangszínű negyedek: az egyvonalas C-től a kétvonalas C-ig. */
