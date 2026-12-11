@@ -35,7 +35,7 @@ test('minden diktálási feladat pontosan egy 2/4-es, azonos hangmagasságú Mus
 });
 
 test('az ütemépítő csak a 960 időegységű ütemet fogadja el késznek',()=>{
-  assert.deepEqual(RHYTHM_TILES.map(t=>t.duration),[480,240,720,480]);
+  assert.deepEqual(RHYTHM_TILES.map(t=>t.duration),[480,240,720,480,480,240]);
   const zero=buildRhythmDraft([]);
   assert.equal(zero.duration,0);
   assert.equal(zero.complete,false);
